@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte complète</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F6FA8}a:hover{color:#1F4F7A}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+</style>
+</helmet>
+<div style="width: 440px; height: 1480px; box-sizing: border-box; padding: 20px; background: {{t.page}}; font-family: 'Figtree', system-ui, sans-serif; color: {{t.text}}">
+<div style="background: {{t.card}}; border-radius: 12px; border: 1px solid {{t.line}}; overflow: hidden; display: flex; flex-direction: column">
+
+<!-- En-tête : massif, validité, risque max (une seule fois) -->
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px">
+<div style="font-size: 18px; font-weight: 700; flex: 1">Aravis</div>
+<div style="background: #FF9900; color: #1A1A1A; border-radius: 8px; padding: 6px 12px; font-weight: 700; font-size: 15px; display: flex; align-items: baseline; gap: 6px"><span style="font-size: 22px">3</span>Marqué</div>
+</div>
+
+<sc-if value="{{avis}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 16px 12px; padding: 10px 12px; border-radius: 8px; background: #990000; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14"></path><path d="M12 17 V17.5"></path></svg>
+Avis de fort risque d'avalanche
+</div>
+</sc-if>
+
+<!-- Où et pourquoi : pictogramme + rose + problèmes avalancheux -->
+<div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: center; background: {{t.soft}}; border-radius: 10px; padding: 12px">
+<svg width="176" height="112" viewBox="0 0 176 112" role="img" aria-label="Risque 3 au-dessus de 2400 mètres, en hausse l'après-midi ; risque 2 en dessous, stable">
+<polygon points="64,8 94,58 34,58" fill="#FF9900"></polygon>
+<polygon points="34,58 94,58 124,108 4,108" fill="#FFFF00"></polygon>
+<polyline points="64,8 124,108 4,108 64,8" fill="none" stroke="{{t.text}}" stroke-width="1.2" stroke-linejoin="round"></polyline>
+<line x1="94" y1="58" x2="174" y2="58" stroke="{{t.muted}}" stroke-width="1" stroke-dasharray="3 3"></line>
+<text x="128" y="52" font-size="12" font-weight="600" fill="{{t.text}}">2400 m</text>
+<text x="64" y="46" font-size="15" font-weight="700" text-anchor="middle" fill="#1A1A1A">3</text>
+<text x="64" y="94" font-size="15" font-weight="700" text-anchor="middle" fill="#1A1A1A">2</text>
+<text x="104" y="34" font-size="11" fill="{{t.muted}}">↗ l'après-midi</text>
+</svg>
+<div style="flex: 1; display: flex; justify-content: center">
+<svg width="96" height="96" viewBox="0 0 100 100" role="img" aria-label="Pentes dangereuses : nord, nord-est, est et nord-ouest">
+<path d="M50 50 L33.16 9.35 A44 44 0 0 1 66.84 9.35 Z" fill="{{rose.N}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L66.84 9.35 A44 44 0 0 1 90.65 33.16 Z" fill="{{rose.NE}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L90.65 33.16 A44 44 0 0 1 90.65 66.84 Z" fill="{{rose.E}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L90.65 66.84 A44 44 0 0 1 66.84 90.65 Z" fill="{{rose.SE}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L66.84 90.65 A44 44 0 0 1 33.16 90.65 Z" fill="{{rose.S}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L33.16 90.65 A44 44 0 0 1 9.35 66.84 Z" fill="{{rose.SO}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L9.35 66.84 A44 44 0 0 1 9.35 33.16 Z" fill="{{rose.O}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<path d="M50 50 L9.35 33.16 A44 44 0 0 1 33.16 9.35 Z" fill="{{rose.NO}}" stroke="{{t.soft}}" stroke-width="2"></path>
+<circle cx="50" cy="50" r="13" fill="{{t.soft}}"></circle>
+<text x="50" y="54" font-size="11" font-weight="700" text-anchor="middle" fill="{{t.text}}">N</text>
+</svg>
+</div>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+<sc-for list="{{sat}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; border: 1px solid {{t.line}}; border-radius: 999px; padding: 3px 10px 3px 3px">
+<span style="width: 20px; height: 20px; border-radius: 999px; background: {{t.accent}}; color: {{t.card}}; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.code}}</span>{{s.type}}
+</div>
+</sc-for>
+<div style="flex: 1"></div>
+<div style="font-size: 12px; color: {{t.muted}}; display: flex; align-items: center; gap: 6px">Sam. <span style="background: #FF9900; color: #1A1A1A; border-radius: 6px; padding: 1px 7px; font-weight: 700">3</span></div>
+</div>
+</div>
+
+<!-- Activité avalancheuse : seule info textuelle non portée par les visuels -->
+<div style="border-top: 1px solid {{t.line}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45">
+<div><span style="font-weight: 600">Départs spontanés · </span><span style="color: {{t.muted}}">coulées de neige fraîche en pentes raides ensoleillées l'après-midi.</span></div>
+<div><span style="font-weight: 600">Déclenchements skieurs · </span><span style="color: {{t.muted}}">plaques possibles au passage d'un seul skieur près des crêtes.</span></div>
+</div>
+
+<!-- Neige : hauteurs + neige fraîche -->
+<div style="border-top: 1px solid {{t.line}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 15px; font-weight: 700">Enneigement <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">· cm</span></div>
+<div style="display: flex; font-size: 12px; font-weight: 600">
+<div style="flex: 1; text-align: right; color: {{t.nord}}">Nord</div>
+<div style="width: 56px"></div>
+<div style="flex: 1; color: {{t.sudText}}">Sud</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{snow}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; height: 22px">
+<div style="flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 6px">
+<span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.n}}</span>
+<div style="width: {{r.nw}}px; height: 14px; border-radius: 3px 0 0 3px; background: {{t.nord}}"></div>
+</div>
+<div style="width: 56px; text-align: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.alt}}</div>
+<div style="flex: 1; display: flex; align-items: center; gap: 6px">
+<div style="width: {{r.sw}}px; height: 14px; border-radius: 0 3px 3px 0; background: {{t.sud}}"></div>
+<span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.s}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="border-top: 1px solid {{t.line}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 15px; font-weight: 700">Neige fraîche <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">· 1800 m, cm en 24 h</span></div>
+<div style="display: flex; gap: 8px; align-items: flex-end; height: 112px">
+<sc-for list="{{fresh}}" as="f" hint-placeholder-count="6">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; height: 112px">
+<div style="font-size: 11px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{f.label}}</div>
+<div style="width: 100%; height: {{f.hMax}}px; box-sizing: border-box; border-radius: 4px 4px 0 0; background: {{f.outerBg}}; border: {{f.border}}; display: flex; align-items: flex-end">
+<div style="width: 100%; height: {{f.hMin}}px; background: {{f.innerBg}}"></div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; border-top: 1px solid {{t.line}}; padding-top: 6px">
+<sc-for list="{{fresh}}" as="f" hint-placeholder-count="6">
+<div style="flex: 1; text-align: center; font-size: 11px; color: {{f.dayColor}}; font-weight: {{f.dayWeight}}">{{f.day}}</div>
+</sc-for>
+</div>
+</div>
+
+<!-- Météo -->
+<div style="border-top: 1px solid {{t.line}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 15px; font-weight: 700">Météo <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">· vendredi</span></div>
+<div style="display: flex; font-size: 12px; color: {{t.muted}}">
+<div style="width: 92px"></div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; text-align: center; font-weight: 600">{{m.h}}</div></sc-for>
+</div>
+<div style="display: flex; font-size: 12px; align-items: center; min-height: 28px; background: {{t.soft}}; border-radius: 6px">
+<div style="width: 92px; padding-left: 8px; color: {{t.muted}}">Temps</div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; text-align: center">{{m.temps}}</div></sc-for>
+</div>
+<div style="display: flex; font-size: 12px; align-items: center; min-height: 26px">
+<div style="width: 92px; padding-left: 8px; color: {{t.muted}}">Iso 0 °C</div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; text-align: center; font-variant-numeric: tabular-nums">{{m.iso}}</div></sc-for>
+</div>
+<div style="display: flex; font-size: 12px; align-items: center; min-height: 26px; background: {{t.soft}}; border-radius: 6px">
+<div style="width: 92px; padding-left: 8px; color: {{t.muted}}">Pluie-neige</div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; text-align: center; font-variant-numeric: tabular-nums">{{m.pn}}</div></sc-for>
+</div>
+<div style="display: flex; font-size: 12px; align-items: center; min-height: 26px">
+<div style="width: 92px; padding-left: 8px; color: {{t.muted}}">Vent 2000 m</div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; display: flex; justify-content: center; align-items: center; gap: 4px; font-variant-numeric: tabular-nums"><svg width="12" height="12" viewBox="0 0 12 12" style="transform: rotate({{m.rot}}deg)" aria-hidden="true"><path d="M6 1 L10 10 L6 8 L2 10 Z" fill="{{t.text}}"></path></svg>{{m.v1}}</div></sc-for>
+</div>
+<div style="display: flex; font-size: 12px; align-items: center; min-height: 26px; background: {{t.soft}}; border-radius: 6px">
+<div style="width: 92px; padding-left: 8px; color: {{t.muted}}">Vent 3000 m</div>
+<sc-for list="{{meteo}}" as="m" hint-placeholder-count="4"><div style="flex: 1; display: flex; justify-content: center; align-items: center; gap: 4px; font-variant-numeric: tabular-nums"><svg width="12" height="12" viewBox="0 0 12 12" style="transform: rotate({{m.rot}}deg)" aria-hidden="true"><path d="M6 1 L10 10 L6 8 L2 10 Z" fill="{{t.text}}"></path></svg>{{m.v2}}</div></sc-for>
+</div>
+</div>
+
+<!-- Textes longs, repliés -->
+<div style="border-top: 1px solid {{t.line}}; display: flex; flex-direction: column">
+<div style="border-bottom: 1px solid {{t.line}}; display: flex; flex-direction: column">
+<div style="padding: 12px 16px 6px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between">Stabilité du manteau neigeux<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15"></path></svg></div>
+<div style="padding: 0 16px 14px; font-size: 13px; line-height: 1.45; color: {{t.muted}}">Les 25 cm de neige récente reposent sur une ancienne surface regelée. Le vent de nord-ouest a formé des accumulations peu liées sous les crêtes et dans les combes.</div>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="padding: 12px 16px 6px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between">Qualité de la neige<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15"></path></svg></div>
+<div style="padding: 0 16px 14px; font-size: 13px; line-height: 1.45; color: {{t.muted}}">Poudreuse légère au-dessus de 1800 m en nord, neige croûtée le matin et humide l'après-midi en sud.</div>
+</div>
+</div>
+
+<sc-if value="{{pied}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 10px 16px; font-size: 12px; color: {{t.muted}}; background: {{t.soft}}; border-top: 1px solid {{t.line}}; display: flex; justify-content: space-between; gap: 12px">
+<span>Émis jeu. 19 nov. 16 h · valable jusqu'au ven. 20 nov. 18 h</span><span>Météo-France</span>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sombre":{"editor":"boolean","default":false},"avis":{"editor":"boolean","default":false},"pied":{"editor":"boolean","default":true},"$preview":{"width":440,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var dark = this.props.sombre ?? false;
+    var avis = this.props.avis ?? false;
+    var pied = this.props.pied ?? true;
+    var t = dark ? {
+      page: '#111417', card: '#1C2024', text: '#E7EAED', muted: '#9AA4AE', line: '#2C3238', soft: '#23282D',
+      accent: '#7FB2E5', accent2: '#3E6A93', accentSoft: '#2B4560', nord: '#7FB2E5', sud: '#D9954A', sudText: '#E0A35E', roseOn: '#E7EAED', roseOff: '#3A4148'
+    } : {
+      page: '#EEF1F4', card: '#FFFFFF', text: '#1C2127', muted: '#5B6570', line: '#E3E7EB', soft: '#F5F7F9',
+      accent: '#2F6FA8', accent2: '#8CB6DC', accentSoft: '#C9DDF0', nord: '#2F6FA8', sud: '#E0A458', sudText: '#9A5F14', roseOn: '#1C2127', roseOff: '#DDE2E7'
+    };
+    var danger = { N: true, NE: true, E: true, SE: false, S: false, SO: false, O: false, NO: true };
+    var rose = {};
+    Object.keys(danger).forEach(function (k) { rose[k] = danger[k] ? t.roseOn : t.roseOff; });
+    var alts = [3000, 2500, 2000, 1500, 1000];
+    var nord = [190, 140, 85, 30, 0];
+    var sud = [170, 120, 60, 10, 0];
+    var snow = alts.map(function (a, i) {
+      return { alt: a, n: nord[i], s: sud[i], nw: Math.round(nord[i] / 200 * 110), sw: Math.round(sud[i] / 200 * 110) };
+    });
+    var raw = [
+      { day: 'lun 16', min: 0, max: 0, prev: false },
+      { day: 'mar 17', min: 5, max: 10, prev: false },
+      { day: 'mer 18', min: 15, max: 25, prev: false },
+      { day: 'jeu 19', min: 2, max: 5, prev: false },
+      { day: 'ven 20', min: 10, max: 20, prev: true },
+      { day: 'sam 21', min: 20, max: 30, prev: true }
+    ];
+    var fresh = raw.map(function (f) {
+      return {
+        day: f.day,
+        label: f.max === 0 ? '0' : f.min + '–' + f.max,
+        hMax: Math.round(f.max * 2.7),
+        hMin: Math.round(f.min * 2.7),
+        outerBg: f.prev ? 'transparent' : t.accentSoft,
+        innerBg: f.prev ? t.accent2 : t.accent,
+        border: f.prev ? '1.5px dashed ' + t.accent : '0',
+        dayColor: f.prev ? t.accent : t.muted,
+        dayWeight: f.prev ? 600 : 400
+      };
+    });
+    var meteo = [
+      { h: '06 h', temps: 'Nuageux', iso: '1400 m', pn: '—', rot: 135, v1: '20', v2: '40' },
+      { h: '12 h', temps: 'Éclaircies', iso: '1700 m', pn: '—', rot: 135, v1: '15', v2: '30' },
+      { h: '18 h', temps: 'Couvert', iso: '1500 m', pn: '1200 m', rot: 90, v1: '20', v2: '45' },
+      { h: '00 h', temps: 'Neige', iso: '1200 m', pn: '900 m', rot: 90, v1: '25', v2: '55' }
+    ];
+    var sat = [{ code: 1, type: 'Neige fraîche' }, { code: 3, type: 'Neige ventée' }];
+    return { t: t, avis: avis, pied: pied, rose: rose, snow: snow, fresh: fresh, meteo: meteo, sat: sat };
+  }
+}
+</script>
+</body>
+</html>

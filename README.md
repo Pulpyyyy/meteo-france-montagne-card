@@ -1,0 +1,16 @@
+# Météo-France Montagne
+
+Home Assistant integration (work in progress) that brings Météo-France's
+avalanche and snow bulletin (BERA) into Home Assistant, with a Lovelace card,
+built on the same principle as
+[Vigilance Météo France](https://github.com/hacf-fr/meteo_france_vigilance):
+graphical configuration, sensors per mountain range ("massif"), and a card
+shipped with the component.
+
+The card follows the mockup in `docs/maquette/Main.dc.html` (light and dark
+themes): avalanche risk and its altitude split, dangerous slopes, avalanche
+problems, snow depth north/south by altitude, fresh snow over six days,
+mountain weather (freezing level, rain-snow limit, wind at 2000 and 3000 m),
+snowpack stability and snow quality.
+
+Nothing is implemented yet.
