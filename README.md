@@ -17,3 +17,5 @@ Current state: the integration skeleton. The config flow checks the API key
 against Météo-France's DonneesPubliquesBRA API and lets you choose the massifs
 to follow; the card is registered as a Lovelace resource but still empty. The
 bulletin client, the sensors and the card come next.
+
+Requires Home Assistant 2026.6 or later.
