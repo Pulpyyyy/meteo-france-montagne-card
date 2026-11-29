@@ -13,4 +13,7 @@ problems, snow depth north/south by altitude, fresh snow over six days,
 mountain weather (freezing level, rain-snow limit, wind at 2000 and 3000 m),
 snowpack stability and snow quality.
 
-Nothing is implemented yet.
+Current state: the integration skeleton. The config flow checks the API key
+against Météo-France's DonneesPubliquesBRA API and lets you choose the massifs
+to follow; the card is registered as a Lovelace resource but still empty. The
+bulletin client, the sensors and the card come next.
