@@ -1,1 +1,1374 @@
-// Météo-France Montagne card: placeholder, the card itself comes later.
+/*!
+ * meteo-france-montagne-card — the avalanche and snow bulletin (BERA) of one
+ * massif, as Météo-France publishes it: danger level and where it applies,
+ * dangerous slopes, avalanche problems, snow depth, fresh snow, mountain
+ * weather, snowpack stability and snow quality.
+ *
+ * The card is given one entity, the risk sensor of a massif
+ * (`sensor.<massif>_risque`): everything it draws is in that sensor's
+ * attributes, read from the bulletin by the integration. The official pictures
+ * of the bulletin, when the integration downloads them, are found by the
+ * `entry_id`, `massif_id` and `kind` attributes of the image entities: no
+ * entity name is guessed.
+ *
+ * Layout: docs/maquette/Main.dc.html, corrected after the real data:
+ *   - avalanche problems numbered as Météo-France's guide (2 is wind slab);
+ *   - as many snow depth levels as the bulletin gives, on a computed scale,
+ *     plus the continuous snow limit north and south;
+ *   - wind altitudes read from the bulletin (2000/4000 m at Mont-Blanc);
+ *   - an evolution of the danger is "in the course of the day", the bulletin
+ *     never says when; a split can be geographic (east/west, north/south) as
+ *     well as by altitude.
+ *
+ * Plain JavaScript on HTMLElement, no build step and no dependency, like the
+ * Vigilance card. Served by the integration itself from
+ * /meteo_france_montagne_frontend/meteo-france-montagne-card.js and declared in
+ * the Lovelace resources: nothing to copy into www/.
+ */
+
+const CARD_NAME = "meteo-france-montagne-card";
+const EDITOR_NAME = "meteo-france-montagne-card-editor";
+const INTEGRATION = "meteo_france_montagne";
+
+// The bulletin's times are those of Paris: a massif is drawn in its own time,
+// whatever the time zone of the browser.
+const TIME_ZONE = "Europe/Paris";
+
+// What can be hidden, in the order of the card.
+const SECTIONS = [
+  "warning",
+  "risk",
+  "problems",
+  "activity",
+  "snow_cover",
+  "fresh_snow",
+  "weather",
+  "stability",
+  "quality",
+  "footer",
+];
+
+const DEFAULTS = {
+  title: "",
+  // The six pictures of the bulletin replace the drawings where one exists.
+  // They only come in a light version, hence off by default.
+  official_images: false,
+  // Stability and quality are long texts: folded unless asked otherwise.
+  expand_texts: false,
+  ...Object.fromEntries(SECTIONS.map((section) => [`show_${section}`, true])),
+};
+
+/* Colours of the European avalanche danger scale (EAWS,
+ * https://www.avalanches.org/standards/avalanche-danger-scale/): they do not
+ * follow the theme, a level 3 is orange for everyone. Level 5 is the red and
+ * black chequerboard of the EAWS icons. */
+const LEVEL_COLORS = {
+  1: "#CCFF66",
+  2: "#FFFF00",
+  3: "#FF9900",
+  4: "#FF0000",
+  5: "#FF0000",
+};
+// Dark ink reads better than white on all four colours (contrast 5.2 to 1 on
+// red, against 4.0 for white).
+const LEVEL_INK = "#1A1A1A";
+const WARNING_COLOR = "#990000";
+
+// Aspects of `slopes.aspects`, clockwise from north, with the sectors of the
+// rose (viewBox 100 × 100, radius 44).
+const ASPECTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const ROSE_SECTORS = [
+  "M50 50 L33.16 9.35 A44 44 0 0 1 66.84 9.35 Z",
+  "M50 50 L66.84 9.35 A44 44 0 0 1 90.65 33.16 Z",
+  "M50 50 L90.65 33.16 A44 44 0 0 1 90.65 66.84 Z",
+  "M50 50 L90.65 66.84 A44 44 0 0 1 66.84 90.65 Z",
+  "M50 50 L66.84 90.65 A44 44 0 0 1 33.16 90.65 Z",
+  "M50 50 L33.16 90.65 A44 44 0 0 1 9.35 66.84 Z",
+  "M50 50 L9.35 66.84 A44 44 0 0 1 9.35 33.16 Z",
+  "M50 50 L9.35 33.16 A44 44 0 0 1 33.16 9.35 Z",
+];
+// Where a wind comes from, in degrees; the arrow points where it blows to.
+const WIND_ANGLES = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
+
+// The official pictures (`kind` attribute of the image entities), by section.
+const IMAGE_KINDS = {
+  risk: "montagne-risques",
+  slopes: "rose-pentes",
+  snow_cover: "montagne-enneigement",
+  fresh_snow: "graphe-neige-fraiche",
+  weather: "apercu-meteo",
+};
+
+const WORDS = {
+  fr: {
+    cardName: "Météo-France Montagne",
+    cardDescription:
+      "Bulletin d'estimation du risque d'avalanche (BERA) d'un massif : risque, "
+      + "pentes, problèmes avalancheux, enneigement, neige fraîche et météo.",
+    loaded: "chargée",
+    noEntity: "Indiquez le capteur de risque d'un massif dans la configuration de la carte.",
+    missing: "Entité introuvable : %s",
+    unavailable: "Bulletin indisponible pour le moment.",
+    offSeason:
+      "Pas de bulletin : Météo-France publie le BERA de début novembre à mi-juin.",
+    notPublished: "Météo-France ne publie pas de bulletin pour ce massif.",
+    expired: "Périmé",
+    expiredLabel: "Bulletin périmé : ce sont les dernières données reçues",
+    amended: "modifié",
+    levels: { 1: "Faible", 2: "Limité", 3: "Marqué", 4: "Fort", 5: "Très fort" },
+    riskLabel: "Risque d'avalanche %s",
+    warningHigh: "Avis de fort risque d'avalanche",
+    warningVeryHigh: "Avis de très fort risque d'avalanche",
+    problems: {
+      new_snow: "Neige fraîche",
+      wind_slab: "Neige ventée",
+      persistent_weak_layers: "Couche fragile persistante",
+      wet_snow: "Neige humide",
+      gliding_snow: "Avalanches de fond",
+      no_distinct_avalanche_problem: "Aucune situation prédominante",
+    },
+    problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
+    problem: "Situation %s",
+    problemsLabel: "Problèmes avalancheux",
+    outlook: "Risque maximal %s : %s",
+    duringDay: "en cours de journée",
+    evolvingTo: "évoluant en %s",
+    above: "au-dessus de %s m",
+    below: "en dessous de %s m",
+    zones: { east: "à l'est", west: "à l'ouest", north: "au nord", south: "au sud", all: "" },
+    zoneLetters: { east: "E", west: "O", north: "N", south: "S" },
+    riskIn: "Risque %s",
+    aspects: {
+      N: "nord", NE: "nord-est", E: "est", SE: "sud-est",
+      S: "sud", SW: "sud-ouest", W: "ouest", NW: "nord-ouest",
+    },
+    slopes: "Pentes dangereuses : %s",
+    allSlopes: "toutes les orientations",
+    noSlopes: "aucune orientation signalée",
+    natural: "Départs spontanés",
+    accidental: "Déclenchements skieurs",
+    snowCover: "Enneigement",
+    cm: "cm",
+    north: "Nord",
+    south: "Sud",
+    snowLimit: "Enneigement continu",
+    snowAt: "%s m : nord %s, sud %s",
+    freshSnow: "Neige fraîche",
+    freshUnit: "%s m, cm en 24 h",
+    freshUnitNoAlt: "cm en 24 h",
+    observed: "observé",
+    forecast: "prévu",
+    weather: "Météo",
+    sky: "Temps",
+    freezing: "Iso 0 °C",
+    rainSnow: "Pluie-neige",
+    wind: "Vent %s m",
+    windLow: "Vent bas",
+    windHigh: "Vent haut",
+    variable: "Var.",
+    windFrom: "vent de %s, %s km/h",
+    windVariable: "vent variable, %s km/h",
+    stability: "Stabilité du manteau neigeux",
+    quality: "Qualité de la neige",
+    issued: "Émis %s",
+    validUntil: "valable jusqu'au %s",
+    source: "Météo-France",
+    officialImage: "Image officielle du bulletin : %s",
+    weatherKeys: {
+      clear: "Clair", few_clouds: "Peu nuageux", partly_cloudy: "Nuageux",
+      mostly_cloudy: "Très nuageux", overcast: "Couvert", hazy: "Voilé",
+      sea_of_clouds: "Mer de nuages", fog: "Brouillard", freezing_fog: "Brouillard givrant",
+      light_rain: "Pluie faible", heavy_rain: "Pluie forte", rain_and_snow: "Pluie et neige",
+      freezing_rain: "Pluie verglaçante", light_snow: "Neige faible", heavy_snow: "Neige forte",
+      showers: "Averses", few_showers: "Rares averses", rain_and_snow_showers: "Averses mêlées",
+      snow_showers: "Averses de neige", hail_showers: "Averses de grêle",
+      thunderstorms: "Orages", severe_thunderstorms: "Orages violents", unknown: "—",
+    },
+    // Editor
+    entity: "Capteur de risque du massif",
+    title: "Titre (le nom du massif par défaut)",
+    officialImages: "Images officielles à la place des dessins",
+    officialImagesHelper:
+      "Demande l'option « images officielles » de l'intégration ; un dessin reste là où l'image manque.",
+    expandTexts: "Stabilité et qualité dépliées",
+    sectionsLegend: "Sections affichées",
+    sectionNames: {
+      warning: "Avis de fort risque",
+      risk: "Pictogramme et pentes",
+      problems: "Problèmes avalancheux et J+2",
+      activity: "Activité avalancheuse",
+      snow_cover: "Enneigement",
+      fresh_snow: "Neige fraîche",
+      weather: "Météo",
+      stability: "Stabilité",
+      quality: "Qualité de la neige",
+      footer: "Dates du bulletin",
+    },
+  },
+  en: {
+    cardName: "Météo-France Mountain",
+    cardDescription:
+      "Météo-France avalanche bulletin (BERA) of one massif: danger, slopes, "
+      + "avalanche problems, snow depth, fresh snow and weather.",
+    loaded: "loaded",
+    noEntity: "Set the risk sensor of a massif in the card configuration.",
+    missing: "Entity not found: %s",
+    unavailable: "Bulletin unavailable for now.",
+    offSeason:
+      "No bulletin: Météo-France publishes the avalanche bulletin from early November to mid-June.",
+    notPublished: "Météo-France publishes no bulletin for this massif.",
+    expired: "Outdated",
+    expiredLabel: "Outdated bulletin: these are the last data received",
+    amended: "amended",
+    levels: { 1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Very high" },
+    riskLabel: "Avalanche danger %s",
+    warningHigh: "High avalanche danger warning",
+    warningVeryHigh: "Very high avalanche danger warning",
+    problems: {
+      new_snow: "New snow",
+      wind_slab: "Wind slab",
+      persistent_weak_layers: "Persistent weak layers",
+      wet_snow: "Wet snow",
+      gliding_snow: "Gliding snow",
+      no_distinct_avalanche_problem: "No distinct avalanche problem",
+    },
+    problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
+    problem: "Problem %s",
+    problemsLabel: "Avalanche problems",
+    outlook: "Maximum danger %s: %s",
+    duringDay: "in the course of the day",
+    evolvingTo: "becoming %s",
+    above: "above %s m",
+    below: "below %s m",
+    zones: { east: "in the east", west: "in the west", north: "in the north", south: "in the south", all: "" },
+    zoneLetters: { east: "E", west: "W", north: "N", south: "S" },
+    riskIn: "Danger %s",
+    aspects: {
+      N: "north", NE: "north-east", E: "east", SE: "south-east",
+      S: "south", SW: "south-west", W: "west", NW: "north-west",
+    },
+    slopes: "Dangerous slopes: %s",
+    allSlopes: "all aspects",
+    noSlopes: "no aspect given",
+    natural: "Natural avalanches",
+    accidental: "Skier-triggered",
+    snowCover: "Snow depth",
+    cm: "cm",
+    north: "North",
+    south: "South",
+    snowLimit: "Continuous snow",
+    snowAt: "%s m: north %s, south %s",
+    freshSnow: "Fresh snow",
+    freshUnit: "%s m, cm in 24 h",
+    freshUnitNoAlt: "cm in 24 h",
+    observed: "observed",
+    forecast: "forecast",
+    weather: "Weather",
+    sky: "Sky",
+    freezing: "Freezing level",
+    rainSnow: "Rain-snow",
+    wind: "Wind %s m",
+    windLow: "Wind, low",
+    windHigh: "Wind, high",
+    variable: "Var.",
+    windFrom: "%s wind, %s km/h",
+    windVariable: "variable wind, %s km/h",
+    stability: "Snowpack stability",
+    quality: "Snow quality",
+    issued: "Issued %s",
+    validUntil: "valid until %s",
+    source: "Météo-France",
+    officialImage: "Official bulletin picture: %s",
+    weatherKeys: {
+      clear: "Clear", few_clouds: "Few clouds", partly_cloudy: "Cloudy",
+      mostly_cloudy: "Mostly cloudy", overcast: "Overcast", hazy: "Hazy",
+      sea_of_clouds: "Sea of clouds", fog: "Fog", freezing_fog: "Freezing fog",
+      light_rain: "Light rain", heavy_rain: "Heavy rain", rain_and_snow: "Rain and snow",
+      freezing_rain: "Freezing rain", light_snow: "Light snow", heavy_snow: "Heavy snow",
+      showers: "Showers", few_showers: "Few showers", rain_and_snow_showers: "Mixed showers",
+      snow_showers: "Snow showers", hail_showers: "Hail showers",
+      thunderstorms: "Thunderstorms", severe_thunderstorms: "Severe storms", unknown: "—",
+    },
+    entity: "Risk sensor of the massif",
+    title: "Title (the massif's name by default)",
+    officialImages: "Official pictures instead of drawings",
+    officialImagesHelper:
+      "Needs the integration's “official pictures” option; a drawing stays where a picture is missing.",
+    expandTexts: "Stability and quality unfolded",
+    sectionsLegend: "Sections shown",
+    sectionNames: {
+      warning: "Danger warning",
+      risk: "Pictogram and slopes",
+      problems: "Avalanche problems and day after",
+      activity: "Avalanche activity",
+      snow_cover: "Snow depth",
+      fresh_snow: "Fresh snow",
+      weather: "Weather",
+      stability: "Stability",
+      quality: "Snow quality",
+      footer: "Bulletin dates",
+    },
+  },
+};
+
+/* Home Assistant's language first; the browser's before `hass` exists (the
+ * card picker speaks before any state is known). */
+const language = (hass) =>
+  (hass?.locale?.language || navigator.language || "en").split("-")[0];
+const words = (hass) => WORDS[language(hass)] || WORDS.en;
+
+/** `%s` placeholders, in order. */
+const fill = (template, ...values) => {
+  let index = 0;
+  return template.replace(/%s/g, () => String(values[index++] ?? ""));
+};
+
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+
+/** A finite number, or null: attributes are data, never trusted as markup. */
+const num = (value) => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+
+/** A danger level of the scale, or null. */
+const level = (value) => {
+  const number = num(value);
+  return number !== null && number >= 1 && number <= 5 ? Math.round(number) : null;
+};
+
+const fireEvent = (node, type, detail = {}) => {
+  const event = new Event(type, { bubbles: true, cancelable: false, composed: true });
+  event.detail = detail;
+  node.dispatchEvent(event);
+};
+
+const toDate = (value) => {
+  if (!value) return null;
+  const moment = new Date(value);
+  return Number.isNaN(moment.getTime()) ? null : moment;
+};
+
+/** Parts of a moment in Paris time, in the language of the interface. */
+const parts = (hass, value, options) => {
+  const moment = toDate(value);
+  if (!moment) return null;
+  const formatter = new Intl.DateTimeFormat(hass?.locale?.language || language(hass), {
+    timeZone: TIME_ZONE,
+    ...options,
+  });
+  return Object.fromEntries(formatter.formatToParts(moment).map((p) => [p.type, p.value]));
+};
+
+const capitalize = (text) => (text ? text[0].toUpperCase() + text.slice(1) : "");
+// "lun." → "lun": the mockup's day labels carry no full stop.
+const bare = (text) => String(text || "").replace(/\.$/, "");
+
+/** "lun 16" / "Mon 16". */
+const shortDay = (hass, value) => {
+  const p = parts(hass, value, { weekday: "short", day: "numeric" });
+  return p ? `${bare(p.weekday)} ${p.day}` : "—";
+};
+
+/** "06 h" / "06:00". */
+const hourLabel = (hass, value) => {
+  const p = parts(hass, value, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  if (!p) return "—";
+  return language(hass) === "fr" ? `${p.hour} h` : `${p.hour}:${p.minute}`;
+};
+
+/** "jeu. 19 nov. 16 h" / "Thu 19 Nov 16:00". */
+const moment = (hass, value) => {
+  const p = parts(hass, value, {
+    weekday: "short", day: "numeric", month: "short",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  if (!p) return "—";
+  if (language(hass) === "fr") {
+    const minutes = p.minute === "00" ? "" : ` ${p.minute}`;
+    return `${p.weekday} ${p.day} ${p.month} ${Number(p.hour)} h${minutes}`;
+  }
+  return `${p.weekday} ${p.day} ${p.month} ${p.hour}:${p.minute}`;
+};
+
+const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
+
+let svgCount = 0;
+
+class MeteoFranceMontagneCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = { ...DEFAULTS };
+    this._hass = null;
+    // The folded texts keep the state chosen by hand across redraws.
+    this._open = new Set();
+    this._images = null;
+  }
+
+  static getConfigElement() {
+    return document.createElement(EDITOR_NAME);
+  }
+
+  /**
+   * The configuration offered when the card is added: the risk sensor of a
+   * massif, the one picked in the card picker first.
+   */
+  static getStubConfig(hass, entities, entitiesFallback) {
+    const ours = (id) => {
+      const attrs = hass.states[id]?.attributes;
+      return Boolean(
+        id.startsWith("sensor.") &&
+          attrs?.integration === INTEGRATION &&
+          attrs.massif_id !== undefined
+      );
+    };
+    const chosen =
+      [...(entities || []), ...(entitiesFallback || [])].find(ours) ||
+      Object.keys(hass.states).find(ours);
+    return { type: `custom:${CARD_NAME}`, entity: chosen || "" };
+  }
+
+  setConfig(config) {
+    if (!config || !config.entity) {
+      throw new Error(words(this._hass).noEntity);
+    }
+    this._config = { ...DEFAULTS, ...config };
+    this._open = new Set(this._config.expand_texts ? ["stability", "quality"] : []);
+    this._images = null;
+    if (this._hass) this._render();
+  }
+
+  set hass(hass) {
+    const previous = this._hass;
+    this._hass = hass;
+    // `hass` is set again at every state change of the house: redraw only
+    // when one of our entities, the language or the theme changed.
+    if (previous && !this._touched(previous, hass)) return;
+    this._render();
+  }
+
+  _touched(previous, next) {
+    if (previous.locale !== next.locale) return true;
+    if (previous.themes?.darkMode !== next.themes?.darkMode) return true;
+    const watched = [this._config.entity, ...Object.values(this._images?.ids || {})];
+    if (watched.some((id) => previous.states[id] !== next.states[id])) return true;
+    // Image entities created after the card was drawn.
+    return (
+      this._config.official_images &&
+      Object.keys(previous.states).length !== Object.keys(next.states).length
+    );
+  }
+
+  getCardSize() {
+    const sizes = {
+      warning: 1, risk: 3, problems: 1, activity: 2, snow_cover: 3,
+      fresh_snow: 3, weather: 4, stability: 1, quality: 1, footer: 1,
+    };
+    return 1 + SECTIONS.reduce(
+      (total, section) => total + (this._config[`show_${section}`] ? sizes[section] : 0),
+      0
+    );
+  }
+
+  /** "Sections" views: full width by default, the height follows the content. */
+  getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: "auto" };
+  }
+
+  // ── Official pictures ───────────────────────────────────────────────────
+
+  /** The image entities of the same entry and massif, by kind. */
+  _resolveImages(attrs) {
+    const states = this._hass.states;
+    const key = `${attrs.entry_id}|${attrs.massif_id}|${Object.keys(states).length}`;
+    if (this._images?.key === key) return this._images;
+    const ids = {};
+    for (const [id, state] of Object.entries(states)) {
+      const other = state.attributes;
+      if (
+        id.startsWith("image.") &&
+        other.integration === INTEGRATION &&
+        other.entry_id === attrs.entry_id &&
+        String(other.massif_id) === String(attrs.massif_id) &&
+        other.kind
+      ) {
+        ids[other.kind] = id;
+      }
+    }
+    this._images = { key, ids };
+    return this._images;
+  }
+
+  /** An <img> of the official picture of `section`, or "" to draw instead. */
+  _image(section, t) {
+    if (!this._config.official_images) return "";
+    const kind = IMAGE_KINDS[section];
+    const id = this._images?.ids[kind];
+    const state = id && this._hass.states[id];
+    const src = state?.attributes.entity_picture;
+    if (!src || state.state === "unavailable") return "";
+    return `<img class="official" src="${escapeHtml(src)}" alt="${escapeHtml(
+      fill(t.officialImage, state.attributes.friendly_name || kind)
+    )}" loading="lazy">`;
+  }
+
+  // ── Rendering ───────────────────────────────────────────────────────────
+
+  _render() {
+    if (!this._hass || !this._config) return;
+    const t = words(this._hass);
+    const config = this._config;
+    const stateObj = this._hass.states[config.entity];
+    const dark = Boolean(this._hass.themes?.darkMode);
+
+    let body;
+    if (!stateObj) {
+      body = `<div class="notice error">${escapeHtml(fill(t.missing, config.entity))}</div>`;
+    } else {
+      const attrs = stateObj.attributes || {};
+      this._resolveImages(attrs);
+      body = this._body(stateObj, attrs, t);
+    }
+
+    this.shadowRoot.innerHTML = `
+      <style>${MeteoFranceMontagneCard.styles}</style>
+      <ha-card class="${dark ? "dark" : ""}">${body}</ha-card>`;
+
+    for (const details of this.shadowRoot.querySelectorAll("details[data-key]")) {
+      details.addEventListener("toggle", () => {
+        if (details.open) this._open.add(details.dataset.key);
+        else this._open.delete(details.dataset.key);
+      });
+    }
+    const head = this.shadowRoot.querySelector(".head");
+    if (head && stateObj) {
+      head.addEventListener("click", () =>
+        fireEvent(this, "hass-more-info", { entityId: config.entity })
+      );
+      head.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          fireEvent(this, "hass-more-info", { entityId: config.entity });
+        }
+      });
+    }
+  }
+
+  _body(stateObj, attrs, t) {
+    const show = (section) => this._config[`show_${section}`] !== false;
+    const status = attrs.status;
+    const name = this._config.title || attrs.massif || attrs.friendly_name || "";
+
+    if (status === "off_season" || status === "not_published") {
+      const text =
+        status === "off_season"
+          ? t.offSeason
+          : attrs.message
+            ? attrs.message
+            : t.notPublished;
+      return `${this._head(name, null, false, t)}
+        <div class="notice">${escapeHtml(text)}</div>`;
+    }
+    if (stateObj.state === "unavailable" || !attrs.risk) {
+      return `${this._head(name, null, false, t)}
+        <div class="notice">${escapeHtml(t.unavailable)}</div>`;
+    }
+
+    const validUntil = toDate(attrs.valid_until);
+    const expired =
+      status === "expired" || (!status && validUntil !== null && validUntil < new Date());
+    const current = level(stateObj.state) ?? level(attrs.risk?.max_level);
+
+    const blocks = [this._head(name, expired ? level(attrs.risk?.max_level) : current, expired, t)];
+    if (show("warning") && attrs.warning) blocks.push(this._warning(attrs.warning, t));
+    const where = [];
+    if (show("risk")) where.push(this._figures(attrs, t));
+    if (show("problems")) where.push(this._chips(attrs, t));
+    if (where.join("")) blocks.push(`<div class="where">${where.join("")}</div>`);
+    if (show("activity")) blocks.push(this._activity(attrs.activity, t));
+    if (show("snow_cover")) blocks.push(this._snowCover(attrs.snow_cover, t));
+    if (show("fresh_snow")) blocks.push(this._freshSnow(attrs.fresh_snow, t));
+    if (show("weather")) blocks.push(this._weather(attrs.weather, t));
+    const texts = [];
+    if (show("stability")) texts.push(this._stability(attrs.stability, t));
+    if (show("quality")) texts.push(this._fold("quality", t.quality, attrs.quality ? `<p>${lines(attrs.quality)}</p>` : ""));
+    if (texts.join("")) blocks.push(`<div class="texts">${texts.join("")}</div>`);
+    if (show("footer")) blocks.push(this._footer(attrs, t));
+    return blocks.join("");
+  }
+
+  _head(name, current, expired, t) {
+    let badge = "";
+    if (current !== null) {
+      const label = t.levels[current];
+      badge = `<div class="level${current === 5 ? " level-5" : ""}"
+          style="--level:${LEVEL_COLORS[current]}"
+          role="img" aria-label="${escapeHtml(fill(t.riskLabel, `${current}, ${label}`))}">
+          <span class="level-number">${current}</span>${escapeHtml(label)}</div>`;
+    }
+    const stale = expired
+      ? `<span class="stale" title="${escapeHtml(t.expiredLabel)}">${escapeHtml(t.expired)}</span>`
+      : "";
+    return `<div class="head" role="button" tabindex="0">
+        <div class="name">${escapeHtml(name)}</div>${stale}${badge}</div>`;
+  }
+
+  _warning(text, t) {
+    const upper = String(text).toUpperCase();
+    const label = /TR[EÈ]S FORT/.test(upper)
+      ? t.warningVeryHigh
+      : /FORT/.test(upper)
+        ? t.warningHigh
+        : capitalize(String(text).toLowerCase());
+    return `<div class="warning" role="alert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14"></path><path d="M12 17 V17.5"></path>
+        </svg>${escapeHtml(label)}</div>`;
+  }
+
+  // ── Where: the pictogram and the rose ────────────────────────────────────
+
+  _figures(attrs, t) {
+    const risk = attrs.risk || {};
+    const bands = Array.isArray(risk.bands) ? risk.bands : [];
+    const picto = this._image("risk", t) || this._pictogram(risk, bands, t);
+    const rose = this._image("slopes", t) || this._rose(attrs.slopes, t);
+    const evolutions = bands
+      .filter((band) => level(band.evolution) !== null && level(band.level) !== null)
+      .map((band) => {
+        const where = this._zoneWords(band.zone, risk.altitude, t);
+        const text = `${level(band.level)} → ${level(band.evolution)} ${t.duringDay}`;
+        return where ? `${capitalize(where)} : ${text}` : capitalize(text);
+      });
+    const caption = evolutions.length
+      ? `<div class="evolution">${evolutions.map(escapeHtml).join("<br>")}</div>`
+      : "";
+    return `<div class="figures">
+        <div class="picto">${picto}</div>
+        <div class="rose">${rose}</div>
+      </div>${caption}`;
+  }
+
+  _zoneWords(zone, altitude, t) {
+    if (zone === "above") return fill(t.above, num(altitude) ?? "?");
+    if (zone === "below") return fill(t.below, num(altitude) ?? "?");
+    return t.zones[zone] || "";
+  }
+
+  /** The sentence a screen reader says for the pictogram. */
+  _riskSentence(risk, bands, t) {
+    return bands
+      .map((band) => {
+        const value = level(band.level);
+        let text = fill(t.riskIn, value ?? "?");
+        const where = this._zoneWords(band.zone, risk.altitude, t);
+        if (where) text += ` ${where}`;
+        const evolution = level(band.evolution);
+        if (evolution !== null) text += `, ${fill(t.evolvingTo, evolution)} ${t.duringDay}`;
+        return text;
+      })
+      .join(" ; ");
+  }
+
+  _pictogram(risk, bands, t) {
+    const id = `mfm-chk-${++svgCount}`;
+    const fillOf = (value) =>
+      value === null ? "var(--mfm-rose-off)" : value === 5 ? `url(#${id})` : LEVEL_COLORS[value];
+    const defs = `<defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#FF0000"></rect>
+        <rect width="5" height="5" fill="#000"></rect><rect x="5" y="5" width="5" height="5" fill="#000"></rect>
+      </pattern></defs>`;
+    // A number on a chequered level 5 needs its own background to be read.
+    const number = (x, y, value, size = 15) => {
+      const text = value === null ? "?" : String(value);
+      const plate = value === 5
+        ? `<rect x="${x - 9}" y="${y - 13}" width="18" height="17" rx="3" fill="#fff"></rect>`
+        : "";
+      return `${plate}<text x="${x}" y="${y}" font-size="${size}" font-weight="700"
+          text-anchor="middle" fill="${LEVEL_INK}">${text}</text>`;
+    };
+    const arrow = (from, to) => (to > from ? "↗" : to < from ? "↘" : "→");
+    const evolutionText = (x, y, band, anchor = "start") => {
+      const from = level(band.level);
+      const to = level(band.evolution);
+      if (from === null || to === null) return "";
+      return `<text x="${x}" y="${y}" font-size="12" font-weight="600" text-anchor="${anchor}"
+          fill="var(--mfm-muted)">${arrow(from, to)} ${to}</text>`;
+    };
+    const label = escapeHtml(this._riskSentence(risk, bands, t));
+    const open = `<svg viewBox="0 0 176 112" role="img" aria-label="${label}">${defs}`;
+    const outline = `<polyline points="64,8 124,108 4,108 64,8" fill="none"
+        stroke="var(--mfm-text)" stroke-width="1.2" stroke-linejoin="round"></polyline>`;
+
+    if (risk.split === "altitude" && bands.length === 2) {
+      const above = bands.find((band) => band.zone === "above") || bands[1];
+      const below = bands.find((band) => band.zone === "below") || bands[0];
+      const altitude = num(risk.altitude);
+      return `${open}
+        <polygon points="64,8 94,58 34,58" fill="${fillOf(level(above.level))}"></polygon>
+        <polygon points="34,58 94,58 124,108 4,108" fill="${fillOf(level(below.level))}"></polygon>
+        ${outline}
+        <line x1="94" y1="58" x2="174" y2="58" stroke="var(--mfm-muted)" stroke-width="1"
+          stroke-dasharray="3 3"></line>
+        <text x="128" y="52" font-size="12" font-weight="600" fill="var(--mfm-text)">${
+          altitude ?? "?"} m</text>
+        ${number(64, 46, level(above.level))}
+        ${number(64, 94, level(below.level))}
+        ${evolutionText(104, 34, above)}
+        ${evolutionText(128, 82, below)}
+      </svg>`;
+    }
+
+    if (risk.split === "geographic" && bands.length === 2) {
+      // Seen from above: the massif as a disc, north up, cut along the axis of
+      // the split. An altitude split is a mountain seen from the side; a
+      // geographic one is a map, so it is drawn as one.
+      const vertical = bands.some((band) => band.zone === "east" || band.zone === "west");
+      const first = vertical
+        ? bands.find((band) => band.zone === "west") || bands[0]
+        : bands.find((band) => band.zone === "north") || bands[0];
+      const second = bands.find((band) => band !== first) || bands[1];
+      const cx = 60;
+      const cy = 56;
+      const r = 48;
+      const halves = vertical
+        ? [
+            `M${cx} ${cy - r} A${r} ${r} 0 0 0 ${cx} ${cy + r} Z`,
+            `M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r} Z`,
+          ]
+        : [
+            `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} Z`,
+            `M${cx - r} ${cy} A${r} ${r} 0 0 0 ${cx + r} ${cy} Z`,
+          ];
+      const spots = vertical
+        ? [[cx - 24, cy], [cx + 24, cy]]
+        : [[cx, cy - 24], [cx, cy + 22]];
+      // Above the number in a half disc, beside it in a half moon, where
+      // there is room.
+      const letter = (band, [x, y]) =>
+        `<text x="${vertical ? x : x - 24}" y="${vertical ? y - 17 : y + 4}" font-size="11"
+          font-weight="600" text-anchor="middle" fill="${LEVEL_INK}">${escapeHtml(
+            t.zoneLetters[band.zone] || ""
+          )}</text>`;
+      const evolutionAt = (band, [x, y]) => {
+        const from = level(band.level);
+        const to = level(band.evolution);
+        if (from === null || to === null) return "";
+        return `<text x="${x}" y="${y + 18}" font-size="11" font-weight="600" text-anchor="middle"
+            fill="${LEVEL_INK}">${arrow(from, to)} ${to}</text>`;
+      };
+      return `${open}
+        <path d="${halves[0]}" fill="${fillOf(level(first.level))}"></path>
+        <path d="${halves[1]}" fill="${fillOf(level(second.level))}"></path>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--mfm-text)" stroke-width="1.2"></circle>
+        ${vertical
+          ? `<line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="var(--mfm-text)" stroke-width="1.2"></line>`
+          : `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="var(--mfm-text)" stroke-width="1.2"></line>`}
+        ${letter(first, spots[0])}${letter(second, spots[1])}
+        ${number(spots[0][0], spots[0][1] + 5, level(first.level))}
+        ${number(spots[1][0], spots[1][1] + 5, level(second.level))}
+        ${evolutionAt(first, spots[0])}${evolutionAt(second, spots[1])}
+        <path d="M118 24 L124 8 L130 24 L124 20 Z" fill="var(--mfm-text)"></path>
+        <text x="124" y="37" font-size="11" font-weight="700" text-anchor="middle"
+          fill="var(--mfm-text)">N</text>
+      </svg>`;
+    }
+
+    // No split: the whole mountain at one level.
+    const band = bands[0] || { level: risk.max_level, evolution: null };
+    return `${open}
+      <polygon points="64,8 124,108 4,108" fill="${fillOf(level(band.level))}"></polygon>
+      ${outline}
+      ${number(64, 84, level(band.level), 18)}
+      ${evolutionText(104, 52, band)}
+    </svg>`;
+  }
+
+  _rose(slopes, t) {
+    const aspects = new Set(Array.isArray(slopes?.aspects) ? slopes.aspects : []);
+    const listed = ASPECTS.filter((aspect) => aspects.has(aspect));
+    const described =
+      listed.length === ASPECTS.length
+        ? t.allSlopes
+        : listed.length
+          ? listed.map((aspect) => t.aspects[aspect]).join(", ")
+          : t.noSlopes;
+    const sectors = ASPECTS.map(
+      (aspect, index) =>
+        `<path d="${ROSE_SECTORS[index]}" fill="${
+          aspects.has(aspect) ? "var(--mfm-rose-on)" : "var(--mfm-rose-off)"
+        }" stroke="var(--mfm-soft)" stroke-width="2"></path>`
+    ).join("");
+    return `<svg viewBox="0 0 100 100" role="img"
+        aria-label="${escapeHtml(fill(t.slopes, described))}">
+        ${slopes?.comment ? `<title>${escapeHtml(slopes.comment)}</title>` : ""}
+        ${sectors}
+        <circle cx="50" cy="50" r="13" fill="var(--mfm-soft)"></circle>
+        <text x="50" y="54" font-size="11" font-weight="700" text-anchor="middle"
+          fill="var(--mfm-text)">N</text>
+      </svg>`;
+  }
+
+  // ── Avalanche problems and the day after ─────────────────────────────────
+
+  _chips(attrs, t) {
+    const problems = Array.isArray(attrs.problems) ? attrs.problems : [];
+    const chips = problems
+      .map((problem) => {
+        const code = num(problem.code);
+        const key = problem.known === false ? null : problem.key || t.problemCodes[code];
+        const label = t.problems[key] || fill(t.problem, code ?? "?");
+        return `<li class="chip"><span class="code" aria-hidden="true">${code ?? "?"}</span>${
+          escapeHtml(label)}</li>`;
+      })
+      .join("");
+    const outlook = attrs.outlook || {};
+    const next = level(outlook.level);
+    let day = "";
+    if (next !== null) {
+      const p = parts(this._hass, outlook.date, { weekday: "short" });
+      const dayName = p ? capitalize(p.weekday) : "J+2";
+      const long = parts(this._hass, outlook.date, { weekday: "long", day: "numeric" });
+      const spoken = fill(t.outlook, long ? `${long.weekday} ${long.day}` : "J+2", `${next}, ${t.levels[next]}`);
+      day = `<div class="outlook" role="img" aria-label="${escapeHtml(spoken)}"
+          ${outlook.comment ? `title="${escapeHtml(outlook.comment)}"` : ""}>
+          <span aria-hidden="true">${escapeHtml(dayName)}</span>
+          <span class="mini-level${next === 5 ? " level-5" : ""}" aria-hidden="true"
+            style="--level:${LEVEL_COLORS[next]}">${next}</span></div>`;
+    }
+    if (!chips && !day) return "";
+    return `<div class="chips">
+        <ul class="problems" aria-label="${escapeHtml(t.problemsLabel)}">${chips}</ul>
+        ${day}</div>`;
+  }
+
+  // ── Avalanche activity ──────────────────────────────────────────────────
+
+  _activity(activity, t) {
+    if (!activity) return "";
+    const rows = [];
+    if (activity.natural) rows.push([t.natural, activity.natural]);
+    if (activity.accidental) rows.push([t.accidental, activity.accidental]);
+    if (!rows.length && activity.summary) {
+      return `<section class="activity"><p class="muted">${lines(activity.summary)}</p></section>`;
+    }
+    if (!rows.length) return "";
+    return `<section class="activity">${rows
+      .map(
+        ([label, text]) =>
+          `<p><span class="strong">${escapeHtml(label)} · </span><span class="muted">${lines(text)}</span></p>`
+      )
+      .join("")}</section>`;
+  }
+
+  // ── Snow depth ──────────────────────────────────────────────────────────
+
+  _snowCover(cover, t) {
+    const image = this._image("snow_cover", t);
+    const levels = (Array.isArray(cover?.levels) ? cover.levels : [])
+      .filter((row) => num(row.altitude) !== null)
+      .sort((a, b) => num(b.altitude) - num(a.altitude));
+    if (!image && !levels.length) return "";
+    const title = `<h3>${escapeHtml(t.snowCover)} <span class="unit">· ${t.cm}</span></h3>`;
+    const north = num(cover?.limit_north);
+    const south = num(cover?.limit_south);
+    const limit =
+      north !== null || south !== null
+        ? `<div class="limit">${escapeHtml(t.snowLimit)} · ${escapeHtml(t.north)} ${
+            north !== null ? `${north} m` : "—"} · ${escapeHtml(t.south)} ${
+            south !== null ? `${south} m` : "—"}</div>`
+        : "";
+    if (image) return `<section>${title}${image}${limit}</section>`;
+
+    // The scale is the deepest value of the bulletin: three levels at
+    // 1000-2000 m in Chartreuse and at 1500-2500 m at Mont-Blanc are both
+    // drawn on the full width.
+    const scale = Math.max(
+      10,
+      ...levels.flatMap((row) => [num(row.north) ?? 0, num(row.south) ?? 0])
+    );
+    const bar = (value, side) =>
+      value === null || value <= 0
+        ? ""
+        : `<div class="bar bar-${side}" style="width:calc((100% - 40px) * ${(value / scale).toFixed(3)})"></div>`;
+    const spoken = levels
+      .map((row) =>
+        fill(t.snowAt, num(row.altitude), cm(num(row.north)), cm(num(row.south)))
+      )
+      .join(" ; ");
+    const rows = levels
+      .map((row) => {
+        const n = num(row.north);
+        const s = num(row.south);
+        return `<div class="snow-row">
+            <div class="side side-north"><span class="value">${n ?? "—"}</span>${bar(n, "north")}</div>
+            <div class="alt">${num(row.altitude)}</div>
+            <div class="side side-south">${bar(s, "south")}<span class="value">${s ?? "—"}</span></div>
+          </div>`;
+      })
+      .join("");
+    return `<section>${title}
+        <div class="snow-head" aria-hidden="true"><div class="n">${escapeHtml(t.north)}</div>
+          <div class="alt"></div><div class="s">${escapeHtml(t.south)}</div></div>
+        <div class="snow" role="img" aria-label="${escapeHtml(`${t.snowCover} : ${spoken}`)}">
+          <div aria-hidden="true">${rows}</div></div>
+        ${limit}</section>`;
+  }
+
+  // ── Fresh snow ──────────────────────────────────────────────────────────
+
+  _freshSnow(fresh, t) {
+    const image = this._image("fresh_snow", t);
+    const days = Array.isArray(fresh?.days) ? fresh.days : [];
+    if (!image && !days.length) return "";
+    const altitude = num(fresh?.altitude);
+    const unit = altitude !== null ? fill(t.freshUnit, altitude) : t.freshUnitNoAlt;
+    const title = `<h3>${escapeHtml(t.freshSnow)} <span class="unit">· ${escapeHtml(unit)}</span></h3>`;
+    if (image) return `<section>${title}${image}</section>`;
+
+    const scale = Math.max(10, ...days.map((day) => num(day.max) ?? 0));
+    const height = (value) => Math.round(((value ?? 0) / scale) * 84);
+    const amount = (day) => {
+      const min = num(day.min);
+      const max = num(day.max);
+      if (max === null && min === null) return "—";
+      if (!max) return String(max ?? min);
+      return min === null || min === max ? String(max) : `${min}–${max}`;
+    };
+    const spoken = days
+      .map(
+        (day) =>
+          `${shortDay(this._hass, day.date)} ${amount(day)} ${t.cm} (${
+            day.forecast ? t.forecast : t.observed})`
+      )
+      .join(", ");
+    const columns = days
+      .map((day) => {
+        const forecast = Boolean(day.forecast);
+        return `<div class="fresh-col${forecast ? " forecast" : ""}">
+            <div class="fresh-label">${escapeHtml(amount(day))}</div>
+            <div class="fresh-max" style="height:${height(num(day.max))}px">
+              <div class="fresh-min" style="height:${height(num(day.min))}px"></div>
+            </div></div>`;
+      })
+      .join("");
+    const labels = days
+      .map(
+        (day) =>
+          `<div class="fresh-day${day.forecast ? " forecast" : ""}">${escapeHtml(
+            shortDay(this._hass, day.date)
+          )}</div>`
+      )
+      .join("");
+    return `<section>${title}
+        <div role="img" aria-label="${escapeHtml(`${t.freshSnow}, ${unit} : ${spoken}`)}">
+          <div class="fresh" aria-hidden="true">${columns}</div>
+          <div class="fresh-days" aria-hidden="true">${labels}</div>
+        </div></section>`;
+  }
+
+  // ── Weather ─────────────────────────────────────────────────────────────
+
+  _weather(weather, t) {
+    const image = this._image("weather", t);
+    const forecasts = Array.isArray(weather?.forecasts) ? weather.forecasts : [];
+    if (!image && !forecasts.length) return "";
+    const first = forecasts.find((forecast) => toDate(forecast.time));
+    const p = first ? parts(this._hass, first.time, { weekday: "long" }) : null;
+    const title = `<h3>${escapeHtml(t.weather)}${
+      p ? ` <span class="unit">· ${escapeHtml(p.weekday)}</span>` : ""}</h3>`;
+    if (image) return `<section>${title}${image}</section>`;
+
+    const metres = (value) => (num(value) !== null ? `${num(value)} m` : "—");
+    const wind = (value) => {
+      const speed = num(value?.speed);
+      const direction = value?.direction;
+      if (speed === null && !direction) return "<span>—</span>";
+      const shown = speed ?? "—";
+      if (direction === "variable" || !(direction in WIND_ANGLES)) {
+        return `<span title="${escapeHtml(fill(t.windVariable, shown))}">${
+          direction === "variable" ? `${t.variable} ` : ""}${shown}</span>`;
+      }
+      const spoken = fill(t.windFrom, t.aspects[direction], shown);
+      return `<span class="wind" role="img" aria-label="${escapeHtml(spoken)}" title="${escapeHtml(spoken)}">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
+            style="transform:rotate(${(WIND_ANGLES[direction] + 180) % 360}deg)">
+            <path d="M6 1 L10 10 L6 8 L2 10 Z" fill="currentColor"></path></svg>${shown}</span>`;
+    };
+    const low = num(weather.wind_altitude_low);
+    const high = num(weather.wind_altitude_high);
+    const rows = [
+      [t.sky, (f) => escapeHtml(t.weatherKeys[f.weather] || t.weatherKeys.unknown)],
+      [t.freezing, (f) => metres(f.freezing_level)],
+      [t.rainSnow, (f) => (f.dry ? "—" : metres(f.rain_snow_limit))],
+      [low !== null ? fill(t.wind, low) : t.windLow, (f) => wind(f.wind_low)],
+      [high !== null ? fill(t.wind, high) : t.windHigh, (f) => wind(f.wind_high)],
+    ];
+    const head = `<tr><th scope="col"></th>${forecasts
+      .map((f) => `<th scope="col">${escapeHtml(hourLabel(this._hass, f.time))}</th>`)
+      .join("")}</tr>`;
+    const body = rows
+      .map(
+        ([label, cell]) =>
+          `<tr><th scope="row">${escapeHtml(label)}</th>${forecasts
+            .map((f) => `<td>${cell(f)}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+    return `<section>${title}
+        <table class="weather"><thead>${head}</thead><tbody>${body}</tbody></table>
+      </section>`;
+  }
+
+  // ── Long texts ──────────────────────────────────────────────────────────
+
+  _stability(stability, t) {
+    if (!stability || (!stability.title && !stability.text)) return "";
+    const content =
+      (stability.title ? `<p class="lead">${lines(stability.title)}</p>` : "") +
+      (stability.text ? `<p>${lines(stability.text)}</p>` : "");
+    return this._fold("stability", t.stability, content);
+  }
+
+  _fold(key, title, content) {
+    if (!content) return "";
+    return `<details data-key="${key}"${this._open.has(key) ? " open" : ""}>
+        <summary>${escapeHtml(title)}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 15 L12 9 L18 15"></path></svg></summary>
+        <div class="fold">${content}</div></details>`;
+  }
+
+  _footer(attrs, t) {
+    const issued = toDate(attrs.issued);
+    const until = toDate(attrs.valid_until);
+    const dates = [
+      issued ? fill(t.issued, moment(this._hass, attrs.issued)) : "",
+      until ? fill(t.validUntil, moment(this._hass, attrs.valid_until)) : "",
+    ].filter(Boolean);
+    const amended = attrs.amended ? ` <span class="amended">${escapeHtml(t.amended)}</span>` : "";
+    return `<footer><span>${escapeHtml(dates.join(" · "))}${amended}</span>
+        <span>${escapeHtml(t.source)}</span></footer>`;
+  }
+
+  static get styles() {
+    return `
+      :host { display: block; }
+      ha-card {
+        overflow: hidden;
+        display: flex; flex-direction: column;
+        color: var(--primary-text-color);
+        /* The neutrals come from the theme, the accents from the mockup. */
+        --mfm-text: var(--primary-text-color);
+        --mfm-muted: var(--secondary-text-color);
+        --mfm-line: var(--divider-color);
+        --mfm-card: var(--ha-card-background, var(--card-background-color, #fff));
+        --mfm-soft: color-mix(in srgb, var(--mfm-text) 5%, var(--mfm-card));
+        --mfm-rose-on: var(--mfm-text);
+        --mfm-rose-off: color-mix(in srgb, var(--mfm-text) 13%, var(--mfm-card));
+        --mfm-accent: #2F6FA8;
+        --mfm-accent-2: #8CB6DC;
+        --mfm-accent-soft: #C9DDF0;
+        --mfm-north: #2F6FA8;
+        --mfm-south: #E0A458;
+        --mfm-south-text: #9A5F14;
+      }
+      ha-card.dark {
+        --mfm-accent: #7FB2E5;
+        --mfm-accent-2: #3E6A93;
+        --mfm-accent-soft: #2B4560;
+        --mfm-north: #7FB2E5;
+        --mfm-south: #D9954A;
+        --mfm-south-text: #E0A35E;
+      }
+      p { margin: 0; }
+      h3 { margin: 0; font-size: 15px; font-weight: 700; }
+      .unit { font-size: 12px; font-weight: 400; color: var(--mfm-muted); }
+      .muted { color: var(--mfm-muted); }
+      .strong { font-weight: 600; }
+
+      .head {
+        display: flex; align-items: center; gap: 12px; padding: 16px;
+        cursor: pointer; border-radius: var(--ha-card-border-radius, 12px);
+      }
+      .head:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+      .name { font-size: 18px; font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .level {
+        background: var(--level); color: ${LEVEL_INK};
+        border-radius: 8px; padding: 6px 12px;
+        font-weight: 700; font-size: 15px;
+        display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+      }
+      .level-number { font-size: 22px; }
+      .level-5, .mini-level.level-5 {
+        background: repeating-conic-gradient(#000 0 25%, #FF0000 0 50%) 0 0 / 12px 12px;
+        color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000;
+      }
+      .stale {
+        font-size: 12px; font-weight: 600; color: var(--mfm-muted);
+        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 2px 8px;
+        white-space: nowrap;
+      }
+      .notice { padding: 0 16px 16px; font-size: 13px; line-height: 1.45; color: var(--mfm-muted); }
+      .notice.error { color: var(--error-color); padding-top: 16px; }
+
+      .warning {
+        margin: 0 16px 12px; padding: 10px 12px; border-radius: 8px;
+        background: ${WARNING_COLOR}; color: #fff;
+        font-size: 14px; font-weight: 600;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .warning svg { flex: none; }
+
+      .where { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+      .figures {
+        display: flex; gap: 12px; align-items: center;
+        background: var(--mfm-soft); border-radius: 10px; padding: 12px;
+      }
+      .picto { flex: 1 1 176px; max-width: 176px; min-width: 0; }
+      .picto svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .rose { flex: 1 1 96px; display: flex; justify-content: center; min-width: 0; }
+      .rose svg { display: block; width: 96px; max-width: 100%; height: auto; }
+      .figures img.official { max-width: 100%; }
+      .evolution { font-size: 12px; color: var(--mfm-muted); margin-top: -4px; }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .problems {
+        display: flex; gap: 6px; flex-wrap: wrap; flex: 1;
+        list-style: none; margin: 0; padding: 0;
+      }
+      .chip {
+        display: flex; align-items: center; gap: 6px; font-size: 12px;
+        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 3px 10px 3px 3px;
+      }
+      .code {
+        width: 20px; height: 20px; border-radius: 999px;
+        background: var(--mfm-accent); color: var(--mfm-card); font-weight: 700;
+        display: flex; align-items: center; justify-content: center; flex: none;
+      }
+      .outlook { font-size: 12px; color: var(--mfm-muted); display: flex; align-items: center; gap: 6px; }
+      .mini-level {
+        background: var(--level); color: ${LEVEL_INK};
+        border-radius: 6px; padding: 1px 7px; font-weight: 700;
+      }
+
+      section, .activity {
+        border-top: 1px solid var(--mfm-line); padding: 14px 16px;
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .activity { font-size: 13px; line-height: 1.45; }
+
+      .snow-head { display: flex; font-size: 12px; font-weight: 600; }
+      .snow-head .n { flex: 1; text-align: right; color: var(--mfm-north); }
+      .snow-head .s { flex: 1; color: var(--mfm-south-text); }
+      .alt {
+        width: 56px; flex: none; text-align: center;
+        font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+      }
+      .snow > div { display: flex; flex-direction: column; gap: 4px; }
+      .snow-row { display: flex; align-items: center; height: 22px; }
+      .side { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .side-north { justify-content: flex-end; }
+      .value {
+        font-size: 12px; color: var(--mfm-muted);
+        font-variant-numeric: tabular-nums; min-width: 0;
+      }
+      .bar { height: 14px; }
+      .bar-north { background: var(--mfm-north); border-radius: 3px 0 0 3px; }
+      .bar-south { background: var(--mfm-south); border-radius: 0 3px 3px 0; }
+      .limit { font-size: 12px; color: var(--mfm-muted); }
+
+      .fresh { display: flex; gap: 8px; align-items: flex-end; height: 112px; }
+      .fresh-col {
+        flex: 1; min-width: 0; height: 112px;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+      }
+      .fresh-label {
+        font-size: 11px; color: var(--mfm-muted);
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .fresh-max {
+        width: 100%; box-sizing: border-box; border-radius: 4px 4px 0 0;
+        background: var(--mfm-accent-soft);
+        display: flex; align-items: flex-end;
+      }
+      .fresh-min { width: 100%; background: var(--mfm-accent); }
+      .fresh-col.forecast .fresh-max {
+        background: transparent; border: 1.5px dashed var(--mfm-accent); border-bottom: 0;
+      }
+      .fresh-col.forecast .fresh-max[style*="height:0px"] { border: 0; }
+      .fresh-col.forecast .fresh-min { background: var(--mfm-accent-2); }
+      .fresh-days { display: flex; gap: 8px; border-top: 1px solid var(--mfm-line); padding-top: 6px; }
+      .fresh-day {
+        flex: 1; min-width: 0; text-align: center; font-size: 11px;
+        color: var(--mfm-muted); white-space: nowrap;
+      }
+      .fresh-day.forecast { color: var(--mfm-accent); font-weight: 600; }
+
+      table.weather {
+        width: 100%; border-collapse: separate; border-spacing: 0;
+        font-size: 12px; table-layout: fixed;
+      }
+      .weather th, .weather td { padding: 5px 2px; text-align: center; font-weight: 400; }
+      .weather thead th { color: var(--mfm-muted); font-weight: 600; padding-bottom: 2px; }
+      .weather tbody th {
+        width: 92px; text-align: left; padding-left: 8px; color: var(--mfm-muted);
+      }
+      .weather thead th:first-child { width: 92px; }
+      .weather tbody tr:nth-child(odd) > * { background: var(--mfm-soft); }
+      .weather tbody tr:nth-child(odd) > :first-child { border-radius: 6px 0 0 6px; }
+      .weather tbody tr:nth-child(odd) > :last-child { border-radius: 0 6px 6px 0; }
+      .weather td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .wind { display: inline-flex; align-items: center; gap: 4px; }
+
+      .texts { border-top: 1px solid var(--mfm-line); display: flex; flex-direction: column; }
+      details + details { border-top: 1px solid var(--mfm-line); }
+      summary {
+        padding: 12px 16px; font-size: 14px; font-weight: 600;
+        display: flex; justify-content: space-between; align-items: center;
+        cursor: pointer; list-style: none;
+      }
+      summary::-webkit-details-marker { display: none; }
+      summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+      summary svg { color: var(--mfm-muted); transform: rotate(180deg); transition: transform 0.15s; flex: none; }
+      details[open] summary svg { transform: none; }
+      .fold {
+        padding: 0 16px 14px; font-size: 13px; line-height: 1.45; color: var(--mfm-muted);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .fold .lead { color: var(--mfm-text); font-weight: 600; }
+
+      img.official {
+        display: block; max-width: 100%; height: auto; margin: 0 auto;
+        /* The pictures only exist in a light version. */
+        background: #fff; border-radius: 6px;
+      }
+
+      footer {
+        padding: 10px 16px; font-size: 12px; color: var(--mfm-muted);
+        background: var(--mfm-soft); border-top: 1px solid var(--mfm-line);
+        display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      }
+      .amended {
+        font-weight: 600; color: var(--mfm-text);
+        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 0 6px;
+      }
+    `;
+  }
+}
+
+/** "40 cm", or "—" when not given. */
+function cm(value) {
+  return value === null ? "—" : `${value} cm`;
+}
+
+class MeteoFranceMontagneCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = { ...DEFAULTS, ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    // Once built, only pass `hass` on: rewriting the form's data at every
+    // state change would disturb a title being typed.
+    if (this._form) {
+      this._form.hass = hass;
+      return;
+    }
+    this._render();
+  }
+
+  _schema(t) {
+    return [
+      {
+        name: "entity",
+        required: true,
+        selector: { entity: { integration: INTEGRATION, domain: "sensor" } },
+      },
+      { name: "title", selector: { text: {} } },
+      { name: "official_images", selector: { boolean: {} } },
+      { name: "expand_texts", selector: { boolean: {} } },
+      {
+        type: "expandable",
+        name: "",
+        title: t.sectionsLegend,
+        flatten: true,
+        schema: [
+          {
+            type: "grid",
+            schema: SECTIONS.map((section) => ({
+              name: `show_${section}`,
+              selector: { boolean: {} },
+            })),
+          },
+        ],
+      },
+    ];
+  }
+
+  _render() {
+    if (!this._hass || !this._config) return;
+    const t = words(this._hass);
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (schema) => {
+        if (schema.name?.startsWith("show_")) {
+          return t.sectionNames[schema.name.slice(5)] || schema.name;
+        }
+        return (
+          {
+            entity: t.entity,
+            title: t.title,
+            official_images: t.officialImages,
+            expand_texts: t.expandTexts,
+          }[schema.name] || schema.name
+        );
+      };
+      this._form.computeHelper = (schema) =>
+        schema.name === "official_images" ? t.officialImagesHelper : undefined;
+      this._form.addEventListener("value-changed", (event) => {
+        this._config = { ...this._config, ...event.detail.value };
+        fireEvent(this, "config-changed", { config: this._config });
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.schema = this._schema(t);
+    this._form.data = this._config;
+  }
+}
+
+if (!customElements.get(CARD_NAME)) {
+  customElements.define(CARD_NAME, MeteoFranceMontagneCard);
+}
+if (!customElements.get(EDITOR_NAME)) {
+  customElements.define(EDITOR_NAME, MeteoFranceMontagneCardEditor);
+}
+
+// The card picker: without this entry the card exists but can only be added
+// by typing its type. `hass` does not exist yet: the browser's language decides.
+const loadWords = words(null);
+window.customCards = window.customCards || [];
+if (!window.customCards.some((card) => card.type === CARD_NAME)) {
+  window.customCards.push({
+    type: CARD_NAME,
+    name: loadWords.cardName,
+    description: loadWords.cardDescription,
+    preview: true,
+    documentationURL: "https://meteofrance.com/meteo-montagne",
+  });
+}
+
+console.info(
+  `%c MÉTÉO-FRANCE-MONTAGNE-CARD %c ${loadWords.loaded} `,
+  "color:#1A1A1A;background:#FF9900;font-weight:700",
+  "color:#FF9900;background:transparent"
+);
