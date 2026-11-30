@@ -34,7 +34,7 @@ const fakeDom = (card) => {
   });
   const element = (name, selector, dataset = {}) => (elements[name] ||= {
     name, dataset, attributes: {}, listeners: {}, innerHTML: "", hidden: null,
-    scrollLeft: 0, classes: {},
+    scrollLeft: 0, scrollTop: 0, classes: {},
     classList: { toggle(key, on) { elements["ha-card"].classes[key] = on; } },
     setAttribute(key, value) { this.attributes[key] = String(value); },
     addEventListener(type, run) { this.listeners[type] = run; },
@@ -77,7 +77,9 @@ const fakeDom = (card) => {
     focused, draws,
     get elements() { return elements; },
     tab: (index) => `[data-index="${index}"]`,
-    key: (from, key) => send("keydown", from, { key }),
+    key: (from, key, modifiers = {}) => send("keydown", from, { key, ...modifiers }),
+    press: (from) => send("pointerdown", from),
+    leave: () => send("focusout", ".massifs", { relatedTarget: null }),
     click: (from) => send("click", from),
   };
 };
@@ -421,6 +423,121 @@ def test_drop_down_list_by_touch() -> None:
           return [...chosen, card._listOpen];"""
     )
     assert result == [True, False, IDS[1], False]
+
+
+@pytest.mark.parametrize("focus_leaves", [True, False])
+def test_button_of_the_open_list_closes_it(focus_leaves: bool) -> None:
+    """Safari does not focus a button pressed: the list loses the focus, and
+    closes, before the click."""
+    result = run(
+        """card._setWidth(250);
+          const tap = (leaves) => {
+            dom.press(".picker");
+            if (leaves) dom.leave();
+            dom.click(".picker");
+            return [card._listOpen, dom.elements[".options"].hidden];
+          };
+          const seen = [tap(false), tap(%s), tap(false)];
+          return seen;""" % json.dumps(focus_leaves)
+    )
+    assert result == [[True, False], [False, True], [True, False]]
+
+
+def test_button_of_the_list_with_the_keyboard_after_a_press() -> None:
+    """A press without a click (a scroll) does not weigh on the next click."""
+    result = run(
+        """card._setWidth(250);
+          dom.press(".picker");
+          dom.key(".picker", "Enter");
+          card._toggleList(true);
+          // Enter on a button clicks it, without any pointer.
+          dom.click(".picker");
+          return card._listOpen;"""
+    )
+    assert result is False
+
+
+@pytest.mark.parametrize("modifier", ["altKey", "ctrlKey", "metaKey", "shiftKey"])
+@pytest.mark.parametrize("key", ["ArrowLeft", "ArrowRight", "Home", "End"])
+def test_keys_with_a_modifier_are_left_to_the_browser(
+    modifier: str, key: str
+) -> None:
+    result = run(
+        """dom.key(dom.tab(0), "ArrowRight");
+          const prevented = dom.key(dom.tab(1), %s, { %s: true });
+          return [prevented, card._selected];""" % (json.dumps(key), modifier)
+    )
+    assert result == [False, IDS[1]]
+
+
+def test_arrow_with_a_modifier_does_not_open_the_list() -> None:
+    result = run(
+        """card._setWidth(250);
+          const prevented = dom.key(".picker", "ArrowDown", { altKey: true });
+          return [prevented, card._listOpen];"""
+    )
+    assert result == [False, False]
+
+
+def test_redraw_keeps_the_scroll_of_the_open_list() -> None:
+    result = run(
+        """dom.click(".picker");
+          dom.elements[".options"].scrollTop = 120;
+          const update = () => { card.hass = { language: "fr", states: {
+            ...states, "sensor.m1": { ...states["sensor.m1"] } } }; };
+          update();
+          const open = [dom.draws.length, dom.elements[".options"].scrollTop];
+          // A closed list starts from its top again.
+          card._toggleList(false);
+          dom.elements[".options"].scrollTop = 120;
+          card.hass = { language: "fr", states };
+          return [open, dom.elements[".options"]?.scrollTop ?? 0];""",
+        states(*(f"M{i}" for i in range(9))),
+    )
+    assert result == [[2, 120], 0]
+
+
+@pytest.mark.parametrize(
+    ("before", "expected"),
+    [
+        # The tab shown, then another one reached with the keyboard.
+        ('dom.click(dom.tab(1));', [".picker", "1"]),
+        # No focus on the massifs: none is taken.
+        ('', [None, None]),
+    ],
+)
+def test_focus_follows_between_tabs_and_list(before: str, expected: list) -> None:
+    result = run(
+        """%s
+          const seen = [];
+          for (const width of [250, 400]) {
+            card._setWidth(width);
+            seen.push(card.shadowRoot.activeElement?.name ?? null);
+          }
+          return seen;""" % before
+    )
+    assert result == expected
+
+
+def test_focus_of_an_option_goes_to_the_tab_shown() -> None:
+    result = run(
+        """card._setWidth(250);
+          dom.click(".picker");
+          // Moving in the list does not choose.
+          dom.key(dom.tab(0), "End");
+          card._setWidth(400);
+          return [card.shadowRoot.activeElement.name, card._selected, card._listOpen];"""
+    )
+    assert result == ["0", IDS[0], False]
+
+
+def test_focus_of_the_header_stays_between_tabs_and_list() -> None:
+    result = run(
+        """card.shadowRoot.querySelector(".head").focus();
+          card._setWidth(250);
+          return card.shadowRoot.activeElement.name;"""
+    )
+    assert result == ".head"
 
 
 def test_timer_redraws_when_a_bulletin_expires() -> None:
