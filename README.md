@@ -35,11 +35,28 @@ entity ids are the same in every language (`mont_blanc` for Mont-Blanc):
 | `sensor.<massif>_bulletin` | `valid`, `expired`, `off_season`, `not_published` (diagnostic) | values outside the specification, last error |
 | `sensor.<massif>_emission` | publication time of the bulletin (diagnostic) | |
 | `image.<massif>_<picture>` | the six official pictures, only when the option is ticked | |
+| `sensor.<massif>_enneigement_nord_<altitude>`, `_sud_<altitude>` | snow depth (cm) on north / south slopes, one pair per altitude of the bulletin (`enneigement_nord_1500`) | `altitude`, `aspect`, `date` |
+| `sensor.<massif>_limite_enneigement_nord`, `_sud` | altitude (m) of the continuous snow cover | `date` |
+| `sensor.<massif>_neige_fraiche_24h` | fresh snow (cm) of the last 24 h analysed, upper value of the range | `min`, `max`, `precipitation` (mm), `altitude`, `date` |
+| `sensor.<massif>_neige_fraiche_j1`, `_j2` | fresh snow forecast (cm) for the next two days, upper value | same |
+| `sensor.<massif>_isotherme_0` | freezing level (m) of the forecast in force | `forecast_time`, `forecasts` (the four of the bulletin) |
+| `sensor.<massif>_limite_pluie_neige` | rain-snow limit (m); `unknown` in dry weather | `dry`, `forecast_time`, `forecasts` |
+| `sensor.<massif>_vent_basse_altitude`, `_haute_altitude` | wind speed (km/h) at the two altitudes of the bulletin; the second one is disabled by default | `altitude`, `direction` (`N`…`NW`, `variable`), `bearing` (°), `forecast_time`, `forecasts` |
 
 A level the bulletin does not give, or gives outside the 1-5 scale, is
 `unknown`, never a guessed number. Off season (from spring to November) the
 API has no bulletin: the levels are `unknown`, `status` is `off_season`, and
 the attributes keep the last bulletin read.
+
+The snow and weather figures are sensors of their own, with a history and
+statistics. The number of snow depth altitudes depends on the massif
+(1000/1500/2000 m in Chartreuse, 1500/2000/2500 m at Mont-Blanc): a new
+altitude in a bulletin adds its sensors. The weather sensors show the forecast
+that covers the current hour among those of 06:00, 12:00, 18:00 and midnight,
+and move on to the next one on time; the evening a bulletin comes out, the
+18:00 and midnight values of its own history cover the hours before its first
+forecast. A value left empty, or the -1 of dry weather, is `unknown`, never 0
+or -1; off season, every figure is `unknown`.
 
 A new bulletin is recognised by its publication time; the pictures are only
 downloaded again then. Around 16:00, when the next bulletin is due, and when a
