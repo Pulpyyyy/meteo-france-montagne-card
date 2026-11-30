@@ -1,0 +1,3 @@
+# Recorded API answers: keep their bytes as Météo-France sent them.
+tests/fixtures/*.xml -text
+tests/fixtures/*.json -text
