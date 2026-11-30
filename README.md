@@ -41,7 +41,7 @@ entity ids are the same in every language (`mont_blanc` for Mont-Blanc):
 | `sensor.<massif>_neige_fraiche_j1`, `_j2` | fresh snow forecast (cm) for the next two days, upper value | same |
 | `sensor.<massif>_isotherme_0` | freezing level (m) of the forecast in force | `forecast_time`, `forecasts` (the four of the bulletin) |
 | `sensor.<massif>_limite_pluie_neige` | rain-snow limit (m); `unknown` in dry weather | `dry`, `forecast_time`, `forecasts` |
-| `sensor.<massif>_vent_basse_altitude`, `_haute_altitude` | wind speed (km/h) at the two altitudes of the bulletin; the second one is disabled by default | `altitude`, `direction` (`N`…`NW`, `variable`), `bearing` (°), `forecast_time`, `forecasts` |
+| `sensor.<massif>_vent_basse_altitude`, `_haute_altitude` | wind speed (km/h) at the two altitudes of the bulletin; the second one is disabled by default | `altitude`, `direction` (`n`…`nw`, `variable`, shown translated: `sw` is « SO » in French), `bearing` (°), `forecast_time`, `forecasts` |
 
 A level the bulletin does not give, or gives outside the 1-5 scale, is
 `unknown`, never a guessed number. Off season (from spring to November) the
@@ -55,7 +55,7 @@ altitude in a bulletin adds its sensors. The weather sensors show the forecast
 that covers the current hour among those of 06:00, 12:00, 18:00 and midnight,
 and move on to the next one on time; the evening a bulletin comes out, the
 18:00 and midnight values of its own history cover the hours before its first
-forecast. A value left empty, or the -1 of dry weather, is `unknown`, never 0
+forecast: `forecast_time` is then not one of the times in `forecasts`. A value left empty, or the -1 of dry weather, is `unknown`, never 0
 or -1; off season, every figure is `unknown`.
 
 A new bulletin is recognised by its publication time; the pictures are only

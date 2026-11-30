@@ -215,7 +215,7 @@ const WORDS = {
     },
   },
   en: {
-    cardName: "Météo-France Mountain",
+    cardName: "Météo-France Montagne",
     cardDescription:
       "Météo-France avalanche bulletin (BERA) of one massif: danger, slopes, "
       + "avalanche problems, snow depth, fresh snow and weather.",
@@ -227,8 +227,8 @@ const WORDS = {
     offSeason:
       "No bulletin: Météo-France publishes the avalanche bulletin from early November to mid-June.",
     notPublished: "Météo-France publishes no bulletin for this massif.",
-    expired: "Outdated",
-    expiredLabel: "Outdated bulletin: these are the last data received",
+    expired: "Expired",
+    expiredLabel: "Expired bulletin: these are the last data received",
     amended: "amended",
     levels: { 1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Very high" },
     riskLabel: "Avalanche danger %s",
@@ -414,6 +414,20 @@ const moment = (hass, value) => {
 
 const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
 
+/**
+ * Whether `id` is the risk sensor of a massif, the only entity the card
+ * takes. Among the sensors, it alone has the `integration` and `massif_id`
+ * attributes; the registry's translation key still tells it apart while it is
+ * unavailable, without attributes.
+ */
+const isRiskSensor = (hass, id) => {
+  if (!id.startsWith("sensor.")) return false;
+  const attrs = hass.states[id]?.attributes;
+  if (attrs?.integration === INTEGRATION && attrs.massif_id !== undefined) return true;
+  const entry = hass.entities?.[id];
+  return entry?.platform === INTEGRATION && entry.translation_key === "risk";
+};
+
 let svgCount = 0;
 
 class MeteoFranceMontagneCard extends HTMLElement {
@@ -436,14 +450,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
    * massif, the one picked in the card picker first.
    */
   static getStubConfig(hass, entities, entitiesFallback) {
-    const ours = (id) => {
-      const attrs = hass.states[id]?.attributes;
-      return Boolean(
-        id.startsWith("sensor.") &&
-          attrs?.integration === INTEGRATION &&
-          attrs.massif_id !== undefined
-      );
-    };
+    const ours = (id) => isRiskSensor(hass, id);
     const chosen =
       [...(entities || []), ...(entitiesFallback || [])].find(ours) ||
       Object.keys(hass.states).find(ours);
@@ -1386,11 +1393,21 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
   }
 
   _schema(t) {
+    // A selector cannot filter on an attribute: the risk sensors are listed.
+    // With none to list, every sensor of the integration stays offered, rather
+    // than an empty picker.
+    const risks = Object.keys(this._hass.states).filter((id) => isRiskSensor(this._hass, id));
     return [
       {
         name: "entity",
         required: true,
-        selector: { entity: { integration: INTEGRATION, domain: "sensor" } },
+        selector: {
+          entity: {
+            integration: INTEGRATION,
+            domain: "sensor",
+            ...(risks.length ? { include_entities: risks } : {}),
+          },
+        },
       },
       { name: "title", selector: { text: {} } },
       { name: "official_images", selector: { boolean: {} } },
