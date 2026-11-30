@@ -69,9 +69,9 @@ const LEVEL_COLORS = {
   4: "#FF0000",
   5: "#FF0000",
 };
-// Dark ink reads better than white on all four colours (contrast 5.2 to 1 on
-// red, against 4.0 for white).
-const LEVEL_INK = "#1A1A1A";
+// Black reads on all four colours at any text size: 5.25 to 1 on red, the
+// worst of them (WCAG AA asks 4.5; white only gives 4.0, #1A1A1A 4.35).
+const LEVEL_INK = "#000000";
 const WARNING_COLOR = "#990000";
 
 // Aspects of `slopes.aspects`, clockwise from north, with the sectors of the
@@ -114,11 +114,14 @@ const WORDS = {
     offSeason:
       "Pas de bulletin : Météo-France publie le BERA de début novembre à mi-juin.",
     notPublished: "Météo-France ne publie pas de bulletin pour ce massif.",
-    expired: "Périmé",
-    expiredLabel: "Bulletin périmé : ce sont les dernières données reçues",
-    amended: "modifié",
+    expiredSince: "Bulletin périmé depuis %s : dernières données reçues",
+    expiredNoDate: "Bulletin périmé : dernières données reçues",
+    amended: "Rectifié",
+    riskFor: "Risque pour %s",
+    max: "max.",
     levels: { 1: "Faible", 2: "Limité", 3: "Marqué", 4: "Fort", 5: "Très fort" },
     riskLabel: "Risque d'avalanche %s",
+    riskMaxLabel: "Risque d'avalanche maximal %s",
     warningHigh: "Avis de fort risque d'avalanche",
     warningVeryHigh: "Avis de très fort risque d'avalanche",
     problems: {
@@ -228,11 +231,14 @@ const WORDS = {
     offSeason:
       "No bulletin: Météo-France publishes the avalanche bulletin from early November to mid-June.",
     notPublished: "Météo-France publishes no bulletin for this massif.",
-    expired: "Expired",
-    expiredLabel: "Expired bulletin: these are the last data received",
-    amended: "amended",
+    expiredSince: "Bulletin expired since %s: last data received",
+    expiredNoDate: "Bulletin expired: last data received",
+    amended: "Amended",
+    riskFor: "Danger for %s",
+    max: "max.",
     levels: { 1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Very high" },
     riskLabel: "Avalanche danger %s",
+    riskMaxLabel: "Maximum avalanche danger %s",
     warningHigh: "High avalanche danger warning",
     warningVeryHigh: "Very high avalanche danger warning",
     problems: {
@@ -427,6 +433,16 @@ const shortDay = (hass, value) => {
   return p ? `${bare(p.weekday)} ${p.day}` : "—";
 };
 
+/** The day of the month as written in a date: "1er" in French. */
+const dayNumber = (hass, day) => (language(hass) === "fr" && day === "1" ? "1er" : day);
+
+/** "mardi 1er déc." / "Tuesday 1 Dec", or "" without a date. */
+const longDay = (hass, value) => {
+  const p = parts(hass, value, { weekday: "long", day: "numeric", month: "short" });
+  // No-break space: the day never leaves its month.
+  return p ? `${p.weekday} ${dayNumber(hass, p.day)}\u00a0${p.month}` : "";
+};
+
 /** "06 h" / "06:00". */
 const hourLabel = (hass, value) => {
   const p = parts(hass, value, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -442,12 +458,36 @@ const moment = (hass, value) => {
   });
   if (!p) return "—";
   if (language(hass) === "fr") {
+    const day = dayNumber(hass, p.day);
     const minutes = p.minute === "00" ? "" : ` ${p.minute}`;
     // No-break spaces: "16 h" and "21 nov." never split over two lines.
-    return `${p.weekday} ${p.day}\u00a0${p.month} ${Number(p.hour)}\u00a0h${minutes}`;
+    return `${p.weekday} ${day}\u00a0${p.month} ${Number(p.hour)}\u00a0h${minutes}`;
   }
   return `${p.weekday} ${p.day}\u00a0${p.month} ${p.hour}:${p.minute}`;
 };
+
+/**
+ * Whether the bulletin is past. The sensor only turns "expired" at the
+ * integration's next update, some time after the end of validity (or never,
+ * offline): the card does not wait for it.
+ */
+const isExpired = (attrs) => {
+  const validUntil = toDate(attrs.valid_until);
+  return attrs.status === "expired" || (validUntil !== null && validUntil < new Date());
+};
+
+/** Whether the danger of a band changes in the course of the day. */
+const evolves = (band) => {
+  const from = level(band.level);
+  const to = level(band.evolution);
+  return from !== null && to !== null && from !== to;
+};
+
+/** Whether part of the massif, or of the day, is not at the level `shown`. */
+const isMaximumOnly = (bands, shown) =>
+  (Array.isArray(bands) ? bands : [])
+    .flatMap((band) => [level(band.level), level(band.evolution)])
+    .some((value) => value !== null && value !== shown);
 
 const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
 
@@ -476,6 +516,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // The folded texts keep the state chosen by hand across redraws.
     this._open = new Set();
     this._images = null;
+    // When the bulletin drawn as current stops being so, or null.
+    this._expiresAt = null;
   }
 
   static getConfigElement() {
@@ -516,6 +558,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
   _touched(previous, next) {
     if (previous.locale !== next.locale || language(previous) !== language(next)) return true;
     if (previous.themes?.darkMode !== next.themes?.darkMode) return true;
+    if (this._expiresAt !== null && this._expiresAt < new Date()) return true;
     const watched = [this._config.entity, ...Object.values(this._images?.ids || {})];
     if (watched.some((id) => previous.states[id] !== next.states[id])) return true;
     // Image entities created after the card was drawn.
@@ -593,17 +636,22 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const dark = Boolean(this._hass.themes?.darkMode);
 
     let body;
+    let expired = false;
+    this._expiresAt = null;
     if (!stateObj) {
       body = `<div class="notice error">${escapeHtml(fill(t.missing, config.entity))}</div>`;
     } else {
       const attrs = stateObj.attributes || {};
       this._resolveImages(attrs);
-      body = this._body(stateObj, attrs, t);
+      expired = isExpired(attrs);
+      if (!expired) this._expiresAt = toDate(attrs.valid_until);
+      body = this._body(stateObj, attrs, expired, t);
     }
+    const classes = [dark && "dark", expired && "expired"].filter(Boolean).join(" ");
 
     this.shadowRoot.innerHTML = `
       <style>${MeteoFranceMontagneCard.styles}</style>
-      <ha-card class="${dark ? "dark" : ""}" data-lang="${language(this._hass)}">${body}</ha-card>`;
+      <ha-card class="${classes}" data-lang="${language(this._hass)}">${body}</ha-card>`;
 
     for (const details of this.shadowRoot.querySelectorAll("details[data-key]")) {
       details.addEventListener("toggle", () => {
@@ -625,7 +673,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     }
   }
 
-  _body(stateObj, attrs, t) {
+  _body(stateObj, attrs, expired, t) {
     const show = (section) => this._config[`show_${section}`] !== false;
     const status = attrs.status;
     const name = this._config.title || attrs.massif || attrs.friendly_name || "";
@@ -637,26 +685,32 @@ class MeteoFranceMontagneCard extends HTMLElement {
           : attrs.message
             ? attrs.message
             : t.notPublished;
-      return `${this._head(name, null, false, t)}
+      return `${this._head(name, null, t)}
         <div class="notice">${escapeHtml(text)}</div>`;
     }
     if (stateObj.state === "unavailable" || !attrs.risk) {
-      return `${this._head(name, null, false, t)}
+      return `${this._head(name, null, t)}
         <div class="notice">${escapeHtml(t.unavailable)}</div>`;
     }
 
-    // The state only turns "expired" at the integration's next update, some
-    // time after the end of validity: the card does not wait for it.
-    const validUntil = toDate(attrs.valid_until);
-    const expired =
-      status === "expired" || (validUntil !== null && validUntil < new Date());
-    const current = level(stateObj.state) ?? level(attrs.risk?.max_level);
+    // The sensor of an expired bulletin may have no state left.
+    const current = expired
+      ? level(attrs.risk.max_level)
+      : level(stateObj.state) ?? level(attrs.risk.max_level);
 
-    const blocks = [this._head(name, expired ? level(attrs.risk?.max_level) : current, expired, t)];
+    const blocks = [
+      this._head(name, {
+        level: current,
+        maximumOnly: isMaximumOnly(attrs.risk.bands, current),
+        validUntil: attrs.valid_until,
+        amended: Boolean(attrs.amended),
+      }, t),
+    ];
+    if (expired) blocks.push(this._expiredBanner(attrs, t));
     if (show("warning") && attrs.warning) blocks.push(this._warning(attrs.warning, t));
     const where = [];
     if (show("risk")) where.push(this._figures(attrs, t));
-    if (show("problems")) where.push(this._chips(attrs, t));
+    if (show("problems")) where.push(this._chips(attrs, expired, t));
     if (where.join("")) blocks.push(`<div class="where">${where.join("")}</div>`);
     if (show("activity")) blocks.push(this._activity(attrs.activity, t));
     if (show("snow_cover")) blocks.push(this._snowCover(attrs.snow_cover, t));
@@ -670,20 +724,46 @@ class MeteoFranceMontagneCard extends HTMLElement {
     return blocks.join("");
   }
 
-  _head(name, current, expired, t) {
-    let badge = "";
-    if (current !== null) {
-      const label = t.levels[current];
-      badge = `<div class="level${current === 5 ? " level-5" : ""}"
-          style="--level:${LEVEL_COLORS[current]}"
-          role="img" aria-label="${escapeHtml(fill(t.riskLabel, `${current}, ${label}`))}">
-          <span class="level-number">${current}</span>${escapeHtml(label)}</div>`;
-    }
-    const stale = expired
-      ? `<span class="stale" title="${escapeHtml(t.expiredLabel)}">${escapeHtml(t.expired)}</span>`
-      : "";
+  /**
+   * Which massif, for which day, how bad. `bulletin` is null when there is
+   * none to show: the header then only names the massif.
+   */
+  _head(name, bulletin, t) {
+    const day = bulletin ? longDay(this._hass, bulletin.validUntil) : "";
+    const when = [
+      day ? `<span class="day">${escapeHtml(fill(t.riskFor, day))}</span>` : "",
+      bulletin?.amended ? `<span class="pill amended">${escapeHtml(t.amended)}</span>` : "",
+    ].join("");
     return `<div class="head" role="button" tabindex="0">
-        <div class="name">${escapeHtml(name)}</div>${stale}${badge}</div>`;
+        <div class="who"><div class="name">${escapeHtml(name)}</div>${
+          when ? `<div class="when">${when}</div>` : ""}</div>${
+          bulletin ? this._badge(bulletin.level, bulletin.maximumOnly, t) : ""}</div>`;
+  }
+
+  _badge(current, maximumOnly, t) {
+    if (current === null) return "";
+    const label = t.levels[current];
+    const spoken = fill(maximumOnly ? t.riskMaxLabel : t.riskLabel, `${current}, ${label}`);
+    return `<div class="level${current === 5 ? " level-5" : ""}"
+        style="--level:${LEVEL_COLORS[current]}"
+        role="img" aria-label="${escapeHtml(spoken)}">${
+        maximumOnly ? `<span class="level-max">${escapeHtml(t.max)}</span>` : ""}
+        <span class="level-number">${current}</span>
+        <span class="level-label">${escapeHtml(label)}</span></div>`;
+  }
+
+  /** Written in full on the card: a tooltip cannot be opened by touch. */
+  _expiredBanner(attrs, t) {
+    const until = toDate(attrs.valid_until);
+    // "Since" only for a moment that is past.
+    const text = until && until < new Date()
+      ? fill(t.expiredSince, moment(this._hass, attrs.valid_until))
+      : t.expiredNoDate;
+    return `<div class="expired-banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle><path d="M12 7 V12 L15 14"></path>
+        </svg><span>${escapeHtml(text)}</span></div>`;
   }
 
   _warning(text, t) {
@@ -753,22 +833,29 @@ class MeteoFranceMontagneCard extends HTMLElement {
         <rect width="10" height="10" fill="#FF0000"></rect>
         <rect width="5" height="5" fill="#000"></rect><rect x="5" y="5" width="5" height="5" fill="#000"></rect>
       </pattern></defs>`;
-    // A number on a chequered level 5 needs its own background to be read.
-    const number = (x, y, value, size = 15) => {
-      const text = value === null ? "?" : String(value);
-      const plate = value === 5
-        ? `<rect x="${x - 9}" y="${y - 13}" width="18" height="17" rx="3" fill="#fff"></rect>`
-        : "";
-      return `${plate}<text x="${x}" y="${y}" font-size="${size}" font-weight="700"
-          text-anchor="middle" fill="${LEVEL_INK}">${text}</text>`;
+    // A band that evolves is drawn in its two colours, cut at `middle`: the
+    // level on the left, what it becomes on the right.
+    let clips = 0;
+    const paint = (d, band, middle) => {
+      if (!evolves(band)) return `<path d="${d}" fill="${fillOf(level(band.level))}"></path>`;
+      const clip = `${id}-clip-${++clips}`;
+      return `<clipPath id="${clip}"><path d="${d}"></path></clipPath>
+        <g class="evolving" clip-path="url(#${clip})">
+          <rect x="0" y="0" width="${middle}" height="112" fill="${fillOf(level(band.level))}"></rect>
+          <rect x="${middle}" y="0" width="${176 - middle}" height="112"
+            fill="${fillOf(level(band.evolution))}"></rect></g>`;
     };
-    const arrow = (from, to) => (to > from ? "↗" : to < from ? "↘" : "→");
-    const evolutionText = (x, y, band, anchor = "start") => {
-      const from = level(band.level);
-      const to = level(band.evolution);
-      if (from === null || to === null) return "";
-      return `<text x="${x}" y="${y}" font-size="12" font-weight="600" text-anchor="${anchor}"
-          fill="var(--mfm-muted)">${arrow(from, to)} ${to}</text>`;
+    // Every figure sits on a white plate: read on any colour, on the
+    // chequerboard of a level 5 and in the greys of an expired bulletin.
+    const plate = (x, y, band, size = 15) => {
+      const value = level(band.level);
+      const change = evolves(band);
+      const text = change ? `${value}→${level(band.evolution)}` : `${value ?? "?"}`;
+      const width = change ? 40 : 22;
+      return `<rect x="${x - width / 2}" y="${y - 14}" width="${width}" height="19" rx="4"
+          fill="#fff" stroke="${LEVEL_INK}" stroke-width="0.8"></rect>
+        <text class="figure" x="${x}" y="${y}" font-size="${change ? 14 : size}" font-weight="700"
+          text-anchor="middle" fill="${LEVEL_INK}">${text}</text>`;
     };
     const label = escapeHtml(this._riskSentence(risk, bands, t));
     const open = `<svg viewBox="0 0 176 112" role="img" aria-label="${label}">${defs}`;
@@ -780,17 +867,15 @@ class MeteoFranceMontagneCard extends HTMLElement {
       const below = bands.find((band) => band.zone === "below") || bands[0];
       const altitude = num(risk.altitude);
       return `${open}
-        <polygon points="64,8 94,58 34,58" fill="${fillOf(level(above.level))}"></polygon>
-        <polygon points="34,58 94,58 124,108 4,108" fill="${fillOf(level(below.level))}"></polygon>
+        ${paint("M64 8 L94 58 H34 Z", above, 64)}
+        ${paint("M34 58 H94 L124 108 H4 Z", below, 64)}
         ${outline}
         <line x1="94" y1="58" x2="174" y2="58" stroke="var(--mfm-muted)" stroke-width="1"
           stroke-dasharray="3 3"></line>
         <text x="128" y="52" font-size="12" font-weight="600" fill="var(--mfm-text)">${
           altitude ?? "?"} m</text>
-        ${number(64, 46, level(above.level))}
-        ${number(64, 94, level(below.level))}
-        ${evolutionText(104, 34, above)}
-        ${evolutionText(128, 82, below)}
+        ${plate(64, 48, above)}
+        ${plate(64, 92, below)}
       </svg>`;
     }
 
@@ -822,37 +907,26 @@ class MeteoFranceMontagneCard extends HTMLElement {
       const spots = vertical
         ? [[cx - 24, cy], [cx + 24, cy]]
         : [[cx, cy - 24], [cx, cy + 22]];
-      // Dark ink on a half disc; on the chequerboard of a level 5 it gets a
-      // white outline, as the number gets its white plate.
-      const halo = (band) =>
-        level(band.level) === 5
-          ? ` stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`
-          : "";
+      // The middle of each half, where an evolving one changes colour.
+      const middles = vertical ? [cx - r / 2, cx + r / 2] : [cx, cx];
       // Above the number in a half disc, beside it in a half moon, where
-      // there is room.
+      // there is room. A white outline keeps it read on any fill.
       const letter = (band, [x, y]) =>
-        `<text x="${vertical ? x : x - 24}" y="${vertical ? y - 17 : y + 4}" font-size="11"
-          font-weight="600" text-anchor="middle" fill="${LEVEL_INK}"${halo(band)}>${escapeHtml(
+        `<text x="${vertical ? x : x - 28}" y="${vertical ? y - 17 : y + 4}" font-size="11"
+          font-weight="700" text-anchor="middle" fill="${LEVEL_INK}" stroke="#fff"
+          stroke-width="3" stroke-linejoin="round" paint-order="stroke">${escapeHtml(
             t.zoneLetters[band.zone]
           )}</text>`;
-      const evolutionAt = (band, [x, y]) => {
-        const from = level(band.level);
-        const to = level(band.evolution);
-        if (from === null || to === null) return "";
-        return `<text x="${x}" y="${y + 21}" font-size="11" font-weight="600" text-anchor="middle"
-            fill="${LEVEL_INK}"${halo(band)}>${arrow(from, to)} ${to}</text>`;
-      };
       return `${open}
-        <path d="${halves[0]}" fill="${fillOf(level(first.level))}"></path>
-        <path d="${halves[1]}" fill="${fillOf(level(second.level))}"></path>
+        ${paint(halves[0], first, middles[0])}
+        ${paint(halves[1], second, middles[1])}
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--mfm-text)" stroke-width="1.2"></circle>
         ${vertical
           ? `<line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="var(--mfm-text)" stroke-width="1.2"></line>`
           : `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="var(--mfm-text)" stroke-width="1.2"></line>`}
         ${letter(first, spots[0])}${letter(second, spots[1])}
-        ${number(spots[0][0], spots[0][1] + 5, level(first.level))}
-        ${number(spots[1][0], spots[1][1] + 5, level(second.level))}
-        ${evolutionAt(first, spots[0])}${evolutionAt(second, spots[1])}
+        ${plate(spots[0][0], spots[0][1] + 5, first)}
+        ${plate(spots[1][0], spots[1][1] + 5, second)}
         <path d="M118 24 L124 8 L130 24 L124 20 Z" fill="var(--mfm-text)"></path>
         <text x="124" y="37" font-size="11" font-weight="700" text-anchor="middle"
           fill="var(--mfm-text)">N</text>
@@ -862,23 +936,23 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // No split: the whole mountain at one level.
     const band = bands[0] || { level: risk.max_level, evolution: null };
     return `${open}
-      <polygon points="64,8 124,108 4,108" fill="${fillOf(level(band.level))}"></polygon>
+      ${paint("M64 8 L124 108 H4 Z", band, 64)}
       ${outline}
-      ${number(64, 84, level(band.level), 18)}
-      ${evolutionText(104, 52, band)}
+      ${plate(64, 88, band, 16)}
     </svg>`;
   }
 
   /** The levels as text, each with its zone as published: for a split the
-   * pictogram cannot place. An evolution is told by the caption below. */
+   * pictogram cannot place. */
   _bandList(risk, bands, t) {
+    const mini = (value) =>
+      `<span class="mini-level${value === 5 ? " level-5" : ""}"${
+        value !== null ? ` style="--level:${LEVEL_COLORS[value]}"` : ""}>${value ?? "?"}</span>`;
     const items = bands
       .map((band) => {
-        const value = level(band.level);
         const where = this._zoneWords(band.zone, risk.altitude, t);
-        return `<li><span class="mini-level${value === 5 ? " level-5" : ""}"${
-          value !== null ? ` style="--level:${LEVEL_COLORS[value]}"` : ""}>${value ?? "?"}</span>${
-          escapeHtml(capitalize(where))}</li>`;
+        const after = evolves(band) ? `→${mini(level(band.evolution))}` : "";
+        return `<li>${mini(level(band.level))}${after}${escapeHtml(capitalize(where))}</li>`;
       })
       .join("");
     return `<ul class="band-list" role="img"
@@ -912,7 +986,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   // ── Avalanche problems and the day after ─────────────────────────────────
 
-  _chips(attrs, t) {
+  _chips(attrs, expired, t) {
     const problems = Array.isArray(attrs.problems) ? attrs.problems : [];
     const chips = problems
       .map((problem) => {
@@ -923,7 +997,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
           escapeHtml(label)}</li>`;
       })
       .join("");
-    const outlook = attrs.outlook || {};
+    // The day an expired bulletin looks ahead to is today, or already past.
+    const outlook = (!expired && attrs.outlook) || {};
     const next = level(outlook.level);
     let day = "";
     if (next !== null) {
@@ -1153,8 +1228,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       issued ? fill(t.issued, moment(this._hass, attrs.issued)) : "",
       until ? fill(t.validUntil, moment(this._hass, attrs.valid_until)) : "",
     ].filter(Boolean);
-    const amended = attrs.amended ? ` <span class="amended">${escapeHtml(t.amended)}</span>` : "";
-    return `<footer><span class="dates">${escapeHtml(dates.join(" · "))}${amended}</span>
+    return `<footer><span class="dates">${escapeHtml(dates.join(" · "))}</span>
         <span class="source">${escapeHtml(t.source)}</span></footer>`;
   }
 
@@ -1181,6 +1255,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
         --mfm-north: #2F6FA8;
         --mfm-south: #E0A458;
         --mfm-south-text: #9A5F14;
+        --mfm-amended: #8A5A00;
       }
       ha-card.dark {
         --mfm-accent: #7FB2E5;
@@ -1189,6 +1264,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
         --mfm-north: #7FB2E5;
         --mfm-south: #D9954A;
         --mfm-south-text: #E0A35E;
+        --mfm-amended: #F2B84B;
       }
       p { margin: 0; }
       h3 { margin: 0; font-size: 15px; font-weight: 700; }
@@ -1197,27 +1273,46 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .strong { font-weight: 600; }
 
       .head {
-        display: flex; align-items: center; gap: 8px 12px; padding: 16px; flex-wrap: wrap;
+        display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px;
         cursor: pointer; border-radius: var(--ha-card-border-radius, 12px);
       }
       .head:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
-      .name { font-size: 18px; font-weight: 700; flex: 1 1 8em; min-width: 0; overflow-wrap: break-word; }
+      .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+      .name { font-size: 18px; font-weight: 700; overflow-wrap: break-word; }
+      .when {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+        font-size: 13px; color: var(--mfm-muted);
+      }
+      .pill {
+        font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+        border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+      }
+      .amended { color: var(--mfm-amended); }
       .level {
+        flex: none; min-width: 64px; overflow: hidden;
         background: var(--level); color: ${LEVEL_INK};
-        border-radius: 8px; padding: 6px 12px;
-        font-weight: 700; font-size: 15px;
-        display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+        border-radius: 10px; padding: 6px 10px;
+        display: flex; flex-direction: column; align-items: center;
+        font-weight: 700; line-height: 1.15; white-space: nowrap;
       }
-      .level-number { font-size: 22px; }
-      .level-5, .mini-level.level-5 {
-        background: repeating-conic-gradient(#000 0 25%, #FF0000 0 50%) 0 0 / 12px 12px;
-        color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000;
+      .level-max { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+      .level-number { font-size: 28px; line-height: 1.05; }
+      .level-label { font-size: 14px; }
+      /* Level 5: text on a plain dark red (white on it: 5.6 to 1); the EAWS
+       * chequerboard is only a frieze under the text. */
+      .level-5, .mini-level.level-5 { background: #D50000; color: #fff; }
+      .level-5 { padding-bottom: 0; }
+      .level-5::after {
+        content: ""; align-self: stretch; height: 7px; margin: 4px -10px 0;
+        background: repeating-conic-gradient(#000 0 25%, #FF0000 0 50%) 0 0 / 7px 7px;
       }
-      .stale {
-        font-size: 12px; font-weight: 600; color: var(--mfm-muted);
-        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 2px 8px;
-        white-space: nowrap;
+      .expired-banner {
+        margin: 0 16px 12px; padding: 8px 10px; border-radius: 8px;
+        background: color-mix(in srgb, var(--mfm-text) 10%, var(--mfm-card));
+        font-size: 13px; font-weight: 600; line-height: 1.35;
+        display: flex; align-items: center; gap: 8px;
       }
+      .expired-banner svg { flex: none; }
       .notice { padding: 0 16px 16px; font-size: 13px; line-height: 1.45; color: var(--mfm-muted); }
       .notice.error { color: var(--error-color); padding-top: 16px; }
 
@@ -1264,6 +1359,16 @@ class MeteoFranceMontagneCard extends HTMLElement {
         display: flex; flex-direction: column; gap: 8px; font-size: 13px;
       }
       .band-list li { display: flex; align-items: center; gap: 8px; }
+
+      /* An expired bulletin loses its colours. The badge, the warning and the
+       * levels written as text take a neutral background rather than a filter,
+       * which would turn red into a grey too dark for black text. */
+      .expired .level, .expired .mini-level, .expired .warning {
+        background: var(--mfm-rose-off); color: var(--mfm-text);
+      }
+      .expired .level-5 { padding-bottom: 6px; }
+      .expired .level-5::after { display: none; }
+      .expired .figures > * { filter: grayscale(1); }
 
       section, .activity {
         border-top: 1px solid var(--mfm-line); padding: 14px 16px;
@@ -1368,18 +1473,18 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       footer .dates { flex: 1; min-width: 0; }
       footer .source { white-space: nowrap; }
-      .amended {
-        font-weight: 600; color: var(--mfm-text);
-        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 0 6px;
-      }
 
       /* A narrow card (a column of a "sections" view, a phone): the weather
        * labels go above their row, so the four values get the whole width,
        * and the days of fresh snow go on two lines. */
       @container mfm (max-width: 379px) {
         .where, .notice { padding-left: 12px; padding-right: 12px; }
-        .head { padding: 12px; }
-        .warning { margin-left: 12px; margin-right: 12px; }
+        .head { padding: 12px; gap: 8px; }
+        .name { font-size: 16px; }
+        .level { min-width: 52px; padding-left: 8px; padding-right: 8px; }
+        .level-label { font-size: 13px; }
+        .level-5::after { margin-left: -8px; margin-right: -8px; }
+        .warning, .expired-banner { margin-left: 12px; margin-right: 12px; }
         section, .activity { padding-left: 12px; padding-right: 12px; }
         summary { padding-left: 12px; padding-right: 12px; }
         .fold { padding-left: 12px; padding-right: 12px; }
