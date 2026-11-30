@@ -32,7 +32,7 @@ entity ids are the same in every language (`mont_blanc` for Mont-Blanc):
 | `sensor.<massif>_risque` | danger level, 1 to 5 | `level_name` (the level in words, translated), `status`, `last_bulletin`, and the whole bulletin for the card |
 | `sensor.<massif>_risque_j2` | danger level the day after, 1 to 5 | `date`, `label`, `comment` |
 | `binary_sensor.<massif>_avis_fort_risque` | on while Météo-France publishes a high risk warning | `warning` |
-| `sensor.<massif>_bulletin` | `valid`, `expired`, `off_season` (diagnostic) | values outside the specification, last error |
+| `sensor.<massif>_bulletin` | `valid`, `expired`, `off_season`, `not_published` (diagnostic) | values outside the specification, last error |
 | `sensor.<massif>_emission` | publication time of the bulletin (diagnostic) | |
 | `image.<massif>_<picture>` | the six official pictures, only when the option is ticked | |
 
