@@ -186,7 +186,7 @@
           if (tops.size > 1) problems.push(`${index}: "${m[0]}" split over ${tops.size} lines`);
         }
       }
-      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer > span, "
+      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer, .trend, .rose, .alt, "
         + ".dot, .picker, .option";
       root.querySelectorAll(selectors).forEach((el) => {
         if (el.scrollWidth > el.clientWidth + 1) {

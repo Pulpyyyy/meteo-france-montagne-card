@@ -12,7 +12,7 @@
  * entity name is guessed.
  *
  * Layout: docs/maquette/Main.dc.html, corrected after the real data:
- *   - avalanche problems numbered as Météo-France's guide (2 is wind slab);
+ *   - avalanche problems named without Météo-France's internal numbers;
  *   - as many snow depth levels as the bulletin gives, on a computed scale,
  *     plus the continuous snow limit north and south;
  *   - wind altitudes read from the bulletin (2000/4000 m at Mont-Blanc);
@@ -38,6 +38,8 @@ const TIME_ZONE = "Europe/Paris";
 // gives way to a drop-down list.
 const MAX_TABS = 6;
 const MIN_TABS_WIDTH = 300;
+// Past this many characters the comment of the outlook is folded.
+const LONG_COMMENT = 140;
 // The longest delay `setTimeout` takes.
 const MAX_DELAY = 2 ** 31 - 1;
 
@@ -153,8 +155,12 @@ const WORDS = {
     problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
     problem: "Situation %s",
     problemsLabel: "Situations avalancheuses typiques",
-    outlook: "Risque maximal %s : %s",
-    dayAfter: "J+2",
+    trend: "Tendance %s",
+    trendLevel: "Risque maximal %s",
+    trendMore: "Lire la suite",
+    trendLess: "Réduire",
+    frenchText: "Texte du bulletin en français (Météo-France)",
+    quote: "« %s »",
     duringDay: "en cours de journée",
     evolvingTo: "évoluant en %s",
     above: "au-dessus de %s m",
@@ -168,22 +174,27 @@ const WORDS = {
       N: "nord", NE: "nord-est", E: "est", SE: "sud-est",
       S: "sud", SW: "sud-ouest", W: "ouest", NW: "nord-ouest",
     },
-    slopes: "Pentes dangereuses : %s",
+    aspectLetters: { N: "N", NE: "NE", E: "E", SE: "SE", S: "S", SW: "SO", W: "O", NW: "NO" },
+    slopes: "Pentes les plus exposées : %s",
     allSlopes: "toutes les orientations",
-    noSlopes: "aucune orientation signalée",
+    allShort: "toutes",
+    noSlopes: "Pas d'orientation particulière",
     natural: "Départs spontanés",
-    accidental: "Déclenchements skieurs",
+    accidental: "Déclenchements par skieur",
+    snow: "Neige",
     snowCover: "Enneigement",
     cm: "cm",
-    north: "Nord",
-    south: "Sud",
-    snowLimit: "Enneigement continu",
-    snowAt: "%s m : nord %s, sud %s",
+    north: "Versant nord",
+    south: "Versant sud",
+    limitBoth: "Neige continue dès %s (nord) et %s (sud)",
+    limitNorth: "Neige continue dès %s (nord)",
+    limitSouth: "Neige continue dès %s (sud)",
+    snowAt: "%s m : versant nord %s, versant sud %s",
     freshSnow: "Neige fraîche",
-    freshUnit: "%s m, cm en 24 h",
-    freshUnitNoAlt: "cm en 24 h",
-    observed: "observé",
-    forecast: "prévu",
+    freshSnowAt: "Neige fraîche à %s m",
+    freshUnit: "cm en 24 h",
+    observed: "observée",
+    forecast: "prévue",
     weather: "Météo",
     sky: "Temps",
     freezing: "Iso 0 °C",
@@ -191,7 +202,9 @@ const WORDS = {
     wind: "Vent %s m",
     windLow: "Vent bas",
     windHigh: "Vent haut",
-    variable: "Var.",
+    speedUnit: "km/h",
+    variable: "variable",
+    arrowNote: "flèche : sens du vent",
     // The whole phrase per direction: "vent d'est", "vent du nord".
     windFrom: {
       N: "vent du nord", NE: "vent de nord-est", E: "vent d'est", SE: "vent de sud-est",
@@ -202,7 +215,6 @@ const WORDS = {
     stability: "Stabilité du manteau neigeux",
     quality: "Qualité de la neige",
     issued: "Émis %s",
-    validUntil: "valable jusqu'au %s",
     source: "Météo-France",
     officialImage: "Image officielle du bulletin : %s",
     weatherKeys: {
@@ -227,14 +239,14 @@ const WORDS = {
     sectionNames: {
       warning: "Avis de fort risque",
       risk: "Pictogramme et pentes",
-      problems: "Situations avalancheuses typiques et J+2",
+      problems: "Situations avalancheuses typiques et tendance",
       activity: "Activité avalancheuse",
       snow_cover: "Enneigement",
       fresh_snow: "Neige fraîche",
       weather: "Météo",
       stability: "Stabilité",
       quality: "Qualité de la neige",
-      footer: "Dates du bulletin",
+      footer: "Émission et source",
     },
   },
   en: {
@@ -282,8 +294,12 @@ const WORDS = {
     problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
     problem: "Problem %s",
     problemsLabel: "Avalanche problems",
-    outlook: "Maximum danger %s: %s",
-    dayAfter: "D+2",
+    trend: "Outlook %s",
+    trendLevel: "Maximum danger %s",
+    trendMore: "Read more",
+    trendLess: "Show less",
+    frenchText: "Bulletin text in French (Météo-France)",
+    quote: "“%s”",
     duringDay: "in the course of the day",
     evolvingTo: "becoming %s",
     above: "above %s m",
@@ -296,20 +312,25 @@ const WORDS = {
       N: "north", NE: "north-east", E: "east", SE: "south-east",
       S: "south", SW: "south-west", W: "west", NW: "north-west",
     },
-    slopes: "Dangerous slopes: %s",
+    aspectLetters: { N: "N", NE: "NE", E: "E", SE: "SE", S: "S", SW: "SW", W: "W", NW: "NW" },
+    slopes: "Most exposed slopes: %s",
     allSlopes: "all aspects",
-    noSlopes: "no aspect given",
+    allShort: "all",
+    noSlopes: "No particular aspect",
     natural: "Natural avalanches",
     accidental: "Skier-triggered",
+    snow: "Snow",
     snowCover: "Snow depth",
     cm: "cm",
-    north: "North",
-    south: "South",
-    snowLimit: "Continuous snow",
-    snowAt: "%s m: north %s, south %s",
+    north: "North-facing",
+    south: "South-facing",
+    limitBoth: "Continuous snow from %s (north) and %s (south)",
+    limitNorth: "Continuous snow from %s (north)",
+    limitSouth: "Continuous snow from %s (south)",
+    snowAt: "%s m: north-facing %s, south-facing %s",
     freshSnow: "Fresh snow",
-    freshUnit: "%s m, cm in 24 h",
-    freshUnitNoAlt: "cm in 24 h",
+    freshSnowAt: "Fresh snow at %s m",
+    freshUnit: "cm in 24 h",
     observed: "observed",
     forecast: "forecast",
     weather: "Weather",
@@ -319,7 +340,9 @@ const WORDS = {
     wind: "Wind %s m",
     windLow: "Wind, low",
     windHigh: "Wind, high",
-    variable: "Var.",
+    speedUnit: "km/h",
+    variable: "variable",
+    arrowNote: "arrow: where the wind blows to",
     windFrom: {
       N: "north wind", NE: "north-east wind", E: "east wind", SE: "south-east wind",
       S: "south wind", SW: "south-west wind", W: "west wind", NW: "north-west wind",
@@ -329,7 +352,6 @@ const WORDS = {
     stability: "Snowpack stability",
     quality: "Snow quality",
     issued: "Issued %s",
-    validUntil: "valid until %s",
     source: "Météo-France",
     officialImage: "Official bulletin picture: %s",
     weatherKeys: {
@@ -353,14 +375,14 @@ const WORDS = {
     sectionNames: {
       warning: "Danger warning",
       risk: "Pictogram and slopes",
-      problems: "Avalanche problems and day after",
+      problems: "Avalanche problems and outlook",
       activity: "Avalanche activity",
       snow_cover: "Snow depth",
       fresh_snow: "Fresh snow",
       weather: "Weather",
       stability: "Stability",
       quality: "Snow quality",
-      footer: "Bulletin dates",
+      footer: "Issue time and source",
     },
   },
 };
@@ -497,6 +519,19 @@ const moment = (hass, value) => {
   return `${p.weekday} ${p.day}\u00a0${p.month} ${p.hour}:${p.minute}`;
 };
 
+/** "sam. 21, 16 h" / "Sat 21, 15:00": when the bulletin was issued. */
+const issueMoment = (hass, value) => {
+  const p = parts(hass, value, {
+    weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  if (!p) return "—";
+  if (language(hass) === "fr") {
+    const minutes = p.minute === "00" ? "" : ` ${p.minute}`;
+    return `${p.weekday} ${dayNumber(hass, p.day)}, ${Number(p.hour)}\u00a0h${minutes}`;
+  }
+  return `${p.weekday} ${p.day}, ${p.hour}:${p.minute}`;
+};
+
 /**
  * Whether the bulletin is past. The sensor only turns "expired" at the
  * integration's next update, some time after the end of validity (or never,
@@ -521,6 +556,30 @@ const isMaximumOnly = (bands, shown) =>
     .some((value) => value !== null && value !== shown);
 
 const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
+
+/**
+ * An element holding a text of Météo-France, always in French: `lang` has it
+ * read with a French voice. `html` is already escaped.
+ */
+const french = (tag, html, className = "") =>
+  `<${tag}${className ? ` class="${className}"` : ""} lang="fr">${html}</${tag}>`;
+
+/** The text escaped, its `https` addresses (and no other) as links. */
+const linked = (text) =>
+  String(text)
+    // The captured addresses are the odd pieces. The punctuation which ends a
+    // sentence is not part of them.
+    .split(/(https:\/\/[^\s<>"']*[^\s<>"'.,;:!?()])/)
+    .map((piece, index) =>
+      index % 2
+        ? `<a href="${escapeHtml(piece)}" target="_blank" rel="noopener noreferrer">${
+            escapeHtml(piece)}</a>`
+        : escapeHtml(piece)
+    )
+    .join("");
+
+/** A title all in capitals, as some of Météo-France's are. */
+const inCapitals = (text) => /\p{Lu}/u.test(text) && !/\p{Ll}/u.test(text);
 
 /**
  * Whether `id` is the risk sensor of a massif, the only entity the card
@@ -627,6 +686,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // For the drop-down list: a card too narrow for tabs, and the list open.
     this._narrow = false;
     this._listOpen = false;
+    // Whether the list was open when its button was pressed, or null.
+    this._pressedOpen = null;
     this._observer = null;
   }
 
@@ -771,7 +832,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   // ── Rendering ───────────────────────────────────────────────────────────
 
-  _render() {
+  /** `focus`: what to focus afterwards, rather than what had the focus. */
+  _render(focus = null) {
     if (!this._hass || !this._massifs.length) return;
     tellLanguage(this._hass);
     const t = words(this._hass);
@@ -786,10 +848,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
           .join(" ")}>${view.body}</div>`
       : view.body;
 
-    // A redraw replaces every element: where the focus and the row of tabs
-    // were is read first.
-    const focused = this._focusedSelector();
+    // A redraw replaces every element: where the focus, the row of tabs and
+    // the open list were is read first.
+    const focused = focus ?? this._focusedSelector();
     const scrolled = this.shadowRoot.querySelector(".tabs")?.scrollLeft;
+    const listScrolled = this._listOpen
+      ? this.shadowRoot.querySelector(".options")?.scrollTop
+      : 0;
     this._drawing = true;
     this.shadowRoot.innerHTML = `
       <style>${MeteoFranceMontagneCard.styles}</style>
@@ -803,6 +868,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
       if (tabs && scrolled) tabs.scrollLeft = scrolled;
       this._revealTab();
     }
+    const options = this.shadowRoot.querySelector(".options");
+    if (options && listScrolled) options.scrollTop = listScrolled;
     if (focused) this.shadowRoot.querySelector(focused)?.focus({ preventScroll: true });
     this._schedule();
   }
@@ -885,8 +952,16 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const wasList = this._isList();
     this._narrow = width < MIN_TABS_WIDTH;
     if (this._massifs.length > 1 && wasList !== this._isList()) {
+      // The focus of a tab goes to the button of the list; that of the button
+      // or of an option goes to the tab of the massif shown.
+      const active = this.shadowRoot.activeElement;
+      const inNav = active?.dataset?.index !== undefined || active?.matches?.(".picker");
+      const equivalent = this._isList()
+        ? ".picker"
+        : `[data-index="${this._massifs.indexOf(this._selected)}"]`;
       this._listOpen = false;
-      this._render();
+      this._pressedOpen = null;
+      this._render(inNav ? equivalent : null);
     } else {
       this._revealTab();
     }
@@ -951,6 +1026,11 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (!nav) return;
     nav.addEventListener("click", (event) => this._onNavClick(event));
     nav.addEventListener("keydown", (event) => this._onNavKey(event));
+    // Safari does not focus a button pressed: the focus leaves the list, which
+    // closes before the click. What the click toggles is read before that.
+    nav.addEventListener("pointerdown", (event) => {
+      this._pressedOpen = event.target.closest(".picker") ? this._listOpen : null;
+    });
     nav.addEventListener("focusout", (event) => {
       // The list closes when the focus leaves it, not when a redraw drops it.
       if (this._listOpen && !this._drawing && !nav.contains(event.relatedTarget)) {
@@ -968,9 +1048,11 @@ class MeteoFranceMontagneCard extends HTMLElement {
       if (this._isList()) this._toggleList(false, true);
       else this._focusItem(index);
     } else if (event.target.closest(".picker")) {
-      this._toggleList(!this._listOpen);
-      if (this._listOpen) this._focusItem(this._massifs.indexOf(this._selected));
+      const open = !(this._pressedOpen ?? this._listOpen);
+      this._toggleList(open, !open);
+      if (open) this._focusItem(this._massifs.indexOf(this._selected));
     }
+    this._pressedOpen = null;
   }
 
   /**
@@ -978,6 +1060,9 @@ class MeteoFranceMontagneCard extends HTMLElement {
    * they only move; Enter or Space chooses, Escape gives up.
    */
   _onNavKey(event) {
+    this._pressedOpen = null;
+    // With a modifier the key belongs to the browser: Alt+Left goes back.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const list = this._isList();
     const item = event.target.closest("[data-index]");
     const count = this._massifs.length;
@@ -1046,6 +1131,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (!active) return null;
     const index = active.dataset?.index;
     if (index !== undefined) return `[data-index="${Number(index)}"]`;
+    const fold = active.matches?.("summary") && active.parentElement?.dataset?.key;
+    if (fold) return `details[data-key="${fold}"] > summary`;
     return [".picker", ".head"].find((selector) => active.matches?.(selector)) || null;
   }
 
@@ -1092,14 +1179,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const name = this._config.title || attrs.massif || attrs.friendly_name || "";
 
     if (status === "off_season" || status === "not_published") {
-      const text =
-        status === "off_season"
-          ? t.offSeason
-          : attrs.message
-            ? attrs.message
-            : t.notPublished;
-      return `${this._head(name, null, t)}
-        <div class="notice">${escapeHtml(text)}</div>`;
+      // A message of Météo-France, or the card's own words.
+      const published = status === "not_published" && attrs.message;
+      const notice = published
+        ? french("div", linked(attrs.message), "notice")
+        : `<div class="notice">${escapeHtml(
+            status === "off_season" ? t.offSeason : t.notPublished)}</div>`;
+      return `${this._head(name, null, t)}${notice}${published ? this._frenchNote(t) : ""}`;
     }
     if (stateObj.state === "unavailable" || !attrs.risk) {
       return `${this._head(name, null, t)}
@@ -1117,24 +1203,52 @@ class MeteoFranceMontagneCard extends HTMLElement {
         maximumOnly: isMaximumOnly(attrs.risk.bands, current),
         validUntil: attrs.valid_until,
         amended: Boolean(attrs.amended),
+        warning: show("warning") ? attrs.warning : null,
       }, t),
     ];
     if (expired) blocks.push(this._expiredBanner(attrs, t));
-    if (show("warning") && attrs.warning) blocks.push(this._warning(attrs.warning, t));
+    // The title of the stability text is the bulletin's own summary.
+    if (show("stability")) blocks.push(this._headline(attrs.stability?.title));
+    const noteAt = blocks.length;
     const where = [];
     if (show("risk")) where.push(this._figures(attrs, t));
-    if (show("problems")) where.push(this._chips(attrs, expired, t));
+    if (show("problems")) {
+      where.push(this._problems(attrs, t), this._outlook(attrs, expired, t));
+    }
     if (where.join("")) blocks.push(`<div class="where">${where.join("")}</div>`);
     if (show("activity")) blocks.push(this._activity(attrs.activity, t));
-    if (show("snow_cover")) blocks.push(this._snowCover(attrs.snow_cover, t));
-    if (show("fresh_snow")) blocks.push(this._freshSnow(attrs.fresh_snow, t));
+    blocks.push(this._snow(
+      show("snow_cover") ? this._snowCover(attrs.snow_cover, t) : "",
+      show("fresh_snow") ? this._freshSnow(attrs.fresh_snow, t) : "",
+      t,
+    ));
     if (show("weather")) blocks.push(this._weather(attrs.weather, t));
     const texts = [];
     if (show("stability")) texts.push(this._stability(attrs.stability, t));
-    if (show("quality")) texts.push(this._fold("quality", t.quality, attrs.quality ? `<p>${lines(attrs.quality)}</p>` : ""));
+    if (show("quality")) {
+      texts.push(this._fold(
+        "quality", t.quality, attrs.quality ? french("p", lines(attrs.quality)) : ""));
+    }
     if (texts.join("")) blocks.push(`<div class="texts">${texts.join("")}</div>`);
     if (show("footer")) blocks.push(this._footer(attrs, t));
+    // Once, under the headline, and only with a French text on the card.
+    // Quotes are escaped in every text: only the card writes this attribute.
+    if (blocks.some((block) => block.includes(' lang="fr"'))) {
+      blocks.splice(noteAt, 0, this._frenchNote(t));
+    }
     return blocks.join("");
+  }
+
+  /** Tells an interface in another language that the bulletin is in French. */
+  _frenchNote(t) {
+    if (language(this._hass) === "fr") return "";
+    return `<div class="french-note"><span class="french-pill" aria-hidden="true">FR</span>${
+      escapeHtml(t.frenchText)}</div>`;
+  }
+
+  _headline(title) {
+    if (!title) return "";
+    return french("p", escapeHtml(title), `headline${inCapitals(title) ? " capitals" : ""}`);
   }
 
   /**
@@ -1149,7 +1263,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     ].join("");
     return `<div class="head" role="button" tabindex="0">
         <div class="who"><div class="name">${escapeHtml(name)}</div>${
-          when ? `<div class="when">${when}</div>` : ""}</div>${
+          when ? `<div class="when">${when}</div>` : ""}${
+          bulletin?.warning ? this._warning(bulletin.warning, t) : ""}</div>${
           bulletin ? this._badge(bulletin.level, bulletin.maximumOnly, t) : ""}</div>`;
   }
 
@@ -1179,18 +1294,26 @@ class MeteoFranceMontagneCard extends HTMLElement {
         </svg><span>${escapeHtml(text)}</span></div>`;
   }
 
+  /**
+   * The warning, a line of the header. Without `role="alert"`: the card is
+   * written again at every update, which would announce it each time.
+   */
   _warning(text, t) {
     const upper = String(text).toUpperCase();
-    const label = /TR[EÈ]S FORT/.test(upper)
+    const known = /TR[EÈ]S FORT/.test(upper)
       ? t.warningVeryHigh
       : /FORT/.test(upper)
         ? t.warningHigh
-        : capitalize(String(text).toLowerCase());
-    return `<div class="warning" role="alert">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        : null;
+    // Another warning is shown in the words of Météo-France.
+    const label = known
+      ? `<span>${escapeHtml(known)}</span>`
+      : french("span", escapeHtml(capitalize(String(text).toLowerCase())));
+    return `<div class="warning">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14"></path><path d="M12 17 V17.5"></path>
-        </svg>${escapeHtml(label)}</div>`;
+        </svg>${label}</div>`;
   }
 
   // ── Where: the pictogram and the rose ────────────────────────────────────
@@ -1199,7 +1322,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const risk = attrs.risk || {};
     const bands = Array.isArray(risk.bands) ? risk.bands : [];
     const picto = this._image("risk", t) || this._pictogram(risk, bands, t);
-    const rose = this._image("slopes", t) || this._rose(attrs.slopes, t);
+    const slopes = this._slopes(attrs.slopes, t);
     const evolutions = bands
       .filter((band) => level(band.evolution) !== null && level(band.level) !== null)
       .map((band) => {
@@ -1210,10 +1333,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const caption = evolutions.length
       ? `<div class="evolution">${evolutions.map(escapeHtml).join("<br>")}</div>`
       : "";
+    // The comment on the danger says again what the pictogram shows: it is
+    // only given to screen readers.
+    const comment = risk.comment ? french("p", escapeHtml(risk.comment), "sr-only") : "";
     return `<div class="figures">
         <div class="picto">${picto}</div>
-        <div class="rose">${rose}</div>
-      </div>${caption}`;
+        ${slopes}
+      </div>${comment}${caption}`;
   }
 
   _zoneWords(zone, altitude, t) {
@@ -1325,7 +1451,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       // Above the number in a half disc, beside it in a half moon, where
       // there is room. A white outline keeps it read on any fill.
       const letter = (band, [x, y]) =>
-        `<text x="${vertical ? x : x - 28}" y="${vertical ? y - 17 : y + 4}" font-size="11"
+        `<text x="${vertical ? x : x - 28}" y="${vertical ? y - 17 : y + 4}" font-size="12"
           font-weight="700" text-anchor="middle" fill="${LEVEL_INK}" stroke="#fff"
           stroke-width="3" stroke-linejoin="round" paint-order="stroke">${escapeHtml(
             t.zoneLetters[band.zone]
@@ -1341,17 +1467,20 @@ class MeteoFranceMontagneCard extends HTMLElement {
         ${plate(spots[0][0], spots[0][1] + 5, first)}
         ${plate(spots[1][0], spots[1][1] + 5, second)}
         <path d="M118 24 L124 8 L130 24 L124 20 Z" fill="var(--mfm-text)"></path>
-        <text x="124" y="37" font-size="11" font-weight="700" text-anchor="middle"
+        <text x="124" y="37" font-size="12" font-weight="700" text-anchor="middle"
           fill="var(--mfm-text)">N</text>
       </svg>`;
     }
 
-    // No split: the whole mountain at one level.
+    // No split: the whole mountain at one level. The badge already says it:
+    // the triangle is only a landmark, smaller and lighter.
     const band = bands[0] || { level: risk.max_level, evolution: null };
-    return `${open}
-      ${paint("M64 8 L124 108 H4 Z", band, 64)}
-      ${outline}
-      ${plate(64, 88, band, 16)}
+    const triangle = "M64 20 L112 102 H16 Z";
+    return `<svg class="single" viewBox="0 0 128 112" role="img" aria-label="${label}">${defs}
+      ${paint(triangle, band, 64)}
+      <path d="${triangle}" fill="none" stroke="var(--mfm-muted)" stroke-width="1"
+        stroke-linejoin="round"></path>
+      ${plate(64, 85, band)}
     </svg>`;
   }
 
@@ -1372,24 +1501,47 @@ class MeteoFranceMontagneCard extends HTMLElement {
         aria-label="${escapeHtml(this._riskSentence(risk, bands, t))}">${items}</ul>`;
   }
 
-  _rose(slopes, t) {
+  /**
+   * The rose and what its dark sectors mean, with Météo-France's comment.
+   * Without a dangerous aspect, words: an all grey rose looks like a failure.
+   */
+  _slopes(slopes, t) {
+    const image = this._image("slopes", t);
+    if (!slopes && !image) return "";
     const aspects = new Set(Array.isArray(slopes?.aspects) ? slopes.aspects : []);
     const listed = ASPECTS.filter((aspect) => aspects.has(aspect));
-    const described =
-      listed.length === ASPECTS.length
-        ? t.allSlopes
-        : listed.length
-          ? listed.map((aspect) => t.aspects[aspect]).join(", ")
-          : t.noSlopes;
+    const comment = slopes?.comment
+      ? `<div class="slopes-comment">${fill(
+          escapeHtml(t.quote), french("span", escapeHtml(slopes.comment)))}</div>`
+      : "";
+    if (!listed.length) {
+      const text = image || `<div class="no-slopes">${escapeHtml(t.noSlopes)}</div>`;
+      return `<div class="rose">${text}${comment}</div>`;
+    }
+    const short = listed.length === ASPECTS.length
+      ? t.allShort
+      : listed.map((aspect) => t.aspectLetters[aspect]).join(", ");
+    // Cut at the placeholder to set the aspects apart.
+    const [before, after] = t.slopes.split("%s");
+    // Screen readers get the aspects in full from the drawing: abbreviations
+    // read badly. A picture says nothing of them.
+    const legend = `<div class="slopes-legend"${image ? "" : ' aria-hidden="true"'}>${
+      escapeHtml(before)}<strong>${escapeHtml(short)}</strong>${escapeHtml(after)}</div>`;
+    return `<div class="rose">${image || this._rose(listed, t)}${legend}${comment}</div>`;
+  }
+
+  _rose(listed, t) {
+    const described = listed.length === ASPECTS.length
+      ? t.allSlopes
+      : listed.map((aspect) => t.aspects[aspect]).join(", ");
     const sectors = ASPECTS.map(
       (aspect, index) =>
         `<path d="${ROSE_SECTORS[index]}" fill="${
-          aspects.has(aspect) ? "var(--mfm-rose-on)" : "var(--mfm-rose-off)"
+          listed.includes(aspect) ? "var(--mfm-rose-on)" : "var(--mfm-rose-off)"
         }" stroke="var(--mfm-soft)" stroke-width="2"></path>`
     ).join("");
     return `<svg viewBox="0 0 100 100" role="img"
         aria-label="${escapeHtml(fill(t.slopes, described))}">
-        ${slopes?.comment ? `<title>${escapeHtml(slopes.comment)}</title>` : ""}
         ${sectors}
         <circle cx="50" cy="50" r="13" fill="var(--mfm-soft)"></circle>
         <text x="50" y="54" font-size="11" font-weight="700" text-anchor="middle"
@@ -1397,38 +1549,49 @@ class MeteoFranceMontagneCard extends HTMLElement {
       </svg>`;
   }
 
-  // ── Avalanche problems and the day after ─────────────────────────────────
+  // ── Avalanche problems and the outlook ───────────────────────────────────
 
-  _chips(attrs, expired, t) {
+  _problems(attrs, t) {
     const problems = Array.isArray(attrs.problems) ? attrs.problems : [];
     const chips = problems
       .map((problem) => {
         const code = num(problem.code);
         const key = problem.known === false ? null : problem.key || t.problemCodes[code];
         const label = t.problems[key] || fill(t.problem, code ?? "?");
-        return `<li class="chip"><span class="code" aria-hidden="true">${code ?? "?"}</span>${
-          escapeHtml(label)}</li>`;
+        return `<li class="chip">${escapeHtml(label)}</li>`;
       })
       .join("");
+    if (!chips) return "";
+    return `<ul class="problems" aria-label="${escapeHtml(t.problemsLabel)}">${chips}</ul>`;
+  }
+
+  /** The day after the one of the bulletin: its level and its comment. */
+  _outlook(attrs, expired, t) {
     // The day an expired bulletin looks ahead to is today, or already past.
     const outlook = (!expired && attrs.outlook) || {};
     const next = level(outlook.level);
-    let day = "";
-    if (next !== null) {
-      const p = parts(this._hass, outlook.date, { weekday: "short" });
-      const dayName = p ? capitalize(p.weekday) : t.dayAfter;
-      const long = parts(this._hass, outlook.date, { weekday: "long", day: "numeric" });
-      const spoken = fill(t.outlook, long ? `${long.weekday} ${long.day}` : t.dayAfter, `${next}, ${t.levels[next]}`);
-      day = `<div class="outlook" role="img" aria-label="${escapeHtml(spoken)}"
-          ${outlook.comment ? `title="${escapeHtml(outlook.comment)}"` : ""}>
-          <span aria-hidden="true">${escapeHtml(dayName)}</span>
-          <span class="mini-level${next === 5 ? " level-5" : ""}" aria-hidden="true"
-            style="--level:${LEVEL_COLORS[next]}">${next}</span></div>`;
-    }
-    if (!chips && !day) return "";
-    return `<div class="chips">
-        <ul class="problems" aria-label="${escapeHtml(t.problemsLabel)}">${chips}</ul>
-        ${day}</div>`;
+    if (next === null && !outlook.comment) return "";
+    const p = parts(this._hass, outlook.date, { weekday: "short", day: "numeric" });
+    // A no-break space: the day never leaves its number.
+    const day = p ? `${p.weekday}\u00a0${dayNumber(this._hass, p.day)}` : "";
+    const badge = next === null
+      ? ""
+      : `<span class="mini-level${next === 5 ? " level-5" : ""}" role="img"
+          aria-label="${escapeHtml(fill(t.trendLevel, `${next}, ${t.levels[next]}`))}"
+          style="--level:${LEVEL_COLORS[next]}">${next}</span>`;
+    return `<div class="outlook">
+        <div class="trend"><span>${escapeHtml(fill(t.trend, day).trim())}</span>${badge}</div>${
+        outlook.comment ? this._trendComment(String(outlook.comment), t) : ""}</div>`;
+  }
+
+  /** In full when short; else three lines, and the rest on demand. */
+  _trendComment(comment, t) {
+    const text = french("span", lines(comment), "trend-text");
+    if (comment.length <= LONG_COMMENT) return `<div class="trend-comment">${text}</div>`;
+    return `<details class="trend-comment" data-key="outlook"${
+        this._open.has("outlook") ? " open" : ""}>
+        <summary>${text}<span class="more">${escapeHtml(t.trendMore)}</span><span
+          class="less">${escapeHtml(t.trendLess)}</span></summary></details>`;
   }
 
   // ── Avalanche activity ──────────────────────────────────────────────────
@@ -1439,18 +1602,38 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (activity.natural) rows.push([t.natural, activity.natural]);
     if (activity.accidental) rows.push([t.accidental, activity.accidental]);
     if (!rows.length && activity.summary) {
-      return `<section class="activity"><p class="muted">${lines(activity.summary)}</p></section>`;
+      return `<section class="activity">${
+        french("p", lines(activity.summary), "muted")}</section>`;
     }
     if (!rows.length) return "";
     return `<section class="activity">${rows
       .map(
         ([label, text]) =>
-          `<p><span class="strong">${escapeHtml(label)} · </span><span class="muted">${lines(text)}</span></p>`
+          `<p><span class="strong">${escapeHtml(label)} · </span>${
+            french("span", lines(text), "muted")}</p>`
       )
       .join("")}</section>`;
   }
 
-  // ── Snow depth ──────────────────────────────────────────────────────────
+  // ── Snow: on the ground, then fresh ─────────────────────────────────────
+
+  /** Both parts under one title. */
+  _snow(cover, fresh, t) {
+    if (!cover && !fresh) return "";
+    return `<section><h3>${escapeHtml(t.snow)}</h3>${cover}${fresh}</section>`;
+  }
+
+  _subtitle(title, unit) {
+    return `<h4>${escapeHtml(title)} <span class="unit">· ${escapeHtml(unit)}</span></h4>`;
+  }
+
+  /** Swatches and their labels: each entry is a swatch class and a label. */
+  _legend(entries) {
+    return `<div class="legend" aria-hidden="true">${entries
+      .map(([swatch, label]) =>
+        `<span><i class="${swatch}"></i>${escapeHtml(label)}</span>`)
+      .join("")}</div>`;
+  }
 
   _snowCover(cover, t) {
     const image = this._image("snow_cover", t);
@@ -1458,16 +1641,19 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .filter((row) => num(row.altitude) !== null)
       .sort((a, b) => num(b.altitude) - num(a.altitude));
     if (!image && !levels.length) return "";
-    const title = `<h3>${escapeHtml(t.snowCover)} <span class="unit">· ${t.cm}</span></h3>`;
+    const title = this._subtitle(t.snowCover, t.cm);
     const north = num(cover?.limit_north);
     const south = num(cover?.limit_south);
-    const limit =
-      north !== null || south !== null
-        ? `<div class="limit">${escapeHtml(t.snowLimit)} · ${escapeHtml(t.north)} ${
-            north !== null ? `${north}\u00a0m` : "—"} · ${escapeHtml(t.south)} ${
-            south !== null ? `${south}\u00a0m` : "—"}</div>`
-        : "";
-    if (image) return `<section>${title}${image}${limit}</section>`;
+    const metres = [north, south]
+      .filter((value) => value !== null)
+      .map((value) => `${value}\u00a0m`);
+    const sentence = metres.length === 2
+      ? t.limitBoth
+      : north !== null ? t.limitNorth : t.limitSouth;
+    const limit = metres.length
+      ? `<div class="limit">${escapeHtml(fill(sentence, ...metres))}</div>`
+      : "";
+    if (image) return `<div class="snow-part">${title}${image}${limit}</div>`;
 
     // The scale is the deepest value of the bulletin: three levels at
     // 1000-2000 m in Chartreuse and at 1500-2500 m at Mont-Blanc are both
@@ -1491,17 +1677,16 @@ class MeteoFranceMontagneCard extends HTMLElement {
         const s = num(row.south);
         return `<div class="snow-row">
             <div class="side side-north"><span class="value">${n ?? "—"}</span>${bar(n, "north")}</div>
-            <div class="alt">${num(row.altitude)}</div>
+            <div class="alt">${num(row.altitude)}\u00a0m</div>
             <div class="side side-south">${bar(s, "south")}<span class="value">${s ?? "—"}</span></div>
           </div>`;
       })
       .join("");
-    return `<section>${title}
-        <div class="snow-head" aria-hidden="true"><div class="n">${escapeHtml(t.north)}</div>
-          <div class="alt"></div><div class="s">${escapeHtml(t.south)}</div></div>
+    return `<div class="snow-part">${title}
+        ${this._legend([["north", t.north], ["south", t.south]])}
         <div class="snow" role="img" aria-label="${escapeHtml(`${t.snowCover}${t.colon}${spoken}`)}">
           <div aria-hidden="true">${rows}</div></div>
-        ${limit}</section>`;
+        ${limit}</div>`;
   }
 
   // ── Fresh snow ──────────────────────────────────────────────────────────
@@ -1511,14 +1696,17 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const days = Array.isArray(fresh?.days) ? fresh.days : [];
     if (!image && !days.length) return "";
     const altitude = num(fresh?.altitude);
-    const unit = altitude !== null
-      ? fill(t.freshUnit, altitude).replace(/^(\d+) m/, "$1\u00a0m")
-      : t.freshUnitNoAlt;
-    const title = `<h3>${escapeHtml(t.freshSnow)} <span class="unit">· ${escapeHtml(unit)}</span></h3>`;
-    if (image) return `<section>${title}${image}</section>`;
+    const name = altitude !== null
+      // A no-break space: "1800 m" never splits over two lines.
+      ? fill(t.freshSnowAt, altitude).replace(/ m$/, "\u00a0m")
+      : t.freshSnow;
+    const title = this._subtitle(name, t.freshUnit);
+    if (image) return `<div class="snow-part">${title}${image}</div>`;
 
-    const scale = Math.max(10, ...days.map((day) => num(day.max) ?? 0));
-    const height = (value) => Math.round(((value ?? 0) / scale) * 84);
+    // One bar per day, up to the most expected: its label gives the range.
+    const most = (day) => num(day.max) ?? num(day.min) ?? 0;
+    const scale = Math.max(10, ...days.map(most));
+    const height = (value) => Math.round((value / scale) * 84);
     const amount = (day) => {
       const min = num(day.min);
       const max = num(day.max);
@@ -1535,12 +1723,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .join(", ");
     const columns = days
       .map((day) => {
-        const forecast = Boolean(day.forecast);
-        return `<div class="fresh-col${forecast ? " forecast" : ""}">
-            <div class="fresh-label">${escapeHtml(amount(day))}</div>
-            <div class="fresh-max" style="height:${height(num(day.max))}px">
-              <div class="fresh-min" style="height:${height(num(day.min))}px"></div>
-            </div></div>`;
+        const value = most(day);
+        const bar = value > 0
+          ? `<div class="fresh-bar" style="height:${height(value)}px"></div>`
+          : "";
+        return `<div class="fresh-col${day.forecast ? " forecast" : ""}">
+            <div class="fresh-label${value > 0 ? "" : " none"}">${
+              escapeHtml(amount(day))}</div>${bar}</div>`;
       })
       .join("");
     const labels = days
@@ -1552,11 +1741,12 @@ class MeteoFranceMontagneCard extends HTMLElement {
         return `<div class="fresh-day${day.forecast ? " forecast" : ""}">${text}</div>`;
       })
       .join("");
-    return `<section>${title}
-        <div role="img" aria-label="${escapeHtml(`${t.freshSnow}, ${unit}${t.colon}${spoken}`)}">
+    return `<div class="snow-part">${title}
+        <div role="img" aria-label="${escapeHtml(`${name}, ${t.freshUnit}${t.colon}${spoken}`)}">
           <div class="fresh" aria-hidden="true">${columns}</div>
           <div class="fresh-days" aria-hidden="true">${labels}</div>
-        </div></section>`;
+        </div>
+        ${this._legend([["observed", t.observed], ["forecast", t.forecast]])}</div>`;
   }
 
   // ── Weather ─────────────────────────────────────────────────────────────
@@ -1569,49 +1759,81 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const p = first ? parts(this._hass, first.time, { weekday: "long" }) : null;
     const title = `<h3>${escapeHtml(t.weather)}${
       p ? ` <span class="unit">· ${escapeHtml(p.weekday)}</span>` : ""}</h3>`;
-    if (image) return `<section>${title}${image}</section>`;
+    const comment = weather?.comment
+      ? french("p", lines(weather.comment), "weather-comment")
+      : "";
+    if (image) return `<section>${title}${comment}${image}</section>`;
 
     const metres = (value) => (num(value) !== null ? `${num(value)}\u00a0m` : "—");
+    const arrow = (angle) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
+        style="transform:rotate(${angle}deg)">
+        <path d="M6 1 L10 10 L6 8 L2 10 Z" fill="currentColor"></path></svg>`;
+    let arrows = false;
     const wind = (value) => {
       const speed = num(value?.speed);
       const direction = value?.direction;
       if (speed === null && !direction) return "<span>—</span>";
       const shown = speed ?? "—";
-      if (direction === "variable" || !(direction in WIND_ANGLES)) {
-        return `<span class="wind" title="${escapeHtml(fill(t.windVariable, shown))}">${
-          direction === "variable" ? `${t.variable} ` : ""}${shown}</span>`;
+      if (direction === "variable") {
+        return `<span class="wind variable"><span>${escapeHtml(t.variable)}</span> <span>${
+          shown}</span></span>`;
       }
+      if (!Object.hasOwn(WIND_ANGLES, direction)) return `<span class="wind">${shown}</span>`;
+      arrows = true;
       const spoken = fill(t.windSpeed, t.windFrom[direction], shown);
       return `<span class="wind" role="img" aria-label="${escapeHtml(spoken)}" title="${escapeHtml(spoken)}">
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
-            style="transform:rotate(${(WIND_ANGLES[direction] + 180) % 360}deg)">
-            <path d="M6 1 L10 10 L6 8 L2 10 Z" fill="currentColor"></path></svg>${shown}</span>`;
+          ${arrow((WIND_ANGLES[direction] + 180) % 360)}${shown}</span>`;
     };
     const low = num(weather.wind_altitude_low);
     const high = num(weather.wind_altitude_high);
+    // The unit of the speeds is in the header of their rows. A no-break space:
+    // "2000 m" never splits over two lines.
+    const windHeader = (altitude, fallback) => `${escapeHtml(
+      altitude !== null ? fill(t.wind, altitude).replace(/ m$/, "\u00a0m") : fallback
+    )} <small>${escapeHtml(t.speedUnit)}</small>`;
+    // Without rain nor snow all day, the limit between them says nothing.
+    const dry = forecasts.every((f) => f.dry);
     const rows = [
-      [t.sky, (f) => escapeHtml(t.weatherKeys[f.weather] || t.weatherKeys.unknown)],
-      [t.freezing, (f) => metres(f.freezing_level)],
-      [t.rainSnow, (f) => (f.dry ? "—" : metres(f.rain_snow_limit))],
-      // A non-breaking space: "2000 m" never splits over two lines.
-      [low !== null ? fill(t.wind, low).replace(/ m$/, "\u00a0m") : t.windLow, (f) => wind(f.wind_low)],
-      [high !== null ? fill(t.wind, high).replace(/ m$/, "\u00a0m") : t.windHigh, (f) => wind(f.wind_high)],
+      [
+        escapeHtml(t.sky),
+        (f) => escapeHtml(t.weatherKeys[f.weather] || t.weatherKeys.unknown),
+        "sky",
+      ],
+      [escapeHtml(t.freezing), (f) => metres(f.freezing_level)],
+      ...(dry
+        ? []
+        : [[escapeHtml(t.rainSnow), (f) => (f.dry ? "—" : metres(f.rain_snow_limit))]]),
+      [windHeader(low, t.windLow), (f) => wind(f.wind_low)],
+      [windHeader(high, t.windHigh), (f) => wind(f.wind_high)],
     ];
+    // An hour of another day than the first one (midnight) says which.
+    const dayOf = (value) => parts(this._hass, value, { weekday: "short", day: "numeric" });
+    const firstDay = first ? dayOf(first.time).day : null;
     const head = `<tr><th scope="col"></th>${forecasts
-      .map((f) => `<th scope="col">${escapeHtml(hourLabel(this._hass, f.time))}</th>`)
+      .map((f) => {
+        const own = dayOf(f.time);
+        const other = own && own.day !== firstDay
+          ? ` <small>${escapeHtml(bare(own.weekday))}</small>`
+          : "";
+        return `<th scope="col">${escapeHtml(hourLabel(this._hass, f.time))}${other}</th>`;
+      })
       .join("")}</tr>`;
     const body = rows
       .map(
-        ([label, cell]) =>
-          `<tr><th scope="row">${escapeHtml(label)}</th>${forecasts
-            .map((f) => `<td${label === t.sky ? ' class="sky"' : ""}>${cell(f)}</td>`)
+        ([label, cell, kind]) =>
+          `<tr><th scope="row">${label}</th>${forecasts
+            .map((f) => `<td${kind ? ` class="${kind}"` : ""}>${cell(f)}</td>`)
             .join("")}</tr>`
       )
       .join("");
-    return `<section>${title}
+    // `arrows` is only known once the cells are written.
+    const note = arrows
+      ? `<div class="arrow-note">${arrow(0)}${escapeHtml(t.arrowNote)}</div>`
+      : "";
+    return `<section>${title}${comment}
         <div class="weather-wrap"><table class="weather" style="--mfm-cols:${forecasts.length}">
           <thead>${head}</thead><tbody>${body}</tbody></table></div>
-      </section>`;
+        ${note}</section>`;
   }
 
   // ── Long texts ──────────────────────────────────────────────────────────
@@ -1619,8 +1841,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
   _stability(stability, t) {
     if (!stability || (!stability.title && !stability.text)) return "";
     const content =
-      (stability.title ? `<p class="lead">${lines(stability.title)}</p>` : "") +
-      (stability.text ? `<p>${lines(stability.text)}</p>` : "");
+      (stability.title ? french("p", lines(stability.title), "lead") : "") +
+      (stability.text ? french("p", lines(stability.text)) : "");
     return this._fold("stability", t.stability, content);
   }
 
@@ -1634,15 +1856,12 @@ class MeteoFranceMontagneCard extends HTMLElement {
         <div class="fold">${content}</div></details>`;
   }
 
+  /** The day the bulletin is for is in the header: only its issue here. */
   _footer(attrs, t) {
-    const issued = toDate(attrs.issued);
-    const until = toDate(attrs.valid_until);
-    const dates = [
-      issued ? fill(t.issued, moment(this._hass, attrs.issued)) : "",
-      until ? fill(t.validUntil, moment(this._hass, attrs.valid_until)) : "",
-    ].filter(Boolean);
-    return `<footer><span class="dates">${escapeHtml(dates.join(" · "))}</span>
-        <span class="source">${escapeHtml(t.source)}</span></footer>`;
+    const issued = toDate(attrs.issued)
+      ? fill(t.issued, issueMoment(this._hass, attrs.issued))
+      : "";
+    return `<footer>${escapeHtml([issued, t.source].filter(Boolean).join(" · "))}</footer>`;
   }
 
   static get styles() {
@@ -1662,21 +1881,18 @@ class MeteoFranceMontagneCard extends HTMLElement {
         --mfm-soft: color-mix(in srgb, var(--mfm-text) 5%, var(--mfm-card));
         --mfm-rose-on: var(--mfm-text);
         --mfm-rose-off: color-mix(in srgb, var(--mfm-text) 13%, var(--mfm-card));
-        --mfm-accent: #2F6FA8;
-        --mfm-accent-2: #8CB6DC;
-        --mfm-accent-soft: #C9DDF0;
+        /* The blue is kept for the north side and the fresh snow. */
         --mfm-north: #2F6FA8;
-        --mfm-south: #E0A458;
-        --mfm-south-text: #9A5F14;
+        --mfm-fresh: #2F6FA8;
+        --mfm-south: #C98432;
+        --mfm-alert: #B3261E;
         --mfm-amended: #8A5A00;
       }
       ha-card.dark {
-        --mfm-accent: #7FB2E5;
-        --mfm-accent-2: #3E6A93;
-        --mfm-accent-soft: #2B4560;
         --mfm-north: #7FB2E5;
+        --mfm-fresh: #7FB2E5;
         --mfm-south: #D9954A;
-        --mfm-south-text: #E0A35E;
+        --mfm-alert: #FF8A80;
         --mfm-amended: #F2B84B;
       }
       p { margin: 0; }
@@ -1684,6 +1900,30 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .unit { font-size: 12px; font-weight: 400; color: var(--mfm-muted); }
       .muted { color: var(--mfm-muted); }
       .strong { font-weight: 600; }
+      h4 { margin: 0; font-size: 13px; font-weight: 600; }
+      /* Heard, not seen. */
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+
+      /* Météo-France's own summary of the bulletin, on two lines at most (the
+       * stability fold has it in full). */
+      .headline {
+        margin: 0 16px 12px;
+        font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      }
+      /* Some come all in capitals: they shout less in a normal weight. */
+      .headline.capitals { font-weight: 400; }
+      .french-note {
+        display: flex; align-items: center; gap: 6px; margin: -6px 16px 12px;
+        font-size: 11px; color: var(--mfm-muted);
+      }
+      .french-pill {
+        flex: none; font-size: 10px; font-weight: 700; padding: 0 4px;
+        border: 1px solid var(--mfm-line); border-radius: 4px;
+      }
 
       /* Several massifs: one tab each, in a row that scrolls when too long. */
       .tabs {
@@ -1778,13 +2018,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .expired-banner svg { flex: none; }
       .notice { padding: 0 16px 16px; font-size: 13px; line-height: 1.45; color: var(--mfm-muted); }
+      .notice a { color: var(--primary-color); overflow-wrap: anywhere; }
+      .notice + .french-note { margin-top: -8px; }
       .notice.error { color: var(--error-color); padding-top: 16px; }
 
       .warning {
-        margin: 0 16px 12px; padding: 10px 12px; border-radius: 8px;
-        background: ${WARNING_COLOR}; color: #fff;
-        font-size: 14px; font-weight: 600;
-        display: flex; align-items: center; gap: 8px;
+        display: flex; align-items: flex-start; gap: 6px;
+        font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--mfm-alert);
       }
       .warning svg { flex: none; }
 
@@ -1795,25 +2035,50 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .picto { flex: 1 1 176px; max-width: 176px; min-width: 0; }
       .picto svg { display: block; width: 100%; height: auto; overflow: visible; }
-      .rose { flex: 1 1 96px; display: flex; justify-content: center; min-width: 0; }
+      .picto svg.single { width: 128px; max-width: 100%; margin: 0 auto; }
+      .rose {
+        /* Wide enough for the longest word of its texts, "particulière". */
+        flex: 1 1 96px; min-width: 72px;
+        display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+      }
       .rose svg { display: block; width: 96px; max-width: 100%; height: auto; }
+      .slopes-legend, .slopes-comment {
+        max-width: 100%; font-size: 12px; line-height: 1.3; color: var(--mfm-muted);
+        overflow-wrap: break-word;
+      }
+      .slopes-legend strong { display: block; color: var(--mfm-text); font-weight: 600; }
+      .no-slopes { font-size: 13px; font-weight: 600; line-height: 1.3; }
       .figures img.official { max-width: 100%; }
       .evolution { font-size: 12px; color: var(--mfm-muted); margin-top: -4px; }
-      .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
       .problems {
-        display: flex; gap: 6px; flex-wrap: wrap; flex: 1;
+        display: flex; gap: 6px; flex-wrap: wrap;
         list-style: none; margin: 0; padding: 0;
       }
-      .chip {
-        display: flex; align-items: center; gap: 6px; font-size: 12px;
-        border: 1px solid var(--mfm-line); border-radius: 999px; padding: 3px 10px 3px 3px;
+      .chip { font-size: 13px; border: 1px solid var(--mfm-line); border-radius: 8px; padding: 4px 10px; }
+      /* The outlook: its day and level, then the comment, beside them on a wide
+       * card. */
+      .outlook {
+        display: flex; align-items: flex-start; gap: 4px 10px;
+        border-top: 1px dashed var(--mfm-line); padding-top: 10px;
       }
-      .code {
-        width: 20px; height: 20px; border-radius: 999px;
-        background: var(--mfm-accent); color: var(--mfm-card); font-weight: 700;
-        display: flex; align-items: center; justify-content: center; flex: none;
+      .trend {
+        flex: none; display: flex; align-items: center; gap: 8px;
+        font-size: 13px; font-weight: 600; white-space: nowrap;
       }
-      .outlook { font-size: 12px; color: var(--mfm-muted); display: flex; align-items: center; gap: 6px; }
+      .trend-comment {
+        flex: 1; min-width: 0; font-size: 12px; line-height: 1.45; color: var(--mfm-muted);
+      }
+      .trend-text { display: block; overflow-wrap: break-word; }
+      /* A fold of its own: not the look of the long texts. */
+      .trend-comment summary { display: block; padding: 0; font-size: inherit; font-weight: 400; }
+      .trend-comment:not([open]) summary .trend-text {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+      }
+      .trend-comment .more, .trend-comment .less {
+        display: inline-block; padding: 2px 0; font-weight: 600; color: var(--mfm-text);
+        text-decoration: underline;
+      }
+      .trend-comment:not([open]) .less, .trend-comment[open] .more { display: none; }
       .mini-level {
         background: var(--level, var(--mfm-rose-off)); color: ${LEVEL_INK};
         border-radius: 6px; padding: 1px 7px; font-weight: 700;
@@ -1824,12 +2089,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .band-list li { display: flex; align-items: center; gap: 8px; }
 
-      /* An expired bulletin loses its colours. The badge, the warning and the
-       * levels written as text take a neutral background rather than a filter,
-       * which would turn red into a grey too dark for black text. */
-      .expired .level, .expired .mini-level, .expired .warning {
+      /* An expired bulletin loses its colours. The badge and the levels written
+       * as text take a neutral background rather than a filter, which would turn
+       * red into a grey too dark for black text. */
+      .expired .level, .expired .mini-level {
         background: var(--mfm-rose-off); color: var(--mfm-text);
       }
+      .expired .warning { color: var(--mfm-text); }
       .expired .level-5 { padding-bottom: 6px; }
       .expired .level-5::after { display: none; }
       .expired .figures > * { filter: grayscale(1); }
@@ -1840,11 +2106,24 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .activity { font-size: 13px; line-height: 1.45; }
 
-      .snow-head { display: flex; font-size: 12px; font-weight: 600; }
-      .snow-head .n { flex: 1; text-align: right; color: var(--mfm-north); }
-      .snow-head .s { flex: 1; color: var(--mfm-south-text); }
+      .snow-part { display: flex; flex-direction: column; gap: 8px; }
+      .snow-part + .snow-part { margin-top: 8px; }
+      .legend {
+        display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--mfm-muted);
+      }
+      .legend span { display: inline-flex; align-items: center; gap: 4px; }
+      .legend i { box-sizing: border-box; width: 12px; height: 12px; border-radius: 2px; }
+      .legend .north { background: var(--mfm-north); }
+      .legend .south { background: var(--mfm-south); }
+      .legend .observed { background: var(--mfm-fresh); }
+      /* A forecast is hatched, on a bar as in the legend. Full colour and
+       * outline: the stripes read on a dark card too. */
+      .legend .forecast, .fresh-col.forecast .fresh-bar {
+        background: repeating-linear-gradient(135deg, var(--mfm-fresh) 0 2.5px, transparent 2.5px 5px);
+        border: 1.5px solid var(--mfm-fresh);
+      }
       .alt {
-        width: 56px; flex: none; text-align: center;
+        width: 56px; flex: none; text-align: center; white-space: nowrap;
         font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
       }
       .snow > div { display: flex; flex-direction: column; gap: 4px; }
@@ -1860,33 +2139,32 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .bar-south { background: var(--mfm-south); border-radius: 0 3px 3px 0; }
       .limit { font-size: 12px; color: var(--mfm-muted); }
 
-      .fresh { display: flex; gap: 8px; align-items: flex-end; height: 112px; }
+      .fresh { display: flex; gap: 8px; align-items: flex-end; height: 106px; }
       .fresh-col {
-        flex: 1; min-width: 0; height: 112px;
+        flex: 1; min-width: 0; height: 106px;
         display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
       }
       .fresh-label {
-        font-size: 11px; color: var(--mfm-muted);
-        font-variant-numeric: tabular-nums; white-space: nowrap;
+        font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
       }
-      .fresh-max {
-        width: 100%; box-sizing: border-box; border-radius: 4px 4px 0 0;
-        background: var(--mfm-accent-soft);
-        display: flex; align-items: flex-end;
+      .fresh-label.none { font-weight: 400; color: var(--mfm-muted); }
+      .fresh-bar {
+        box-sizing: border-box; width: 100%; flex: none; border-radius: 4px 4px 0 0;
+        background: var(--mfm-fresh);
       }
-      .fresh-min { width: 100%; background: var(--mfm-accent); }
-      .fresh-col.forecast .fresh-max {
-        background: transparent; border: 1.5px dashed var(--mfm-accent); border-bottom: 0;
-      }
-      .fresh-col.forecast .fresh-max[style*="height:0px"] { border: 0; }
-      .fresh-col.forecast .fresh-min { background: var(--mfm-accent-2); }
+      .fresh-col.forecast .fresh-bar { border-bottom: 0; }
       .fresh-days { display: flex; gap: 8px; border-top: 1px solid var(--mfm-line); padding-top: 6px; }
       .fresh-day {
         flex: 1; min-width: 0; text-align: center; font-size: 11px;
         color: var(--mfm-muted); white-space: nowrap;
       }
       .fresh-day span { white-space: nowrap; }
-      .fresh-day.forecast { color: var(--mfm-accent); font-weight: 600; }
+      .fresh-day.forecast { color: var(--mfm-text); font-weight: 600; }
+
+      .weather-comment { font-size: 12px; line-height: 1.45; color: var(--mfm-muted); }
+      .arrow-note {
+        display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--mfm-muted);
+      }
 
       /* Too narrow a card scrolls the table rather than cutting a value. */
       .weather-wrap { overflow-x: auto; }
@@ -1895,9 +2173,14 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .weather th, .weather td { padding: 5px 2px; text-align: center; font-weight: 400; }
       .weather thead th { color: var(--mfm-muted); font-weight: 600; padding-bottom: 2px; white-space: nowrap; }
+      .weather thead th { vertical-align: top; }
+      .weather thead small { display: block; font-size: 10px; font-weight: 400; }
       .weather tbody th {
-        width: 92px; text-align: left; padding-left: 8px; color: var(--mfm-muted);
+        width: 92px; text-align: left; padding-left: 8px; color: var(--mfm-text);
       }
+      /* The unit in the colour of its label: the secondary one is too pale on
+       * the shaded rows. */
+      .weather tbody small { font-size: 11px; white-space: nowrap; }
       .weather thead th:first-child { width: 92px; }
       .weather tbody tr:nth-child(odd) > * { background: var(--mfm-soft); }
       .weather tbody tr:nth-child(odd) > :first-child { border-radius: 6px 0 0 6px; }
@@ -1933,10 +2216,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       footer {
         padding: 10px 16px; font-size: 12px; color: var(--mfm-muted);
         background: var(--mfm-soft); border-top: 1px solid var(--mfm-line);
-        display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap;
       }
-      footer .dates { flex: 1; min-width: 0; }
-      footer .source { white-space: nowrap; }
 
       /* A narrow card (a column of a "sections" view, a phone): the weather
        * labels go above their row, so the four values get the whole width,
@@ -1948,7 +2228,10 @@ class MeteoFranceMontagneCard extends HTMLElement {
         .level { min-width: 52px; padding-left: 8px; padding-right: 8px; }
         .level-label { font-size: 13px; }
         .level-5::after { margin-left: -8px; margin-right: -8px; }
-        .warning, .expired-banner { margin-left: 12px; margin-right: 12px; }
+        .expired-banner, .headline, .french-note { margin-left: 12px; margin-right: 12px; }
+        /* The comment of the outlook goes under its label. */
+        .outlook { flex-direction: column; }
+        .trend-comment { flex: none; align-self: stretch; }
         .tabs { padding-left: 12px; padding-right: 12px; }
         section, .activity { padding-left: 12px; padding-right: 12px; }
         summary { padding-left: 12px; padding-right: 12px; }
@@ -1966,9 +2249,14 @@ class MeteoFranceMontagneCard extends HTMLElement {
           grid-column: 1 / -1; width: auto; padding: 6px 2px 2px;
           font-size: 11px; background: none !important; border-radius: 0 !important;
         }
+        /* On one line there, the unit is set apart from the altitude. */
+        .weather tbody small::before { content: "· "; }
         .weather td { padding: 4px 3px; }
         .weather tbody tr:nth-child(odd) > td:nth-child(2) { border-radius: 6px 0 0 6px; }
         .weather td.sky { font-size: 11px; }
+        /* "variable" over its speed where they do not fit side by side. */
+        .no-slopes { font-size: 12px; }
+        .wind.variable { flex-wrap: wrap; justify-content: center; row-gap: 0; font-size: 11px; }
 
         .fresh, .fresh-days { gap: 4px; }
         .fresh-label { font-size: 10px; }

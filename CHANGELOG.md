@@ -17,7 +17,11 @@ Première version, non publiée.
   versant, limites d'enneigement, neige fraîche, isotherme 0 °C, limite
   pluie-neige et vent à deux altitudes.
 - **Carte Lovelace embarquée** avec son éditeur graphique, en thème clair ou
-  sombre.
+  sombre : titre du bulletin sous l'en-tête, avis de fort risque en ligne
+  d'alerte, tendance et pentes commentées en clair, neige et météo avec leurs
+  légendes et leurs unités ; les textes de Météo-France sont marqués comme
+  français, ce que la carte signale quand Home Assistant est dans une autre
+  langue.
 - **Plusieurs massifs dans une carte** (`entities`) : un onglet par massif avec
   la pastille de son niveau, ou une liste déroulante au-delà de six massifs et
   sur une carte étroite.
