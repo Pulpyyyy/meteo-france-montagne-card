@@ -16,10 +16,14 @@ l'intégration. Les données viennent de l'API officielle de Météo-France
 
 | Thème clair | Thème sombre |
 |:---:|:---:|
-| <img src="images/hero-light.png" alt="La carte du massif du Mont-Blanc, thème clair : risque 3 puis 4 au-dessus de 2200 m, enneigement, neige fraîche et météo" width="380"> | <img src="images/hero-dark.png" alt="La carte du massif du Mont-Blanc, thème sombre" width="380"> |
+| <img src="images/hero-light.png" alt="La carte du massif du Mont-Blanc, thème clair : risque maximal 4 pour le dimanche 22 novembre, 4 au-dessus de 2200 m et 3 en dessous, résumé du bulletin, tendance, neige et météo" width="380"> | <img src="images/hero-dark.png" alt="La même carte du massif du Mont-Blanc, thème sombre" width="380"> |
+
+| Plusieurs massifs dans une carte |
+|:---:|
+| <img src="images/massifs.png" alt="Le haut de deux cartes à plusieurs massifs : à gauche, des onglets portant chacun la pastille de son niveau, dont une grise pour un bulletin périmé ; à droite, la liste déroulante d'une carte de sept massifs" width="780"> |
 
 <sub>Captures de la [page de démonstration](docs/demo/index.html), hors Home
-Assistant, à partir du bulletin du Mont-Blanc du 21/11/2026. Source :
+Assistant, à partir de bulletins réels de novembre 2026. Source :
 Météo-France.</sub>
 
 > ⚠️ Cette intégration n'est ni éditée ni approuvée par Météo-France. Avant une
@@ -35,20 +39,22 @@ Météo-France.</sub>
   officielles et intervalle de mise à jour, sans rien écrire en YAML.
 - **35 massifs**, chacun avec son appareil.
 - **Le risque en capteur numérique** de 1 à 5, comparable dans une
-  automatisation, avec le niveau en toutes lettres en attribut et la tendance à
-  J+2.
+  automatisation, avec le niveau en toutes lettres en attribut, et la tendance
+  dans son propre capteur.
 - **L'avis de fort risque d'avalanche** en capteur binaire.
 - **L'enneigement, la neige fraîche et la météo de montagne** en capteurs
   numériques, avec historique et statistiques.
-- **Carte Lovelace embarquée**, avec son éditeur graphique : servie et chargée
-  par le composant, sans dépendance ni étape de compilation.
+- **Carte Lovelace embarquée**, pour un ou plusieurs massifs, avec son éditeur
+  graphique : servie et chargée par le composant, sans dépendance ni étape de
+  compilation.
 - **Images officielles du bulletin** en entités `image`, en option, gardées en
   mémoire : rien n'est écrit dans `www/`.
 - **Action `refresh`**, mises à jour de rattrapage autour de l'heure de parution,
   diagnostics téléchargeables (clé masquée) et signalement dans **Paramètres →
   Réparations** des valeurs de bulletin inconnues.
-- **Français et anglais** : intégration, carte et éditeur suivent la langue de
-  Home Assistant. Les textes rédigés par les prévisionnistes restent en
+- **Français et anglais** : la carte et son éditeur suivent la langue du profil
+  de l'utilisateur, les noms d'entités celle du serveur Home Assistant
+  ([détail](#langue)). Les textes rédigés par les prévisionnistes restent en
   français.
 
 ---
@@ -118,10 +124,9 @@ La procédure suit la
 Une seule entrée de configuration existe : les massifs suivis s'ajoutent et se
 retirent dans ses options.
 
-Aucune ressource Lovelace à déclarer : le composant sert la carte à
-`/meteo_france_montagne_frontend/meteo-france-montagne-card.js` et la charge
-lui-même, à partir de la première entrée configurée. Si une page était déjà
-ouverte, rechargez-la.
+Aucune ressource Lovelace à déclarer : le composant charge lui-même sa carte, à
+partir de la première entrée configurée
+([détail](#chargement-de-la-carte)).
 
 ### Options
 
@@ -249,43 +254,73 @@ actions:
 
 ## 🃏 La carte Lovelace
 
+Un massif :
+
 ```yaml
 type: custom:meteo-france-montagne-card
 entity: sensor.mont_blanc_risque
 ```
 
-Une même carte peut suivre plusieurs massifs :
+Plusieurs massifs, dans l'ordre des onglets :
 
 ```yaml
 type: custom:meteo-france-montagne-card
 entities:
-  - sensor.chartreuse_risque
   - sensor.mont_blanc_risque
+  - sensor.chartreuse_risque
+  - sensor.haute_tarentaise_risque
 ```
+
+La carte n'a besoin que du capteur de risque de chaque massif. Elle se règle
+aussi dans l'éditeur graphique, qui propose les capteurs de risque et les écrit
+dans `entities`. `entity` reste accepté.
+
+### Plusieurs massifs
 
 À partir de deux massifs, une rangée d'onglets surmonte la carte. Chaque onglet
 porte le nom du massif et une pastille de son niveau, pour les comparer sans
-toucher à rien ; la pastille est grise (« — ») quand il n'y a pas de niveau à
-comparer (bulletin périmé, hors saison, non publié ou indisponible, entité
-introuvable). La rangée défile quand elle est trop longue. Au-delà de six
+toucher à rien. La pastille est grise (« — ») quand il n'y a pas de niveau à
+comparer : bulletin périmé, hors saison, non publié ou indisponible, entité
+introuvable. La rangée défile quand elle est trop longue. Au-delà de six
 massifs, ou sur une carte de moins de 300 px, une liste déroulante la remplace,
 avec les mêmes pastilles. La carte retient sur chaque appareil le dernier massif
 choisi. Au clavier : flèches, Début et Fin ; dans la liste, Entrée choisit et
 Échap referme.
 
-La carte n'a besoin que du capteur de risque de chaque massif. Elle affiche le
-niveau et sa répartition (par altitude, ou ouest/est et nord/sud), les pentes
-dangereuses, les situations avalancheuses typiques et la tendance à J+2,
-l'activité avalancheuse, l'enneigement nord/sud par altitude, la neige fraîche
-sur six jours, la météo en montagne, la stabilité du manteau neigeux et la
-qualité de la neige. Un clic sur l'en-tête ouvre la fiche du capteur du massif
-affiché.
+### Ce que montre la carte
 
-Elle suit le thème clair ou sombre de Home Assistant ; les couleurs des niveaux
-sont celles de
+- **En-tête** : le massif, le jour pour lequel vaut le risque (« Risque pour
+  dimanche 22 nov. »), la pastille « Rectifié » si le bulletin a été modifié,
+  l'avis de fort risque et le niveau. La mention « max. » signale qu'une partie
+  du massif, ou de la journée, n'est pas au niveau affiché. Un clic sur
+  l'en-tête ouvre la fiche du capteur.
+- **Bulletin périmé** : dès la fin de sa validité, sans attendre la mise à jour
+  suivante, un bandeau « Bulletin périmé depuis… » le dit, le niveau et les
+  dessins passent en gris et la tendance est masquée.
+- **Résumé du bulletin** : le titre que Météo-France donne à son texte de
+  stabilité, sous l'en-tête.
+- **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
+  évolution « en cours de journée », et les pentes les plus exposées.
+- **Situations avalancheuses typiques**, puis **tendance** : le niveau du
+  lendemain du jour de validité et le commentaire de Météo-France, replié quand
+  il est long.
+- **Activité avalancheuse** : départs spontanés et déclenchements par skieur.
+- **Neige** : l'enneigement des versants nord et sud par altitude, la limite de
+  la neige continue, puis la neige fraîche sur six jours, observée et prévue.
+- **Météo** : le commentaire de Météo-France et le tableau des échéances (temps,
+  isotherme 0 °C, limite pluie-neige sauf journée entièrement sèche, vents).
+- **Stabilité du manteau neigeux** et **qualité de la neige**, repliées.
+- **Pied** : la date d'émission du bulletin et la source.
+
+Une section sans donnée n'est pas dessinée. Quand l'interface n'est pas en
+français, une mention « FR » prévient que les textes du bulletin le sont.
+
+La carte suit le thème clair ou sombre de Home Assistant ; les couleurs des
+niveaux sont celles de
 [l'échelle européenne](https://www.avalanches.org/standards/avalanche-danger-scale/)
-et ne changent pas. Un bulletin périmé est signalé comme tel, dès la fin de sa
-validité.
+et ne changent pas, sauf le gris d'un bulletin périmé.
+
+### Options
 
 | Option | Défaut | Rôle |
 |---|---|---|
@@ -294,25 +329,64 @@ validité.
 | `title` | nom du massif | Titre de la carte, le même pour tous les massifs ; les onglets gardent leurs noms |
 | `official_images` | `false` | Remplace les dessins par les images officielles là où elles existent (risque, pentes, enneigement, neige fraîche, météo). Demande l'option « images officielles » de l'intégration |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
-| `show_warning` | `true` | Avis de fort risque |
-| `show_risk` | `true` | Pictogramme du risque et rose des pentes |
-| `show_problems` | `true` | Situations avalancheuses typiques et J+2 |
+| `show_warning` | `true` | Avis de fort risque, dans l'en-tête |
+| `show_risk` | `true` | Pictogramme du risque, son évolution et les pentes |
+| `show_problems` | `true` | Situations avalancheuses typiques **et tendance** |
 | `show_activity` | `true` | Activité avalancheuse |
-| `show_snow_cover` | `true` | Enneigement |
-| `show_fresh_snow` | `true` | Neige fraîche |
+| `show_snow_cover` | `true` | Enneigement, dans la section « Neige » |
+| `show_fresh_snow` | `true` | Neige fraîche, dans la section « Neige » |
 | `show_weather` | `true` | Météo |
-| `show_stability` | `true` | Stabilité du manteau neigeux |
+| `show_stability` | `true` | Stabilité du manteau neigeux **et résumé du bulletin** sous l'en-tête |
 | `show_quality` | `true` | Qualité de la neige |
-| `show_footer` | `true` | Dates du bulletin et source |
+| `show_footer` | `true` | Date d'émission et source |
 
-Les options d'affichage valent pour tous les massifs ; les images officielles
-sont celles de chaque massif. Toutes ces options se règlent dans l'éditeur
-graphique. Dans une vue « sections », la carte prend toute la largeur par
-défaut, accepte au minimum neuf colonnes, et sa hauteur suit son contenu.
+La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
+valent tous deux `false`. Les options d'affichage valent pour tous les massifs ;
+les images officielles sont celles de chaque massif. Dans une vue « sections »,
+la carte prend toute la largeur par défaut, accepte au minimum neuf colonnes, et
+sa hauteur suit son contenu.
 
 > Si vous réutilisez ou republiez les données, la licence demande d'en indiquer
 > la source **et** la date de dernière mise à jour. Le pied de carte porte les
 > deux : gardez-le (`show_footer`) sur un affichage partagé.
+
+### Langue
+
+La carte et son éditeur suivent la langue du **profil** de l'utilisateur dans
+Home Assistant : français ou anglais, et anglais pour toute autre langue. Les
+noms d'entités suivent la langue du **serveur** Home Assistant : les deux peuvent
+donc différer. Dans le sélecteur de cartes, le nom et la description de la carte
+suivent la langue du navigateur.
+
+### Chargement de la carte
+
+L'intégration sert la carte à
+`/meteo_france_montagne_frontend/meteo-france-montagne-card.js` et la charge
+elle-même, que Lovelace soit en mode « storage » ou en mode YAML. En mode
+« storage », elle la déclare aussi dans les ressources Lovelace.
+
+- **Il faut une entrée configurée** : une intégration seulement copiée ou
+  téléchargée ne sert rien.
+- Une page déjà ouverte doit être rechargée. **Après une mise à jour**,
+  redémarrer Home Assistant, puis recharger la page avec **Ctrl+F5** (dans
+  l'application mobile, la fermer et la rouvrir).
+
+Si Home Assistant affiche « Custom element doesn't exist:
+meteo-france-montagne-card », ou si la carte semble ancienne :
+
+1. Ouvrir
+   `http://<adresse-de-home-assistant>:8123/meteo_france_montagne_frontend/meteo-france-montagne-card.js` :
+   le code JavaScript doit s'afficher, et non une erreur 404.
+2. Dans la console du navigateur (F12), chercher le bandeau
+   `MÉTÉO-FRANCE-MONTAGNE-CARD`. La ligne « chargée, lang … » (ou « loaded,
+   lang … ») donne la langue du navigateur. Au premier affichage de la carte, une
+   ligne « lang … (hass.locale.language=…, …) » donne la langue retenue et ce que
+   la carte a reçu.
+3. Chercher `meteo_france_montagne` dans les journaux de Home Assistant : un
+   échec du chargement y laisse un avertissement avec l'adresse à déclarer.
+4. **En dernier recours**, déclarer à la main une ressource de type « module
+   JavaScript », avec l'adresse donnée par l'avertissement ou, à défaut, le
+   chemin ci-dessus.
 
 ---
 
@@ -341,10 +415,24 @@ la saison.
 
 ## 🚧 Limites connues
 
-- **Directions du vent dans les listes** : l'attribut `direction` d'un capteur
-  de vent est traduit, mais celui de chaque élément de `forecasts` reste en
-  codes anglais (`sw`, `nw`, `variable`…) : Home Assistant ne traduit pas le
-  contenu d'une liste. La carte, elle, est traduite.
+- **Contenu des attributs** : Home Assistant ne traduit pas le contenu d'une
+  liste ou d'un dictionnaire en attribut. La direction de chaque élément de
+  `forecasts` reste un code (`sw`, `nw`, `variable`…), alors que l'attribut
+  `direction` d'un capteur de vent est traduit ; il en va de même des codes de
+  `problems`, `slopes` et `anomalies`. La carte traduit elle-même ce qu'elle
+  affiche.
+- **Codes de `last_error`** : seul l'affichage de l'attribut par Home Assistant
+  est traduit. Les modèles et les automatisations lisent le code (`timeout`,
+  `connection`, `http`, `malformed`, `unexpected_document`, `too_large`,
+  `unknown`). Le détail technique, en anglais, n'est que dans les diagnostics.
+- **Erreur de mise à jour** : quand aucun massif ne peut être mis à jour, la
+  liste des massifs et de leurs échecs (le `{errors}` du message) est écrite dans
+  la langue du serveur, Home Assistant ne traduisant pas les valeurs insérées
+  dans un message. L'attribut `level_name` est lui aussi dans la langue du
+  serveur.
+- **Premier démarrage sous Home Assistant 2026.6** : l'écran d'erreur de
+  l'intégration n'a pas été vérifié sur cette version. D'après la lecture de son
+  code, il pourrait ne pas afficher le message traduit.
 - **Dernier bulletin en mémoire seulement** : c'est un choix. Hors saison, aucun
   niveau n'est affiché et le dernier bulletin n'est pas conservé au redémarrage de
   Home Assistant : les attributs du bulletin et le capteur « Émission » restent
@@ -354,9 +442,15 @@ la saison.
   premier bulletin.
 - **Toute réponse 404** à la demande d'un bulletin est présentée comme « hors
   saison ».
-- **Textes en français** : les commentaires, la stabilité, la qualité de la neige
-  et l'avis de risque sont ceux des prévisionnistes, quelle que soit la langue
-  de Home Assistant.
+- **Textes du bulletin en français** : le résumé, les commentaires, l'activité
+  avalancheuse, la stabilité, la qualité de la neige et le texte de l'avis de
+  risque sont ceux des prévisionnistes, quelle que soit la langue de Home
+  Assistant. La carte traduit seulement l'intitulé des avis de fort et de très
+  fort risque.
+- **Pictogrammes** : les pictogrammes EAWS des situations avalancheuses typiques
+  ne sont pas encore intégrés ; la carte les nomme en toutes lettres.
+- **Safari et iOS** : le correctif de la liste déroulante des massifs (la
+  refermer en touchant son bouton) n'a pas été essayé sur un vrai appareil.
 - **Cas rares** : le découpage géographique (est/ouest, nord/sud) et un bulletin
   modifié ne figuraient dans aucun bulletin réel enregistré pour les tests ; ils
   ne sont couverts que par des variantes construites à partir de bulletins réels,
