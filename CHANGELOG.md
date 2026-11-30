@@ -18,6 +18,9 @@ Première version, non publiée.
   pluie-neige et vent à deux altitudes.
 - **Carte Lovelace embarquée** avec son éditeur graphique, en thème clair ou
   sombre.
+- **Plusieurs massifs dans une carte** (`entities`) : un onglet par massif avec
+  la pastille de son niveau, ou une liste déroulante au-delà de six massifs et
+  sur une carte étroite.
 - **Six images officielles** par massif en entités `image`, désactivées par
   défaut.
 - **Hors saison** : l'état `off_season`, le dernier bulletin gardé en mémoire et

@@ -254,22 +254,44 @@ type: custom:meteo-france-montagne-card
 entity: sensor.mont_blanc_risque
 ```
 
-La carte n'a besoin que du capteur de risque d'un massif. Elle affiche le niveau
-et sa répartition (par altitude, ou ouest/est et nord/sud), les pentes
+Une même carte peut suivre plusieurs massifs :
+
+```yaml
+type: custom:meteo-france-montagne-card
+entities:
+  - sensor.chartreuse_risque
+  - sensor.mont_blanc_risque
+```
+
+À partir de deux massifs, une rangée d'onglets surmonte la carte. Chaque onglet
+porte le nom du massif et une pastille de son niveau, pour les comparer sans
+toucher à rien ; la pastille est grise (« — ») quand il n'y a pas de niveau à
+comparer (bulletin périmé, hors saison, non publié ou indisponible, entité
+introuvable). La rangée défile quand elle est trop longue. Au-delà de six
+massifs, ou sur une carte de moins de 300 px, une liste déroulante la remplace,
+avec les mêmes pastilles. La carte retient sur chaque appareil le dernier massif
+choisi. Au clavier : flèches, Début et Fin ; dans la liste, Entrée choisit et
+Échap referme.
+
+La carte n'a besoin que du capteur de risque de chaque massif. Elle affiche le
+niveau et sa répartition (par altitude, ou ouest/est et nord/sud), les pentes
 dangereuses, les situations avalancheuses typiques et la tendance à J+2,
 l'activité avalancheuse, l'enneigement nord/sud par altitude, la neige fraîche
 sur six jours, la météo en montagne, la stabilité du manteau neigeux et la
-qualité de la neige. Un clic sur l'en-tête ouvre la fiche du capteur.
+qualité de la neige. Un clic sur l'en-tête ouvre la fiche du capteur du massif
+affiché.
 
 Elle suit le thème clair ou sombre de Home Assistant ; les couleurs des niveaux
 sont celles de
 [l'échelle européenne](https://www.avalanches.org/standards/avalanche-danger-scale/)
-et ne changent pas. Un bulletin périmé est signalé comme tel.
+et ne changent pas. Un bulletin périmé est signalé comme tel, dès la fin de sa
+validité.
 
 | Option | Défaut | Rôle |
 |---|---|---|
-| `entity` | — | Le capteur de risque d'un massif. **Obligatoire** |
-| `title` | nom du massif | Titre de la carte |
+| `entities` | — | Les capteurs de risque des massifs, dans l'ordre des onglets. **Obligatoire**, sauf avec `entity` |
+| `entity` | — | Le capteur de risque d'un seul massif. Avec `entities`, il vient en premier, sans doublon |
+| `title` | nom du massif | Titre de la carte, le même pour tous les massifs ; les onglets gardent leurs noms |
 | `official_images` | `false` | Remplace les dessins par les images officielles là où elles existent (risque, pentes, enneigement, neige fraîche, météo). Demande l'option « images officielles » de l'intégration |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
 | `show_warning` | `true` | Avis de fort risque |
@@ -283,9 +305,10 @@ et ne changent pas. Un bulletin périmé est signalé comme tel.
 | `show_quality` | `true` | Qualité de la neige |
 | `show_footer` | `true` | Dates du bulletin et source |
 
-Toutes ces options se règlent dans l'éditeur graphique. Dans une vue
-« sections », la carte prend toute la largeur par défaut, accepte au minimum
-neuf colonnes, et sa hauteur suit son contenu.
+Les options d'affichage valent pour tous les massifs ; les images officielles
+sont celles de chaque massif. Toutes ces options se règlent dans l'éditeur
+graphique. Dans une vue « sections », la carte prend toute la largeur par
+défaut, accepte au minimum neuf colonnes, et sa hauteur suit son contenu.
 
 > Si vous réutilisez ou republiez les données, la licence demande d'en indiquer
 > la source **et** la date de dernière mise à jour. Le pied de carte porte les

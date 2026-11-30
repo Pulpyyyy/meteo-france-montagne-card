@@ -3398,3 +3398,2217 @@ window.DEMO_CASES = [
   }
  }
 ];
+window.DEMO_GROUPS = [
+ {
+  "title": "Quatre massifs en onglets, dont un périmé",
+  "now": "2026-11-29T17:00:00+01:00",
+  "entity_ids": [
+   "sensor.3_mont_blanc_risque",
+   "sensor.6_haute_tarentaise_risque",
+   "sensor.7_chartreuse_risque",
+   "sensor.64_pays_basque_risque"
+  ],
+  "states": {
+   "sensor.3_mont_blanc_risque": {
+    "entity_id": "sensor.3_mont_blanc_risque",
+    "state": "2",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 3,
+     "massif": "Mont-Blanc",
+     "status": "valid",
+     "friendly_name": "Mont-Blanc Risque d'avalanche",
+     "level_name": "Limité",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T15:53:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 2,
+      "split": "altitude",
+      "altitude": 1800,
+      "bands": [
+       {
+        "zone": "below",
+        "level": 1,
+        "evolution": null
+       },
+       {
+        "zone": "above",
+        "level": 2,
+        "evolution": null
+       }
+      ],
+      "comment": "Au-dessus de 1800m indice de risque limité, plus bas indice faible."
+     },
+     "outlook": {
+      "level": 2,
+      "date": "2026-12-01",
+      "label": "Indice de risque limité",
+      "comment": "Temps ensoleillé et vent faible. Les quelques instabilités dans la neige venté se stabilisent progressivement."
+     },
+     "slopes": {
+      "aspects": [
+       "N",
+       "NE",
+       "E",
+       "W",
+       "NW"
+      ],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 2,
+       "key": "wind_slab",
+       "known": true
+      },
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "En neige humide au soleil et à basse altitude. Quelques plaques de fond.",
+      "accidental": "Instabilités dans la neige poudreuse vers les crêtes.",
+      "summary": "Départs spontanés : En neige humide au soleil et à basse altitude. Quelques plaques de fond.\nDéclenchements skieurs : Instabilités dans la neige poudreuse vers les crêtes."
+     },
+     "stability": {
+      "title": "Instabilités dans la neige restée froide et légère vers les crêtes",
+      "text": "Déclenchements provoqués :\n• Instabilités dans la neige froide : Plaques dans la neige légère, présentes au-dessus de 1800/2000 m, plus nombreuses et plus épaisses en haute-montagne au-dessus de 3000 m et proches des crêtes et sommets. Elles se sont formées par le vent de Nord-Ouest à Nord-Est de ces derniers jours et continuent de se former au-dessus de 3000 m. Départs ponctuels ou linéaires. Taille 1 (petite) à 2 (moyenne), rarement 3 (grande).\nObservables : transport de neige par le vent, fissures sous les skis, irrégularités du manteau neigeux (accumulations/ablations)...\nFacteur aggravant : en haute montagne, une couche fragile persistante peut être sollicitable en cas d'avalanche en cascade et engendrer une plus grande avalanche.\n• De la neige humide peut couler sous les skis dans les pentes raides au soleil sous 2400 m (versants SO/S/SE). Taille 1, rarement 2.\nDéparts spontanés :\n• Départs en neige humide, dans les pentes exposées au soleil en dessous de 2400 m. Plus nombreux au fil du réchauffement diurne. Taille 1, quelquefois 2. Egalement quelques départs en début de journée dans les versants NO/N/NE sous 1800 m, où la neige récente s'humidifie légèrement sous l'effet des nuages. Taille 1, rarement 2.\n• Plaques de fond : départs possibles dans les pentes raides et lisses (pentes herbeuses, dalles rocheuses). Possibles à toute heure du jour et de la nuit, mais plus nombreuses au fil de la journée."
+     },
+     "quality": "Enneigement :\nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude.\nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes.\nPrésence de grosses corniches et congères en haute montagne.\nQualité de la neige ce lundi :\n• En dessous de 1800 m : neige croutée dans les versants ensoleillés. La neige restée froide dans les ubacs ces derniers jours s'alourdit légèrement sous l'effet de la couverture nuageuse.\n• Entre 1800 et 2400 m :\n- dans les versants SE/S/SW : le matin, neige avec une fine croute non portante qui se ramollit rapidement en journée.\n- ailleurs : la neige est restée froide et poudreuse.\n• Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1500,
+        "north": 70,
+        "south": 60
+       },
+       {
+        "altitude": 2000,
+        "north": 125,
+        "south": 120
+       },
+       {
+        "altitude": 2500,
+        "north": 150,
+        "south": 140
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 3,
+        "max": 4,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 2,
+        "max": 3,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 1,
+        "max": 1,
+        "precipitation": null,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 2000,
+      "wind_altitude_high": 4000,
+      "comment": "Nombreux nuages en début de journée, rapidement remplacés par le soleil. Températures à 2000 m : -3/2°C, à 4000 m : -11/-9°C.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 4,
+        "weather": "overcast",
+        "weather_known": true,
+        "freezing_level": 2000,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 20
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 2,
+        "weather": "partly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "E",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 35
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "variable",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 40
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.6_haute_tarentaise_risque": {
+    "entity_id": "sensor.6_haute_tarentaise_risque",
+    "state": "4",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 6,
+     "massif": "Haute-Tarentaise",
+     "status": "expired",
+     "friendly_name": "Haute-Tarentaise Risque d'avalanche",
+     "level_name": "Fort",
+     "last_bulletin": "2026-11-21T16:00:00+01:00",
+     "issued": "2026-11-21T16:00:00+01:00",
+     "published": "2026-11-21T16:01:00+01:00",
+     "valid_until": "2026-11-22T18:00:00+01:00",
+     "amended": false,
+     "warning": "FORT RISQUE D'AVALANCHE",
+     "risk": {
+      "max_level": 4,
+      "split": "altitude",
+      "altitude": 2500,
+      "bands": [
+       {
+        "zone": "below",
+        "level": 3,
+        "evolution": null
+       },
+       {
+        "zone": "above",
+        "level": 3,
+        "evolution": 4
+       }
+      ],
+      "comment": "Au-dessus de 2500m indice de risque marqué évoluant en fort, plus bas indice marqué."
+     },
+     "outlook": {
+      "level": 4,
+      "date": "2026-11-23",
+      "label": "Indice de risque fort",
+      "comment": "Poursuite des chutes de neige dans un contexte venté et frais. L'activité naturelle et le risque de déclencher une plaque demeurent élevés."
+     },
+     "slopes": {
+      "aspects": [
+       "N",
+       "NE",
+       "E",
+       "SE",
+       "S",
+       "SW",
+       "W",
+       "NW"
+      ],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 2,
+       "key": "wind_slab",
+       "known": true
+      },
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.",
+      "accidental": "nombreuses structures de plaques au-delà de 2500 m.",
+      "summary": "Départs spontanés : fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.\nDéclenchements skieurs : nombreuses structures de plaques au-delà de 2500 m."
+     },
+     "stability": {
+      "title": "Manteau neigeux instable dans un contexte tempétueux, de redoux.",
+      "text": "Déclenchements provoqués : dans un contexte de neige de redoux et de fort vent en altitude, de nombreuses plaques se forment au fil des heures. On les rencontre en tous versants mais préférentiellement en Ouest à Est en passant par le Nord, dès que la neige est suffisamment sèche (au-dessus de 2500 m ?). Elles gagnent en réactivité et en épaisseur avec l'altitude. Combinées aux récentes et abondantes chutes de neige dans ce massif, ces plaques engendrent souvent des avalanches de taille 2 (moyenne).\nObservables : transport de la neige par le vent en direct, forte accumulation locale, fissure devant les skis. En moyenne montagne, le redoux remplace le risque de déclencher une plaque par celui de faire couler sous ses skis de la neige lourde.\nDéparts spontanés : au fil des chutes de neige, accompagnées d'un vent fort (orientation Ouest majoritaire), les départs d'avalanche se multiplient à toutes altitudes et dans toutes les orientations. Elles sont en neige lourde et de petite taille (1) voire de taille moyenne (2) sous ~2500 m. Elles sont en neige sèche, souvent de taille moyenne (2) plus haut en altitude. De plus, de grandes avalanches (taille 3) avec aérosols sont possibles dans les grands versants d'altitude, au-delà de 2800 m, en priorité en versant NO à E. Les volumes mobilisés sont conséquents avec des cassures dépassants facilement 1m."
+     },
+     "quality": "Enneigement : désormais excellent pour la saison dès 1800 m environ, grâce au défilé de perturbation enduré cette semaine.\nLimite skiable : dès 1500/1700 m sur l'herbe, plutôt 1800 m sur du terrain moins favorable. Gare aux requins tout de même car l'ancienne sous-couche dure se situe plutôt vers 2200 m en Nord et 2500 m en Sud.\nQualité de la neige : neige poudreuse s'humidifiant sous l'effet du redoux jusqu'à 2300/2500 m. En altitude, poudreuse densifiée par le vent.",
+     "snow_cover": {
+      "date": "2026-11-21",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1500,
+        "north": 8,
+        "south": 8
+       },
+       {
+        "altitude": 2000,
+        "north": 80,
+        "south": 60
+       },
+       {
+        "altitude": 2500,
+        "north": 120,
+        "south": 90
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-18",
+        "min": 0,
+        "max": 0,
+        "precipitation": 45,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-19",
+        "min": 5,
+        "max": 20,
+        "precipitation": 20,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-20",
+        "min": 20,
+        "max": 40,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-21",
+        "min": 20,
+        "max": 30,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-22",
+        "min": 1,
+        "max": 5,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-11-23",
+        "min": 20,
+        "max": 30,
+        "precipitation": 1,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 2500,
+      "wind_altitude_high": 3500,
+      "comment": "Neige continue au-dessus de 1800 m. Vent tempétueux l'après-midi.",
+      "forecasts": [
+       {
+        "time": "2026-11-22T06:00:00+01:00",
+        "weather_code": 80,
+        "weather": "snow_showers",
+        "weather_known": true,
+        "freezing_level": 2600,
+        "rain_snow_limit": 1400,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "S",
+         "speed": 25
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 45
+        }
+       },
+       {
+        "time": "2026-11-22T12:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 2400,
+        "rain_snow_limit": 1800,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "W",
+         "speed": 40
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 70
+        }
+       },
+       {
+        "time": "2026-11-22T18:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 1900,
+        "rain_snow_limit": 1500,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NW",
+         "speed": 60
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 85
+        }
+       },
+       {
+        "time": "2026-11-23T00:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 1700,
+        "rain_snow_limit": 1300,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "W",
+         "speed": 65
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 85
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.7_chartreuse_risque": {
+    "entity_id": "sensor.7_chartreuse_risque",
+    "state": "1",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 7,
+     "massif": "Chartreuse",
+     "status": "valid",
+     "friendly_name": "Chartreuse Risque d'avalanche",
+     "level_name": "Faible",
+     "last_bulletin": "2026-11-29T15:00:00+01:00",
+     "issued": "2026-11-29T15:00:00+01:00",
+     "published": "2026-11-29T15:21:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 1,
+      "split": "none",
+      "altitude": null,
+      "bands": [
+       {
+        "zone": "all",
+        "level": 1,
+        "evolution": null
+       }
+      ],
+      "comment": "Indice de risque faible."
+     },
+     "outlook": {
+      "level": 1,
+      "date": "2026-12-01",
+      "label": "Indice de risque faible",
+      "comment": "Pas de changement. Plutôt un meilleur regel nocturne. tassement/stabilisation progressive"
+     },
+     "slopes": {
+      "aspects": [],
+      "comment": "Rares, fissurées ?"
+     },
+     "problems": [
+      {
+       "code": 5,
+       "key": "gliding_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "Peu probable, ou rare avalanche de glissement en pentes herbeuses ? (Fissures de reptation parfois visibles)",
+      "accidental": "Peu probable, ou rare coulée humide ponctuelle sous les skis",
+      "summary": "Départs spontanés : Peu probable, ou rare avalanche de glissement en pentes herbeuses ? (Fissures de reptation parfois visibles)\nDéclenchements skieurs : Peu probable, ou rare coulée humide ponctuelle sous les skis"
+     },
+     "stability": {
+      "title": "MANTEAU SE STABILISANT ... RARE AVALANCHE DE GLISSEMENT, AU TERRAIN (EN PENTE HERBEUSE) ?",
+      "text": "Le manteau se stabilise en Chartreuse. Au soleil, des coulées spontanées se sont déjà produites.\nDéparts spontanés :\nPeu d'activité attendue lundi. On attendrait plutôt une rare avalanche de glissement (au terrain), en pentes herbeuses (de taille petite à moyenne). Phénomène possible à toute heure. Des fissures de reptation sont parfois visibles.\nEn faces Sud raides, rare coulée humide possible lors d'éclaircie, près des rochers. Des coulées se sont déjà produites, la neige commence à se transformer.\nDéclenchements provoqués :\nPeu probable, ou rare coulée humide sous les skis. En face Nord d'altitude le risque de plaque (de surface) devient faible.\nIndices de terrain : alternance secteurs pelés/accumulés, neige sèche cartonnée/durcie en surface."
+     },
+     "quality": "Qualification de l'enneigement : L'enneigement est faible en moyenne montagne, puis devient assez bon au dessus de 1600/1800m, dans les combes.\nLimites skiables : Vers 1500/1600m, en clairières et alpages (hors sapins)...\nQualité de la neige : Neige souvent croutée, seulement poudreuse en combes Nord d'altitude. A proximité des crêtes, en faces Ouest, neige très travaillée, des secteurs dégarnis, durcis. En plein Sud raide neige en partie transformée par le redoux. Lundi matin, regel de surface, puis lors d'éclaircies, possible humidification locale.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1300,
+      "limit_south": 1500,
+      "levels": [
+       {
+        "altitude": 1000,
+        "north": 0,
+        "south": 0
+       },
+       {
+        "altitude": 1500,
+        "north": 25,
+        "south": 10
+       },
+       {
+        "altitude": 2000,
+        "north": 70,
+        "south": 55
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 28,
+        "max": 33,
+        "precipitation": null,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 5,
+        "max": 8,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 1500,
+      "wind_altitude_high": 2000,
+      "comment": "Léger regel lundi matin. Lundi nuageux sur l'Ouest du massif, des éclaircies côté Grésivaudan.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 3,
+        "weather": "mostly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 20
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 2,
+        "weather": "partly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 25
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 3,
+        "weather": "mostly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2400,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NW",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 10
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 7,
+        "weather": "sea_of_clouds",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": 1600,
+        "wind_low": {
+         "direction": "E",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 5
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.64_pays_basque_risque": {
+    "entity_id": "sensor.64_pays_basque_risque",
+    "state": "2",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 64,
+     "massif": "Pays-Basque",
+     "status": "valid",
+     "friendly_name": "Pays-Basque Risque d'avalanche",
+     "level_name": "Limité",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T16:00:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 2,
+      "split": "none",
+      "altitude": null,
+      "bands": [
+       {
+        "zone": "all",
+        "level": 2,
+        "evolution": null
+       }
+      ],
+      "comment": "Indice de risque limité."
+     },
+     "outlook": {
+      "level": 1,
+      "date": "2026-12-01",
+      "label": "Indice de risque faible",
+      "comment": "Risque moindre avec un regel correct et un ensoleillement limité"
+     },
+     "slopes": {
+      "aspects": [
+       "E",
+       "SE",
+       "S",
+       "SW",
+       "W"
+      ],
+      "comment": "Neige humide"
+     },
+     "problems": [
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      },
+      {
+       "code": 5,
+       "key": "gliding_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "En neige humide, avalanches de glissement possibles",
+      "accidental": "Plus de plaques sollicitables",
+      "summary": "Départs spontanés : En neige humide, avalanches de glissement possibles\nDéclenchements skieurs : Plus de plaques sollicitables"
+     },
+     "stability": {
+      "title": "DEPARTS SPONTANES AU SOLEIL",
+      "text": "Déclenchements provoqués : Les plaques ont probablement toutes été stabilisées par humidification et tassement. S'il devait rester des accumulations déclenchables, elles se situeraient dans les pentes nord au plus haut du massif.\nDéparts spontanés : Des départs sont attendus au fil de l'ensoleillement dans la neige très humide. Souvent ponctuels et de petite taille, mais des avalanches de glissement emportant tout le manteau sont possibles, atteignant une taille moyenne."
+     },
+     "quality": "Enneigement : Débutant toujours vers 1400-1500m malgré le redoux.\nQualité de la neige : Le manteau est humide, lundi matin il devrait être regelé en surface. En journée, il s'humidifie dans les pentes ensoleillées mais reste dur dans les versants nord. Pas de sous-couche, mais la neige en se tassant devient plus portante.\nAu-dessus de 1800m, on peut trouver quelques centimètres de neige fraîche sur la vieille neige humide.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1000,
+        "north": 0,
+        "south": 0
+       },
+       {
+        "altitude": 1500,
+        "north": 15,
+        "south": 10
+       },
+       {
+        "altitude": 2000,
+        "north": 45,
+        "south": 40
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 25,
+        "max": 35,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 10,
+        "max": 15,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 2,
+        "max": 5,
+        "precipitation": 3,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 1000,
+      "wind_altitude_high": 2000,
+      "comment": "Nuages bas en tout début de journée, refluant rapidement. Températures en hausse, mais ambiance restant fraîche à l'ombre",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 32,
+        "weather": "fog",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 25
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 1,
+        "weather": "few_clouds",
+        "weather_known": true,
+        "freezing_level": 2800,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 15
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 6,
+        "weather": "hazy",
+        "weather_known": true,
+        "freezing_level": 3000,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SW",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 15
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 6,
+        "weather": "hazy",
+        "weather_known": true,
+        "freezing_level": 3200,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "S",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "S",
+         "speed": 10
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "title": "Sept massifs : liste déroulante",
+  "now": "2026-11-29T17:00:00+01:00",
+  "entity_ids": [
+   "sensor.3_mont_blanc_risque",
+   "sensor.7_chartreuse_risque",
+   "sensor.64_pays_basque_risque",
+   "sensor.6_haute_tarentaise_risque",
+   "sensor.40_cinto_rotondo_risque",
+   "sensor.69_couserans_risque",
+   "sensor.71_andorre_risque"
+  ],
+  "states": {
+   "sensor.3_mont_blanc_risque": {
+    "entity_id": "sensor.3_mont_blanc_risque",
+    "state": "2",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 3,
+     "massif": "Mont-Blanc",
+     "status": "valid",
+     "friendly_name": "Mont-Blanc Risque d'avalanche",
+     "level_name": "Limité",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T15:53:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 2,
+      "split": "altitude",
+      "altitude": 1800,
+      "bands": [
+       {
+        "zone": "below",
+        "level": 1,
+        "evolution": null
+       },
+       {
+        "zone": "above",
+        "level": 2,
+        "evolution": null
+       }
+      ],
+      "comment": "Au-dessus de 1800m indice de risque limité, plus bas indice faible."
+     },
+     "outlook": {
+      "level": 2,
+      "date": "2026-12-01",
+      "label": "Indice de risque limité",
+      "comment": "Temps ensoleillé et vent faible. Les quelques instabilités dans la neige venté se stabilisent progressivement."
+     },
+     "slopes": {
+      "aspects": [
+       "N",
+       "NE",
+       "E",
+       "W",
+       "NW"
+      ],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 2,
+       "key": "wind_slab",
+       "known": true
+      },
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "En neige humide au soleil et à basse altitude. Quelques plaques de fond.",
+      "accidental": "Instabilités dans la neige poudreuse vers les crêtes.",
+      "summary": "Départs spontanés : En neige humide au soleil et à basse altitude. Quelques plaques de fond.\nDéclenchements skieurs : Instabilités dans la neige poudreuse vers les crêtes."
+     },
+     "stability": {
+      "title": "Instabilités dans la neige restée froide et légère vers les crêtes",
+      "text": "Déclenchements provoqués :\n• Instabilités dans la neige froide : Plaques dans la neige légère, présentes au-dessus de 1800/2000 m, plus nombreuses et plus épaisses en haute-montagne au-dessus de 3000 m et proches des crêtes et sommets. Elles se sont formées par le vent de Nord-Ouest à Nord-Est de ces derniers jours et continuent de se former au-dessus de 3000 m. Départs ponctuels ou linéaires. Taille 1 (petite) à 2 (moyenne), rarement 3 (grande).\nObservables : transport de neige par le vent, fissures sous les skis, irrégularités du manteau neigeux (accumulations/ablations)...\nFacteur aggravant : en haute montagne, une couche fragile persistante peut être sollicitable en cas d'avalanche en cascade et engendrer une plus grande avalanche.\n• De la neige humide peut couler sous les skis dans les pentes raides au soleil sous 2400 m (versants SO/S/SE). Taille 1, rarement 2.\nDéparts spontanés :\n• Départs en neige humide, dans les pentes exposées au soleil en dessous de 2400 m. Plus nombreux au fil du réchauffement diurne. Taille 1, quelquefois 2. Egalement quelques départs en début de journée dans les versants NO/N/NE sous 1800 m, où la neige récente s'humidifie légèrement sous l'effet des nuages. Taille 1, rarement 2.\n• Plaques de fond : départs possibles dans les pentes raides et lisses (pentes herbeuses, dalles rocheuses). Possibles à toute heure du jour et de la nuit, mais plus nombreuses au fil de la journée."
+     },
+     "quality": "Enneigement :\nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude.\nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes.\nPrésence de grosses corniches et congères en haute montagne.\nQualité de la neige ce lundi :\n• En dessous de 1800 m : neige croutée dans les versants ensoleillés. La neige restée froide dans les ubacs ces derniers jours s'alourdit légèrement sous l'effet de la couverture nuageuse.\n• Entre 1800 et 2400 m :\n- dans les versants SE/S/SW : le matin, neige avec une fine croute non portante qui se ramollit rapidement en journée.\n- ailleurs : la neige est restée froide et poudreuse.\n• Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1500,
+        "north": 70,
+        "south": 60
+       },
+       {
+        "altitude": 2000,
+        "north": 125,
+        "south": 120
+       },
+       {
+        "altitude": 2500,
+        "north": 150,
+        "south": 140
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 3,
+        "max": 4,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 2,
+        "max": 3,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 1,
+        "max": 1,
+        "precipitation": null,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 2000,
+      "wind_altitude_high": 4000,
+      "comment": "Nombreux nuages en début de journée, rapidement remplacés par le soleil. Températures à 2000 m : -3/2°C, à 4000 m : -11/-9°C.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 4,
+        "weather": "overcast",
+        "weather_known": true,
+        "freezing_level": 2000,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 20
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 2,
+        "weather": "partly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "E",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 35
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "variable",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 40
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.7_chartreuse_risque": {
+    "entity_id": "sensor.7_chartreuse_risque",
+    "state": "1",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 7,
+     "massif": "Chartreuse",
+     "status": "valid",
+     "friendly_name": "Chartreuse Risque d'avalanche",
+     "level_name": "Faible",
+     "last_bulletin": "2026-11-29T15:00:00+01:00",
+     "issued": "2026-11-29T15:00:00+01:00",
+     "published": "2026-11-29T15:21:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 1,
+      "split": "none",
+      "altitude": null,
+      "bands": [
+       {
+        "zone": "all",
+        "level": 1,
+        "evolution": null
+       }
+      ],
+      "comment": "Indice de risque faible."
+     },
+     "outlook": {
+      "level": 1,
+      "date": "2026-12-01",
+      "label": "Indice de risque faible",
+      "comment": "Pas de changement. Plutôt un meilleur regel nocturne. tassement/stabilisation progressive"
+     },
+     "slopes": {
+      "aspects": [],
+      "comment": "Rares, fissurées ?"
+     },
+     "problems": [
+      {
+       "code": 5,
+       "key": "gliding_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "Peu probable, ou rare avalanche de glissement en pentes herbeuses ? (Fissures de reptation parfois visibles)",
+      "accidental": "Peu probable, ou rare coulée humide ponctuelle sous les skis",
+      "summary": "Départs spontanés : Peu probable, ou rare avalanche de glissement en pentes herbeuses ? (Fissures de reptation parfois visibles)\nDéclenchements skieurs : Peu probable, ou rare coulée humide ponctuelle sous les skis"
+     },
+     "stability": {
+      "title": "MANTEAU SE STABILISANT ... RARE AVALANCHE DE GLISSEMENT, AU TERRAIN (EN PENTE HERBEUSE) ?",
+      "text": "Le manteau se stabilise en Chartreuse. Au soleil, des coulées spontanées se sont déjà produites.\nDéparts spontanés :\nPeu d'activité attendue lundi. On attendrait plutôt une rare avalanche de glissement (au terrain), en pentes herbeuses (de taille petite à moyenne). Phénomène possible à toute heure. Des fissures de reptation sont parfois visibles.\nEn faces Sud raides, rare coulée humide possible lors d'éclaircie, près des rochers. Des coulées se sont déjà produites, la neige commence à se transformer.\nDéclenchements provoqués :\nPeu probable, ou rare coulée humide sous les skis. En face Nord d'altitude le risque de plaque (de surface) devient faible.\nIndices de terrain : alternance secteurs pelés/accumulés, neige sèche cartonnée/durcie en surface."
+     },
+     "quality": "Qualification de l'enneigement : L'enneigement est faible en moyenne montagne, puis devient assez bon au dessus de 1600/1800m, dans les combes.\nLimites skiables : Vers 1500/1600m, en clairières et alpages (hors sapins)...\nQualité de la neige : Neige souvent croutée, seulement poudreuse en combes Nord d'altitude. A proximité des crêtes, en faces Ouest, neige très travaillée, des secteurs dégarnis, durcis. En plein Sud raide neige en partie transformée par le redoux. Lundi matin, regel de surface, puis lors d'éclaircies, possible humidification locale.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1300,
+      "limit_south": 1500,
+      "levels": [
+       {
+        "altitude": 1000,
+        "north": 0,
+        "south": 0
+       },
+       {
+        "altitude": 1500,
+        "north": 25,
+        "south": 10
+       },
+       {
+        "altitude": 2000,
+        "north": 70,
+        "south": 55
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 28,
+        "max": 33,
+        "precipitation": null,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 5,
+        "max": 8,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 1500,
+      "wind_altitude_high": 2000,
+      "comment": "Léger regel lundi matin. Lundi nuageux sur l'Ouest du massif, des éclaircies côté Grésivaudan.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 3,
+        "weather": "mostly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 20
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 2,
+        "weather": "partly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 25
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 3,
+        "weather": "mostly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2400,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NW",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 10
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 7,
+        "weather": "sea_of_clouds",
+        "weather_known": true,
+        "freezing_level": 2300,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": 1600,
+        "wind_low": {
+         "direction": "E",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 5
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.64_pays_basque_risque": {
+    "entity_id": "sensor.64_pays_basque_risque",
+    "state": "2",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 64,
+     "massif": "Pays-Basque",
+     "status": "valid",
+     "friendly_name": "Pays-Basque Risque d'avalanche",
+     "level_name": "Limité",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T16:00:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 2,
+      "split": "none",
+      "altitude": null,
+      "bands": [
+       {
+        "zone": "all",
+        "level": 2,
+        "evolution": null
+       }
+      ],
+      "comment": "Indice de risque limité."
+     },
+     "outlook": {
+      "level": 1,
+      "date": "2026-12-01",
+      "label": "Indice de risque faible",
+      "comment": "Risque moindre avec un regel correct et un ensoleillement limité"
+     },
+     "slopes": {
+      "aspects": [
+       "E",
+       "SE",
+       "S",
+       "SW",
+       "W"
+      ],
+      "comment": "Neige humide"
+     },
+     "problems": [
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      },
+      {
+       "code": 5,
+       "key": "gliding_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "En neige humide, avalanches de glissement possibles",
+      "accidental": "Plus de plaques sollicitables",
+      "summary": "Départs spontanés : En neige humide, avalanches de glissement possibles\nDéclenchements skieurs : Plus de plaques sollicitables"
+     },
+     "stability": {
+      "title": "DEPARTS SPONTANES AU SOLEIL",
+      "text": "Déclenchements provoqués : Les plaques ont probablement toutes été stabilisées par humidification et tassement. S'il devait rester des accumulations déclenchables, elles se situeraient dans les pentes nord au plus haut du massif.\nDéparts spontanés : Des départs sont attendus au fil de l'ensoleillement dans la neige très humide. Souvent ponctuels et de petite taille, mais des avalanches de glissement emportant tout le manteau sont possibles, atteignant une taille moyenne."
+     },
+     "quality": "Enneigement : Débutant toujours vers 1400-1500m malgré le redoux.\nQualité de la neige : Le manteau est humide, lundi matin il devrait être regelé en surface. En journée, il s'humidifie dans les pentes ensoleillées mais reste dur dans les versants nord. Pas de sous-couche, mais la neige en se tassant devient plus portante.\nAu-dessus de 1800m, on peut trouver quelques centimètres de neige fraîche sur la vieille neige humide.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1000,
+        "north": 0,
+        "south": 0
+       },
+       {
+        "altitude": 1500,
+        "north": 15,
+        "south": 10
+       },
+       {
+        "altitude": 2000,
+        "north": 45,
+        "south": 40
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 25,
+        "max": 35,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 10,
+        "max": 15,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 2,
+        "max": 5,
+        "precipitation": 3,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 1000,
+      "wind_altitude_high": 2000,
+      "comment": "Nuages bas en tout début de journée, refluant rapidement. Températures en hausse, mais ambiance restant fraîche à l'ombre",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 32,
+        "weather": "fog",
+        "weather_known": true,
+        "freezing_level": 2100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 25
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 1,
+        "weather": "few_clouds",
+        "weather_known": true,
+        "freezing_level": 2800,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SE",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 15
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 6,
+        "weather": "hazy",
+        "weather_known": true,
+        "freezing_level": 3000,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SW",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 15
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 6,
+        "weather": "hazy",
+        "weather_known": true,
+        "freezing_level": 3200,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "S",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "S",
+         "speed": 10
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.6_haute_tarentaise_risque": {
+    "entity_id": "sensor.6_haute_tarentaise_risque",
+    "state": "4",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 6,
+     "massif": "Haute-Tarentaise",
+     "status": "expired",
+     "friendly_name": "Haute-Tarentaise Risque d'avalanche",
+     "level_name": "Fort",
+     "last_bulletin": "2026-11-21T16:00:00+01:00",
+     "issued": "2026-11-21T16:00:00+01:00",
+     "published": "2026-11-21T16:01:00+01:00",
+     "valid_until": "2026-11-22T18:00:00+01:00",
+     "amended": false,
+     "warning": "FORT RISQUE D'AVALANCHE",
+     "risk": {
+      "max_level": 4,
+      "split": "altitude",
+      "altitude": 2500,
+      "bands": [
+       {
+        "zone": "below",
+        "level": 3,
+        "evolution": null
+       },
+       {
+        "zone": "above",
+        "level": 3,
+        "evolution": 4
+       }
+      ],
+      "comment": "Au-dessus de 2500m indice de risque marqué évoluant en fort, plus bas indice marqué."
+     },
+     "outlook": {
+      "level": 4,
+      "date": "2026-11-23",
+      "label": "Indice de risque fort",
+      "comment": "Poursuite des chutes de neige dans un contexte venté et frais. L'activité naturelle et le risque de déclencher une plaque demeurent élevés."
+     },
+     "slopes": {
+      "aspects": [
+       "N",
+       "NE",
+       "E",
+       "SE",
+       "S",
+       "SW",
+       "W",
+       "NW"
+      ],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 2,
+       "key": "wind_slab",
+       "known": true
+      },
+      {
+       "code": 4,
+       "key": "wet_snow",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.",
+      "accidental": "nombreuses structures de plaques au-delà de 2500 m.",
+      "summary": "Départs spontanés : fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.\nDéclenchements skieurs : nombreuses structures de plaques au-delà de 2500 m."
+     },
+     "stability": {
+      "title": "Manteau neigeux instable dans un contexte tempétueux, de redoux.",
+      "text": "Déclenchements provoqués : dans un contexte de neige de redoux et de fort vent en altitude, de nombreuses plaques se forment au fil des heures. On les rencontre en tous versants mais préférentiellement en Ouest à Est en passant par le Nord, dès que la neige est suffisamment sèche (au-dessus de 2500 m ?). Elles gagnent en réactivité et en épaisseur avec l'altitude. Combinées aux récentes et abondantes chutes de neige dans ce massif, ces plaques engendrent souvent des avalanches de taille 2 (moyenne).\nObservables : transport de la neige par le vent en direct, forte accumulation locale, fissure devant les skis. En moyenne montagne, le redoux remplace le risque de déclencher une plaque par celui de faire couler sous ses skis de la neige lourde.\nDéparts spontanés : au fil des chutes de neige, accompagnées d'un vent fort (orientation Ouest majoritaire), les départs d'avalanche se multiplient à toutes altitudes et dans toutes les orientations. Elles sont en neige lourde et de petite taille (1) voire de taille moyenne (2) sous ~2500 m. Elles sont en neige sèche, souvent de taille moyenne (2) plus haut en altitude. De plus, de grandes avalanches (taille 3) avec aérosols sont possibles dans les grands versants d'altitude, au-delà de 2800 m, en priorité en versant NO à E. Les volumes mobilisés sont conséquents avec des cassures dépassants facilement 1m."
+     },
+     "quality": "Enneigement : désormais excellent pour la saison dès 1800 m environ, grâce au défilé de perturbation enduré cette semaine.\nLimite skiable : dès 1500/1700 m sur l'herbe, plutôt 1800 m sur du terrain moins favorable. Gare aux requins tout de même car l'ancienne sous-couche dure se situe plutôt vers 2200 m en Nord et 2500 m en Sud.\nQualité de la neige : neige poudreuse s'humidifiant sous l'effet du redoux jusqu'à 2300/2500 m. En altitude, poudreuse densifiée par le vent.",
+     "snow_cover": {
+      "date": "2026-11-21",
+      "limit_north": 1400,
+      "limit_south": 1400,
+      "levels": [
+       {
+        "altitude": 1500,
+        "north": 8,
+        "south": 8
+       },
+       {
+        "altitude": 2000,
+        "north": 80,
+        "south": 60
+       },
+       {
+        "altitude": 2500,
+        "north": 120,
+        "south": 90
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-18",
+        "min": 0,
+        "max": 0,
+        "precipitation": 45,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-19",
+        "min": 5,
+        "max": 20,
+        "precipitation": 20,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-20",
+        "min": 20,
+        "max": 40,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-21",
+        "min": 20,
+        "max": 30,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-22",
+        "min": 1,
+        "max": 5,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-11-23",
+        "min": 20,
+        "max": 30,
+        "precipitation": 1,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 2500,
+      "wind_altitude_high": 3500,
+      "comment": "Neige continue au-dessus de 1800 m. Vent tempétueux l'après-midi.",
+      "forecasts": [
+       {
+        "time": "2026-11-22T06:00:00+01:00",
+        "weather_code": 80,
+        "weather": "snow_showers",
+        "weather_known": true,
+        "freezing_level": 2600,
+        "rain_snow_limit": 1400,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "S",
+         "speed": 25
+        },
+        "wind_high": {
+         "direction": "SW",
+         "speed": 45
+        }
+       },
+       {
+        "time": "2026-11-22T12:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 2400,
+        "rain_snow_limit": 1800,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "W",
+         "speed": 40
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 70
+        }
+       },
+       {
+        "time": "2026-11-22T18:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 1900,
+        "rain_snow_limit": 1500,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "NW",
+         "speed": 60
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 85
+        }
+       },
+       {
+        "time": "2026-11-23T00:00:00+01:00",
+        "weather_code": 63,
+        "weather": "heavy_snow",
+        "weather_known": true,
+        "freezing_level": 1700,
+        "rain_snow_limit": 1300,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "W",
+         "speed": 65
+        },
+        "wind_high": {
+         "direction": "W",
+         "speed": 85
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.40_cinto_rotondo_risque": {
+    "entity_id": "sensor.40_cinto_rotondo_risque",
+    "state": "2",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 40,
+     "massif": "Cinto-Rotondo",
+     "status": "valid",
+     "friendly_name": "Cinto-Rotondo Risque d'avalanche",
+     "level_name": "Limité",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T16:05:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 2,
+      "split": "altitude",
+      "altitude": 1900,
+      "bands": [
+       {
+        "zone": "below",
+        "level": 1,
+        "evolution": null
+       },
+       {
+        "zone": "above",
+        "level": 2,
+        "evolution": null
+       }
+      ],
+      "comment": "Au-dessus de 1900m indice de risque limité, plus bas indice faible."
+     },
+     "outlook": {
+      "level": 2,
+      "date": "2026-12-01",
+      "label": "Indice de risque limité",
+      "comment": "Temps sec et plus frais ; pas d'évolution. Maintien d'un risque limité."
+     },
+     "slopes": {
+      "aspects": [
+       "N",
+       "NE",
+       "E"
+      ],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 2,
+       "key": "wind_slab",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "Rares coulées de neige récente au soleil",
+      "accidental": "Quelques plaques à vent en pentes Nord à Est au-dessus de 1800 à 2000m (taille 2)",
+      "summary": "Départs spontanés : Rares coulées de neige récente au soleil\nDéclenchements skieurs : Quelques plaques à vent en pentes Nord à Est au-dessus de 1800 à 2000m (taille 2)"
+     },
+     "stability": {
+      "title": "QUELQUES PLAQUES À VENT EN ALTITUDE",
+      "text": "Déclenchements provoqués : Les chutes de neige récentes associées à un fort vent d'Ouest ont formé par endroits, des plaques, sur des couches fragiles déjà présentes. Ces plaques, présentes en versants Nord à Est, commencent à se stabiliser avec la douceur de la journée mais elles sont encore susceptibles d'être déclenchées au passage d'un seul skieur. Les volumes mobilisables peuvent engendrer des avalanches de taille moyenne dans certains couloirs bien chargés au-dessus de 1800 à 2000 m.\nDéparts spontanés : Sous l'effet du soleil et du redoux, de rares coulées ou avalanches de neige humide de taille moyenne pourraient partir en pentes ensoleillées.\nAutres : Des surfaces glacées sont présentes sur les crêtes et en zones ombragées. Prudence sur les sols durcis par regel."
+     },
+     "quality": "Qualification de l'enneigement : l'ensemble des massifs a pris un aspect hivernal.\nLimites de l'enneigement skiable : la pratique du ski devient possible au-dessus de 1600 à 1900 m selon les massifs, plus délicate en dessous.\nÉtat de la neige de surface : la neige est inégalement répartie sous l'effet du vent. Les rochers affleurent sur toutes les crêtes et en versant Ouest. Les crêtes et croupes sont râpées par le vent, dégarnies, givrées ou glacées. Par contre dans les combes et couloirs orientés Nord à Nord-Est, il existe de belles accumulations.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1500,
+      "limit_south": 1500,
+      "levels": [
+       {
+        "altitude": 1000,
+        "north": 0,
+        "south": 0
+       },
+       {
+        "altitude": 1500,
+        "north": 8,
+        "south": 5
+       },
+       {
+        "altitude": 2000,
+        "north": 30,
+        "south": 30
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 10,
+        "max": 15,
+        "precipitation": 20,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 6,
+        "max": 12,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 1500,
+      "wind_altitude_high": 3000,
+      "comment": "Voile nuageux dense jusqu'en début d'après-midi.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 4,
+        "weather": "overcast",
+        "weather_known": true,
+        "freezing_level": 3100,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 4,
+        "weather": "overcast",
+        "weather_known": true,
+        "freezing_level": 2700,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 20
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 2,
+        "weather": "partly_cloudy",
+        "weather_known": true,
+        "freezing_level": 2500,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 30
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2200,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "N",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NW",
+         "speed": 30
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.69_couserans_risque": {
+    "entity_id": "sensor.69_couserans_risque",
+    "state": "1",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 69,
+     "massif": "Couserans",
+     "status": "valid",
+     "friendly_name": "Couserans Risque d'avalanche",
+     "level_name": "Faible",
+     "last_bulletin": "2026-11-29T16:00:00+01:00",
+     "issued": "2026-11-29T16:00:00+01:00",
+     "published": "2026-11-29T15:35:00+01:00",
+     "valid_until": "2026-11-30T18:00:00+01:00",
+     "amended": false,
+     "warning": null,
+     "risk": {
+      "max_level": 1,
+      "split": "none",
+      "altitude": null,
+      "bands": [
+       {
+        "zone": "all",
+        "level": 1,
+        "evolution": null
+       }
+      ],
+      "comment": "Indice de risque faible."
+     },
+     "outlook": {
+      "level": 1,
+      "date": "2026-12-01",
+      "label": "Indice de risque faible",
+      "comment": "Pas d'évolution du risque envisagée."
+     },
+     "slopes": {
+      "aspects": [],
+      "comment": null
+     },
+     "problems": [
+      {
+       "code": 6,
+       "key": "no_distinct_avalanche_problem",
+       "known": true
+      }
+     ],
+     "activity": {
+      "natural": "Peu probables.",
+      "accidental": "Peu probables, ou rares structures de plaques résiduelles en versants froids d'altitude.",
+      "summary": "Départs spontanés : Peu probables.\nDéclenchements skieurs : Peu probables, ou rares structures de plaques résiduelles en versants froids d'altitude."
+     },
+     "stability": {
+      "title": "Enneigement modeste et manteau neigeux bien stabilisé.",
+      "text": "Le manteau neigeux commence à se stabiliser. Dans les versants ombragés, le risque de plaque devient faible, et au soleil, l'humidification récente limite l'activité en neige humide.\nDéclenchements provoqués :\nPeu probables, ou rare plaque formée par le vent dans les versants à l'ombre au-dessus de 2000m (taille 1 au maximum).\nObservables : indices de transport de neige par le vent.\nDéparts spontanés :\nPeu probables car l'humidification en versants ensoleillés est déjà effective en profondeur et jusqu'aux sommets depuis plusieurs jours. Des boulettes voire de très rares coulées (taille 1) sont possibles au soleil dans les pentes raides et près des rochers, pouvant éventuellement déstabiliser un skieur."
+     },
+     "quality": "Enneigement : La montagne garde un peu de son aspect hivernal même si les récentes chutes de neige ont fondu au soleil dans les versants sud et ouest peu garnis. Les épaisseurs sont encore maigres et ne masquent pas encore bien les rochers : la neige récente repose sur une sous-couche à partir de 2000/2200 m en versants nord. Seules des pentes herbeuses et quelques couloirs ombragés sont pour l'instant skiables.\nQualité de la neige : Lundi matin on retrouve une très fine couche de neige fraîche au-dessus de 2000m, surplombant de la neige récente encore froide en versants nord, et au-dessus d'une croûte dans les versants ensoleillés. Plus en altitude et en se rapprochant des crêtes et sommets, elle est souvent compacte car travaillée par le vent qui a accompagné les chutes de neige. Le vent modéré d'Ouest à déjà créé des disparités avec les versants ouest et les crêtes et sommets qui restent souvent dégarnis.",
+     "snow_cover": {
+      "date": "2026-11-29",
+      "limit_north": 1400,
+      "limit_south": 1500,
+      "levels": [
+       {
+        "altitude": 1500,
+        "north": 7,
+        "south": 7
+       },
+       {
+        "altitude": 2000,
+        "north": 20,
+        "south": 20
+       },
+       {
+        "altitude": 2500,
+        "north": 25,
+        "south": 25
+       }
+      ]
+     },
+     "fresh_snow": {
+      "altitude": 1800,
+      "days": [
+       {
+        "date": "2026-11-26",
+        "min": 10,
+        "max": 15,
+        "precipitation": null,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-27",
+        "min": 6,
+        "max": 12,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-28",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-29",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": false
+       },
+       {
+        "date": "2026-11-30",
+        "min": 0,
+        "max": 1,
+        "precipitation": 5,
+        "forecast": true
+       },
+       {
+        "date": "2026-12-01",
+        "min": 0,
+        "max": 0,
+        "precipitation": 0,
+        "forecast": true
+       }
+      ]
+     },
+     "weather": {
+      "wind_altitude_low": 2000,
+      "wind_altitude_high": 3000,
+      "comment": "Mer de nuages vers 2200m en matinée, régressant au fil des heures.",
+      "forecasts": [
+       {
+        "time": "2026-11-30T06:00:00+01:00",
+        "weather_code": 81,
+        "weather": "snow_showers",
+        "weather_known": false,
+        "freezing_level": 2100,
+        "rain_snow_limit": 1600,
+        "dry": false,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "W",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 25
+        }
+       },
+       {
+        "time": "2026-11-30T12:00:00+01:00",
+        "weather_code": 7,
+        "weather": "sea_of_clouds",
+        "weather_known": true,
+        "freezing_level": 2400,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": 2200,
+        "wind_low": {
+         "direction": "NW",
+         "speed": 5
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 10
+        }
+       },
+       {
+        "time": "2026-11-30T18:00:00+01:00",
+        "weather_code": 0,
+        "weather": "clear",
+        "weather_known": true,
+        "freezing_level": 2700,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SW",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "N",
+         "speed": 15
+        }
+       },
+       {
+        "time": "2026-12-01T00:00:00+01:00",
+        "weather_code": 1,
+        "weather": "few_clouds",
+        "weather_known": true,
+        "freezing_level": 3000,
+        "rain_snow_limit": null,
+        "dry": true,
+        "sea_of_clouds": null,
+        "wind_low": {
+         "direction": "SW",
+         "speed": 10
+        },
+        "wind_high": {
+         "direction": "NE",
+         "speed": 10
+        }
+       }
+      ]
+     }
+    }
+   },
+   "sensor.71_andorre_risque": {
+    "entity_id": "sensor.71_andorre_risque",
+    "state": "unknown",
+    "attributes": {
+     "integration": "meteo_france_montagne",
+     "entry_id": "demo",
+     "massif_id": 71,
+     "massif": "Andorre",
+     "status": "not_published",
+     "friendly_name": "Andorre Risque d'avalanche",
+     "last_bulletin": null,
+     "message": "Pour connaître les conditions neige et avalanche sur l'Andorre, consultez le service météorologique d'Andorre : https://www.meteo.ad/fr/etatneige ."
+    }
+   }
+  }
+ }
+];

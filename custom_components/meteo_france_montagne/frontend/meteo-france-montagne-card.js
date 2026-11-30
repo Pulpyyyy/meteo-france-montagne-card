@@ -4,11 +4,11 @@
  * dangerous slopes, avalanche problems, snow depth, fresh snow, mountain
  * weather, snowpack stability and snow quality.
  *
- * The card is given one entity, the risk sensor of a massif
- * (`sensor.<massif>_risque`): everything it draws is in that sensor's
- * attributes, read from the bulletin by the integration. The official pictures
- * of the bulletin, when the integration downloads them, are found by the
- * `entry_id`, `massif_id` and `kind` attributes of the image entities: no
+ * The card is given the risk sensor of a massif (`sensor.<massif>_risque`),
+ * or several (`entities`), one tab each: everything it draws is in the
+ * sensor's attributes, read from the bulletin by the integration. The official
+ * pictures of the bulletin, when the integration downloads them, are found by
+ * the `entry_id`, `massif_id` and `kind` attributes of the image entities: no
  * entity name is guessed.
  *
  * Layout: docs/maquette/Main.dc.html, corrected after the real data:
@@ -33,6 +33,13 @@ const INTEGRATION = "meteo_france_montagne";
 // The bulletin's times are those of Paris: a massif is drawn in its own time,
 // whatever the time zone of the browser.
 const TIME_ZONE = "Europe/Paris";
+
+// Past this many massifs, or under this width in pixels, the row of tabs
+// gives way to a drop-down list.
+const MAX_TABS = 6;
+const MIN_TABS_WIDTH = 300;
+// The longest delay `setTimeout` takes.
+const MAX_DELAY = 2 ** 31 - 1;
 
 // What can be hidden, in the order of the card.
 const SECTIONS = [
@@ -108,7 +115,18 @@ const WORDS = {
     loaded: "chargée",
     // Typography: a space before a colon in French, none in English.
     colon: " : ",
-    noEntity: "Indiquez le capteur de risque d'un massif dans la configuration de la carte.",
+    noEntity: "Indiquez le capteur de risque d'au moins un massif dans la configuration de la carte.",
+    massifs: "Massifs",
+    massif: "Massif",
+    tabLabel: "%s, risque %s, %s",
+    tabMaxLabel: "%s, risque maximal %s, %s",
+    tabNotes: {
+      missing: "entité introuvable",
+      unavailable: "bulletin indisponible",
+      off_season: "hors saison",
+      not_published: "pas de bulletin publié",
+      expired: "bulletin périmé",
+    },
     missing: "Entité introuvable : %s",
     unavailable: "Bulletin indisponible pour le moment.",
     offSeason:
@@ -198,7 +216,8 @@ const WORDS = {
       thunderstorms: "Orages", severe_thunderstorms: "Orages violents", unknown: "—",
     },
     // Editor
-    entity: "Capteur de risque du massif",
+    entities: "Capteurs de risque des massifs",
+    entitiesHelper: "Avec plusieurs massifs, la carte les présente en onglets, dans cet ordre.",
     title: "Titre (le nom du massif par défaut)",
     officialImages: "Images officielles à la place des dessins",
     officialImagesHelper:
@@ -225,7 +244,18 @@ const WORDS = {
       + "avalanche problems, snow depth, fresh snow and weather.",
     loaded: "loaded",
     colon: ": ",
-    noEntity: "Set the danger sensor of a massif in the card configuration.",
+    noEntity: "Set the danger sensor of at least one massif in the card configuration.",
+    massifs: "Massifs",
+    massif: "Massif",
+    tabLabel: "%s, danger %s, %s",
+    tabMaxLabel: "%s, maximum danger %s, %s",
+    tabNotes: {
+      missing: "entity not found",
+      unavailable: "bulletin unavailable",
+      off_season: "off season",
+      not_published: "no bulletin published",
+      expired: "bulletin expired",
+    },
     missing: "Entity not found: %s",
     unavailable: "Bulletin unavailable for now.",
     offSeason:
@@ -312,7 +342,8 @@ const WORDS = {
       snow_showers: "Snow showers", hail_showers: "Hail showers",
       thunderstorms: "Thunderstorms", severe_thunderstorms: "Severe storms", unknown: "—",
     },
-    entity: "Danger sensor of the massif",
+    entities: "Danger sensors of the massifs",
+    entitiesHelper: "With several massifs, the card shows one tab each, in this order.",
     title: "Title (the massif's name by default)",
     officialImages: "Official pictures instead of drawings",
     officialImagesHelper:
@@ -505,6 +536,75 @@ const isRiskSensor = (hass, id) => {
   return entry?.platform === INTEGRATION && entry.translation_key === "risk";
 };
 
+/** The massifs of a configuration: `entity` first, then `entities`. */
+const massifIds = (config) => [
+  ...new Set(
+    [config?.entity, ...(Array.isArray(config?.entities) ? config.entities : [])]
+      .filter((id) => typeof id === "string" && id)
+  ),
+];
+
+/** The same massifs in another order are the same card. */
+const storageKey = (ids) => `${CARD_NAME}:massif:${[...ids].sort().join(",")}`;
+
+// A browser may refuse the storage (private browsing, blocked site data): the
+// card then starts on its first massif.
+const recall = (ids) => {
+  try {
+    return window.localStorage.getItem(storageKey(ids));
+  } catch {
+    return null;
+  }
+};
+const remember = (ids, id) => {
+  try {
+    window.localStorage.setItem(storageKey(ids), id);
+  } catch {
+    // Nothing to remember it with.
+  }
+};
+
+/**
+ * What the tab of a massif says: its name and its level, or why there is no
+ * level to compare (`note`, a key of `tabNotes`).
+ */
+const summary = (hass, id) => {
+  const stateObj = hass.states[id];
+  const attrs = stateObj?.attributes || {};
+  const name = attrs.massif || attrs.friendly_name || id;
+  const none = (note) => ({ name, level: null, note });
+  if (!stateObj) return none("missing");
+  if (attrs.status === "off_season" || attrs.status === "not_published") {
+    return none(attrs.status);
+  }
+  if (isExpired(attrs)) return none("expired");
+  if (stateObj.state === "unavailable" || !attrs.risk) return none("unavailable");
+  const current = level(stateObj.state) ?? level(attrs.risk.max_level);
+  if (current === null) return none("unavailable");
+  return { name, level: current, maximumOnly: isMaximumOnly(attrs.risk.bands, current) };
+};
+
+/** "Mont-Blanc, risque 3, marqué": what a screen reader says for a massif. */
+const spokenSummary = (massif, t) =>
+  massif.level === null
+    ? `${massif.name}, ${t.tabNotes[massif.note]}`
+    : fill(
+        massif.maximumOnly ? t.tabMaxLabel : t.tabLabel,
+        massif.name,
+        massif.level,
+        t.levels[massif.level].toLowerCase()
+      );
+
+/** The name of a massif and the dot of its level, "—" in grey without one. */
+const massifContent = (massif) => {
+  const dot = massif.level === null
+    ? `<span class="dot none" aria-hidden="true">—</span>`
+    : `<span class="dot${massif.level === 5 ? " five" : ""}" aria-hidden="true"${
+        massif.level === 5 ? "" : ` style="--level:${LEVEL_COLORS[massif.level]}"`
+      }>${massif.level}</span>`;
+  return `<span class="massif-name">${escapeHtml(massif.name)}</span>${dot}`;
+};
+
 let svgCount = 0;
 
 class MeteoFranceMontagneCard extends HTMLElement {
@@ -516,8 +616,42 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // The folded texts keep the state chosen by hand across redraws.
     this._open = new Set();
     this._images = null;
-    // When the bulletin drawn as current stops being so, or null.
+    // The first moment a bulletin drawn as current stops being so, or null,
+    // and the timer that redraws then.
     this._expiresAt = null;
+    this._timer = null;
+    this._detached = false;
+    // The massifs of the configuration, and the one shown.
+    this._massifs = [];
+    this._selected = null;
+    // For the drop-down list: a card too narrow for tabs, and the list open.
+    this._narrow = false;
+    this._listOpen = false;
+    this._observer = null;
+  }
+
+  connectedCallback() {
+    if (typeof ResizeObserver !== "undefined") {
+      // Applied at the next frame: a redraw changes the height of the very
+      // element observed.
+      this._observer = new ResizeObserver((entries) => {
+        const width = entries[entries.length - 1].contentRect.width;
+        requestAnimationFrame(() => this._setWidth(width));
+      });
+      this._observer.observe(this);
+    }
+    // Back on the page: bulletins may have expired in the meantime.
+    if (this._detached) {
+      this._detached = false;
+      this._render();
+    }
+  }
+
+  disconnectedCallback() {
+    this._detached = true;
+    this._clearTimer();
+    this._observer?.disconnect();
+    this._observer = null;
   }
 
   static getConfigElement() {
@@ -525,22 +659,30 @@ class MeteoFranceMontagneCard extends HTMLElement {
   }
 
   /**
-   * The configuration offered when the card is added: the risk sensor of a
-   * massif, the one picked in the card picker first.
+   * The configuration offered when the card is added: the risk sensors of
+   * every massif followed, the one picked in the card picker first.
    */
   static getStubConfig(hass, entities, entitiesFallback) {
     const ours = (id) => isRiskSensor(hass, id);
-    const chosen =
-      [...(entities || []), ...(entitiesFallback || [])].find(ours) ||
-      Object.keys(hass.states).find(ours);
-    return { type: `custom:${CARD_NAME}`, entity: chosen || "" };
+    const chosen = [...(entities || []), ...(entitiesFallback || [])].find(ours);
+    const followed = Object.keys(hass.states).filter(ours);
+    return {
+      type: `custom:${CARD_NAME}`,
+      entities: massifIds({ entity: chosen, entities: followed }),
+    };
   }
 
   setConfig(config) {
-    if (!config || !config.entity) {
+    const massifs = massifIds(config);
+    if (!massifs.length) {
       throw new Error(words(this._hass).noEntity);
     }
+    this._clearTimer();
     this._config = { ...DEFAULTS, ...config };
+    this._massifs = massifs;
+    const last = massifs.length > 1 ? recall(massifs) : null;
+    this._selected = massifs.includes(last) ? last : massifs[0];
+    this._listOpen = false;
     this._open = new Set(this._config.expand_texts ? ["stability", "quality"] : []);
     this._images = null;
     if (this._hass) this._render();
@@ -559,7 +701,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (previous.locale !== next.locale || language(previous) !== language(next)) return true;
     if (previous.themes?.darkMode !== next.themes?.darkMode) return true;
     if (this._expiresAt !== null && this._expiresAt < new Date()) return true;
-    const watched = [this._config.entity, ...Object.values(this._images?.ids || {})];
+    const watched = [...this._massifs, ...Object.values(this._images?.ids || {})];
     if (watched.some((id) => previous.states[id] !== next.states[id])) return true;
     // Image entities created after the card was drawn.
     return (
@@ -573,7 +715,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
       warning: 1, risk: 3, problems: 1, activity: 2, snow_cover: 3,
       fresh_snow: 3, weather: 4, stability: 1, quality: 1, footer: 1,
     };
-    return 1 + SECTIONS.reduce(
+    const tabs = this._massifs.length > 1 ? 1 : 0;
+    return 1 + tabs + SECTIONS.reduce(
       (total, section) => total + (this._config[`show_${section}`] ? sizes[section] : 0),
       0
     );
@@ -582,7 +725,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
   /**
    * "Sections" views: full width by default, the height follows the content.
    * Three quarters of the narrowest section (about 230 px) is the least the
-   * weather table and the six days of fresh snow are drawn in whole.
+   * weather table and the six days of fresh snow are drawn in whole. With
+   * `rows: "auto"` the row of tabs is counted with the rest of the content.
    */
   getGridOptions() {
     return { columns: 12, min_columns: 9, rows: "auto" };
@@ -628,49 +772,318 @@ class MeteoFranceMontagneCard extends HTMLElement {
   // ── Rendering ───────────────────────────────────────────────────────────
 
   _render() {
-    if (!this._hass || !this._config) return;
+    if (!this._hass || !this._massifs.length) return;
     tellLanguage(this._hass);
     const t = words(this._hass);
-    const config = this._config;
-    const stateObj = this._hass.states[config.entity];
     const dark = Boolean(this._hass.themes?.darkMode);
+    const several = this._massifs.length > 1;
+    const view = this._view(t);
+    const classes = [dark && "dark", view.expired && "expired"].filter(Boolean).join(" ");
+    const content = several
+      ? `<div class="massifs">${this._nav(t)}</div>
+        <div class="panel" id="mfm-panel" ${Object.entries(this._panelAttributes())
+          .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
+          .join(" ")}>${view.body}</div>`
+      : view.body;
 
-    let body;
-    let expired = false;
-    this._expiresAt = null;
-    if (!stateObj) {
-      body = `<div class="notice error">${escapeHtml(fill(t.missing, config.entity))}</div>`;
-    } else {
-      const attrs = stateObj.attributes || {};
-      this._resolveImages(attrs);
-      expired = isExpired(attrs);
-      if (!expired) this._expiresAt = toDate(attrs.valid_until);
-      body = this._body(stateObj, attrs, expired, t);
-    }
-    const classes = [dark && "dark", expired && "expired"].filter(Boolean).join(" ");
-
+    // A redraw replaces every element: where the focus and the row of tabs
+    // were is read first.
+    const focused = this._focusedSelector();
+    const scrolled = this.shadowRoot.querySelector(".tabs")?.scrollLeft;
+    this._drawing = true;
     this.shadowRoot.innerHTML = `
       <style>${MeteoFranceMontagneCard.styles}</style>
-      <ha-card class="${classes}" data-lang="${language(this._hass)}">${body}</ha-card>`;
+      <ha-card class="${classes}" data-lang="${language(this._hass)}">${content}</ha-card>`;
+    this._drawing = false;
 
+    this._bindPanel();
+    if (several) {
+      this._bindNav();
+      const tabs = this.shadowRoot.querySelector(".tabs");
+      if (tabs && scrolled) tabs.scrollLeft = scrolled;
+      this._revealTab();
+    }
+    if (focused) this.shadowRoot.querySelector(focused)?.focus({ preventScroll: true });
+    this._schedule();
+  }
+
+  /** The massif shown: its body, and whether its bulletin is past. */
+  _view(t) {
+    const id = this._selected;
+    const stateObj = this._hass.states[id];
+    if (!stateObj) {
+      return {
+        body: `<div class="notice error">${escapeHtml(fill(t.missing, id))}</div>`,
+        expired: false,
+      };
+    }
+    const attrs = stateObj.attributes || {};
+    this._resolveImages(attrs);
+    const expired = isExpired(attrs);
+    return { body: this._body(stateObj, attrs, expired, t), expired };
+  }
+
+  _bindPanel() {
     for (const details of this.shadowRoot.querySelectorAll("details[data-key]")) {
       details.addEventListener("toggle", () => {
         if (details.open) this._open.add(details.dataset.key);
         else this._open.delete(details.dataset.key);
       });
     }
+    const entityId = this._selected;
     const head = this.shadowRoot.querySelector(".head");
-    if (head && stateObj) {
+    if (head && this._hass.states[entityId]) {
       head.addEventListener("click", () =>
-        fireEvent(this, "hass-more-info", { entityId: config.entity })
+        fireEvent(this, "hass-more-info", { entityId })
       );
       head.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          fireEvent(this, "hass-more-info", { entityId: config.entity });
+          fireEvent(this, "hass-more-info", { entityId });
         }
       });
     }
+  }
+
+  // ── Expiry ──────────────────────────────────────────────────────────────
+
+  _clearTimer() {
+    if (this._timer !== null) clearTimeout(this._timer);
+    this._timer = null;
+  }
+
+  /**
+   * No state changes when a bulletin reaches the end of its validity: a timer
+   * redraws then, for the massif shown and for the dots of the others.
+   */
+  _schedule() {
+    this._clearTimer();
+    const ends = this._massifs
+      .map((id) => this._hass.states[id]?.attributes)
+      .filter((attrs) => attrs && !isExpired(attrs))
+      .map((attrs) => toDate(attrs.valid_until))
+      .filter(Boolean);
+    this._expiresAt = ends.length ? new Date(Math.min(...ends)) : null;
+    if (this._expiresAt === null || this._detached) return;
+    // A second late rather than early: expired means strictly past.
+    const delay = Math.min(this._expiresAt - Date.now() + 1000, MAX_DELAY);
+    this._timer = setTimeout(() => {
+      this._timer = null;
+      this._render();
+    }, delay);
+  }
+
+  // ── Several massifs: the tabs, or the drop-down list ────────────────────
+
+  _isList() {
+    return this._massifs.length > MAX_TABS || this._narrow;
+  }
+
+  _setWidth(width) {
+    // No width: the card is hidden, nothing to conclude.
+    if (!width || this._detached) return;
+    const wasList = this._isList();
+    this._narrow = width < MIN_TABS_WIDTH;
+    if (this._massifs.length > 1 && wasList !== this._isList()) {
+      this._listOpen = false;
+      this._render();
+    } else {
+      this._revealTab();
+    }
+  }
+
+  _nav(t) {
+    return this._isList() ? this._list(t) : this._tabs(t);
+  }
+
+  _tabs(t) {
+    const tabs = this._massifs
+      .map((id, index) => {
+        const massif = summary(this._hass, id);
+        const selected = id === this._selected;
+        return `<button type="button" class="tab" role="tab" id="mfm-tab-${index}"
+            data-index="${index}" aria-selected="${selected}" aria-controls="mfm-panel"
+            tabindex="${selected ? 0 : -1}"
+            aria-label="${escapeHtml(spokenSummary(massif, t))}">${massifContent(massif)}</button>`;
+      })
+      .join("");
+    return `<div class="tabs" role="tablist" aria-label="${escapeHtml(t.massifs)}">${tabs}</div>`;
+  }
+
+  /** A list of our own: the options of a native one cannot hold the dots. */
+  _list(t) {
+    const shown = summary(this._hass, this._selected);
+    const options = this._massifs
+      .map((id, index) => {
+        const massif = summary(this._hass, id);
+        return `<li class="option" role="option" data-index="${index}" tabindex="-1"
+            aria-selected="${id === this._selected}"
+            aria-label="${escapeHtml(spokenSummary(massif, t))}">${massifContent(massif)}</li>`;
+      })
+      .join("");
+    return `<button type="button" class="picker" aria-haspopup="listbox"
+          aria-expanded="${this._listOpen}" aria-controls="mfm-list"
+          aria-label="${escapeHtml(this._pickerLabel(shown, t))}">${this._pickerContent(shown)}</button>
+        <ul class="options" id="mfm-list" role="listbox" aria-label="${escapeHtml(t.massifs)}"${
+          this._listOpen ? "" : " hidden"}>${options}</ul>`;
+  }
+
+  _pickerLabel(massif, t) {
+    return `${t.massif}${t.colon}${spokenSummary(massif, t)}`;
+  }
+
+  _pickerContent(massif) {
+    return `${massifContent(massif)}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9 L12 15 L18 9"></path></svg>`;
+  }
+
+  /** The panel belongs to its tab; without tabs it is a named region. */
+  _panelAttributes() {
+    return this._isList()
+      ? { role: "region", "aria-label": summary(this._hass, this._selected).name }
+      : { role: "tabpanel", "aria-labelledby": `mfm-tab-${this._massifs.indexOf(this._selected)}` };
+  }
+
+  _bindNav() {
+    const nav = this.shadowRoot.querySelector(".massifs");
+    if (!nav) return;
+    nav.addEventListener("click", (event) => this._onNavClick(event));
+    nav.addEventListener("keydown", (event) => this._onNavKey(event));
+    nav.addEventListener("focusout", (event) => {
+      // The list closes when the focus leaves it, not when a redraw drops it.
+      if (this._listOpen && !this._drawing && !nav.contains(event.relatedTarget)) {
+        this._toggleList(false);
+      }
+    });
+  }
+
+  _onNavClick(event) {
+    const item = event.target.closest("[data-index]");
+    if (item) {
+      const index = Number(item.dataset.index);
+      this._select(index);
+      // Safari does not focus a button clicked: the arrows need it.
+      if (this._isList()) this._toggleList(false, true);
+      else this._focusItem(index);
+    } else if (event.target.closest(".picker")) {
+      this._toggleList(!this._listOpen);
+      if (this._listOpen) this._focusItem(this._massifs.indexOf(this._selected));
+    }
+  }
+
+  /**
+   * Tabs: the arrows, Home and End move and show the massif at once. List:
+   * they only move; Enter or Space chooses, Escape gives up.
+   */
+  _onNavKey(event) {
+    const list = this._isList();
+    const item = event.target.closest("[data-index]");
+    const count = this._massifs.length;
+    const steps = list ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
+    const step = Object.hasOwn(steps, event.key) ? steps[event.key] : null;
+    if (list && event.key === "Escape" && this._listOpen) {
+      event.preventDefault();
+      this._toggleList(false, true);
+      return;
+    }
+    if (!item) {
+      // On the button of the list: the arrows open it.
+      if (list && step !== null) {
+        event.preventDefault();
+        this._toggleList(true);
+        this._focusItem(this._massifs.indexOf(this._selected));
+      }
+      return;
+    }
+    const index = Number(item.dataset.index);
+    let target = null;
+    if (step !== null) target = (index + step + count) % count;
+    else if (event.key === "Home") target = 0;
+    else if (event.key === "End") target = count - 1;
+    if (target !== null) {
+      event.preventDefault();
+      if (!list) this._select(target);
+      this._focusItem(target);
+    } else if (list && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      this._select(index);
+      this._toggleList(false, true);
+    }
+  }
+
+  _toggleList(open, focusButton = false) {
+    this._listOpen = open;
+    const button = this.shadowRoot.querySelector(".picker");
+    const options = this.shadowRoot.querySelector(".options");
+    button?.setAttribute("aria-expanded", String(open));
+    if (options) options.hidden = !open;
+    if (focusButton) button?.focus();
+  }
+
+  _focusItem(index) {
+    this.shadowRoot.querySelector(`[data-index="${index}"]`)?.focus();
+    this._revealTab(index);
+  }
+
+  /** Scrolls the row of tabs, and nothing else, until a tab is in sight. */
+  _revealTab(index = this._massifs.indexOf(this._selected)) {
+    const row = this.shadowRoot.querySelector(".tabs");
+    const tab = row?.querySelector(`[data-index="${index}"]`);
+    if (!tab) return;
+    // Room for a glimpse of the neighbour.
+    const margin = 16;
+    const left = tab.offsetLeft - margin;
+    const right = tab.offsetLeft + tab.offsetWidth + margin;
+    if (left < row.scrollLeft) row.scrollLeft = left;
+    else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
+  }
+
+  /** How to find the focused element again after a redraw, or null. */
+  _focusedSelector() {
+    const active = this.shadowRoot.activeElement;
+    if (!active) return null;
+    const index = active.dataset?.index;
+    if (index !== undefined) return `[data-index="${Number(index)}"]`;
+    return [".picker", ".head"].find((selector) => active.matches?.(selector)) || null;
+  }
+
+  /**
+   * Shows another massif. Only the panel is drawn again: the tabs stay, and
+   * the focus with them.
+   */
+  _select(index) {
+    const id = this._massifs[index];
+    if (id === undefined || id === this._selected) return;
+    this._selected = id;
+    remember(this._massifs, id);
+    if (!this._hass) return;
+    const panel = this.shadowRoot.querySelector(".panel");
+    if (!panel) {
+      this._render();
+      return;
+    }
+    const t = words(this._hass);
+    const view = this._view(t);
+    panel.innerHTML = view.body;
+    for (const [name, value] of Object.entries(this._panelAttributes())) {
+      panel.setAttribute(name, value);
+    }
+    this.shadowRoot.querySelector("ha-card")?.classList.toggle("expired", view.expired);
+    const list = this._isList();
+    for (const item of this.shadowRoot.querySelectorAll("[data-index]")) {
+      const selected = Number(item.dataset.index) === index;
+      item.setAttribute("aria-selected", String(selected));
+      if (!list) item.setAttribute("tabindex", selected ? "0" : "-1");
+    }
+    const button = this.shadowRoot.querySelector(".picker");
+    if (button) {
+      const massif = summary(this._hass, id);
+      button.innerHTML = this._pickerContent(massif);
+      button.setAttribute("aria-label", this._pickerLabel(massif, t));
+    }
+    this._bindPanel();
   }
 
   _body(stateObj, attrs, expired, t) {
@@ -1272,6 +1685,57 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .muted { color: var(--mfm-muted); }
       .strong { font-weight: 600; }
 
+      /* Several massifs: one tab each, in a row that scrolls when too long. */
+      .tabs {
+        position: relative; display: flex; gap: 6px; overflow-x: auto;
+        padding: 12px 16px 8px; scrollbar-width: thin;
+        border-bottom: 1px solid var(--mfm-line);
+      }
+      .tab, .picker, .option {
+        display: flex; align-items: center; gap: 8px; cursor: pointer;
+        font: inherit; font-size: 13px; color: var(--mfm-text);
+      }
+      .tab, .picker {
+        background: transparent; border: 1px solid var(--mfm-line); border-radius: 8px;
+        padding: 6px 6px 6px 10px; min-height: 36px;
+      }
+      .tab { flex: none; white-space: nowrap; }
+      .tab[aria-selected="true"] {
+        background: var(--mfm-soft); border-color: var(--mfm-text); font-weight: 700;
+        box-shadow: inset 0 0 0 1px var(--mfm-text);
+      }
+      /* Inside the row, which would clip an outline drawn outside. */
+      .tab:focus-visible, .picker:focus-visible, .option:focus-visible {
+        outline: 2px solid var(--primary-color); outline-offset: -4px;
+      }
+      /* The colours of the scale, kept when the massif shown is greyed. */
+      .dot {
+        flex: none; min-width: 22px; height: 22px; border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--level); color: ${LEVEL_INK}; font-size: 13px; font-weight: 700;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+      }
+      .dot.five { background: #D50000; color: #fff; }
+      .dot.none { background: var(--mfm-rose-off); color: var(--mfm-text); box-shadow: none; }
+      .massifs > .picker {
+        box-sizing: border-box; width: calc(100% - 24px); margin: 12px 12px 8px;
+        font-weight: 700; text-align: left;
+      }
+      .picker .massif-name, .option .massif-name { flex: 1; min-width: 0; overflow-wrap: break-word; }
+      .picker svg { flex: none; color: var(--mfm-muted); }
+      .picker[aria-expanded="true"] svg { transform: rotate(180deg); }
+      /* In the flow of the card, which would clip a floating list. */
+      .options {
+        list-style: none; margin: 0 12px 8px; padding: 4px;
+        border: 1px solid var(--mfm-line); border-radius: 8px;
+        max-height: 264px; overflow-y: auto;
+      }
+      .options[hidden] { display: none; }
+      .option { padding: 6px 6px 6px 8px; border-radius: 6px; }
+      .option:hover, .option[aria-selected="true"] { background: var(--mfm-soft); }
+      .option[aria-selected="true"] { font-weight: 700; }
+      .panel { display: flex; flex-direction: column; }
+
       .head {
         display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px;
         cursor: pointer; border-radius: var(--ha-card-border-radius, 12px);
@@ -1298,7 +1762,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .level-max { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
       .level-number { font-size: 28px; line-height: 1.05; }
       .level-label { font-size: 14px; }
-      /* Level 5: text on a plain dark red (white on it: 5.6 to 1); the EAWS
+      /* Level 5: text on a plain dark red (white on it: 5.48 to 1); the EAWS
        * chequerboard is only a frieze under the text. */
       .level-5, .mini-level.level-5 { background: #D50000; color: #fff; }
       .level-5 { padding-bottom: 0; }
@@ -1485,6 +1949,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
         .level-label { font-size: 13px; }
         .level-5::after { margin-left: -8px; margin-right: -8px; }
         .warning, .expired-banner { margin-left: 12px; margin-right: 12px; }
+        .tabs { padding-left: 12px; padding-right: 12px; }
         section, .activity { padding-left: 12px; padding-right: 12px; }
         summary { padding-left: 12px; padding-right: 12px; }
         .fold { padding-left: 12px; padding-right: 12px; }
@@ -1543,10 +2008,12 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     const risks = Object.keys(this._hass.states).filter((id) => isRiskSensor(this._hass, id));
     return [
       {
-        name: "entity",
+        name: "entities",
         required: true,
         selector: {
           entity: {
+            multiple: true,
+            reorder: true,
             integration: INTEGRATION,
             domain: "sensor",
             ...(risks.length ? { include_entities: risks } : {}),
@@ -1574,15 +2041,25 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     ];
   }
 
+  /** The form only knows the list: a lone `entity` is written back in it. */
+  _data() {
+    const { entity, ...config } = this._config;
+    return { ...config, entities: massifIds(this._config) };
+  }
+
+  _changed(value) {
+    this._config = { ...this._data(), ...value };
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
   _render() {
     if (!this._hass || !this._config) return;
     const t = words(this._hass);
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.addEventListener("value-changed", (event) => {
-        this._config = { ...this._config, ...event.detail.value };
-        fireEvent(this, "config-changed", { config: this._config });
-      });
+      this._form.addEventListener("value-changed", (event) =>
+        this._changed(event.detail.value)
+      );
       this.appendChild(this._form);
     }
     this._form.computeLabel = (schema) => {
@@ -1591,7 +2068,7 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
       }
       return (
         {
-          entity: t.entity,
+          entities: t.entities,
           title: t.title,
           official_images: t.officialImages,
           expand_texts: t.expandTexts,
@@ -1599,10 +2076,10 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
       );
     };
     this._form.computeHelper = (schema) =>
-      schema.name === "official_images" ? t.officialImagesHelper : undefined;
+      ({ entities: t.entitiesHelper, official_images: t.officialImagesHelper })[schema.name];
     this._form.hass = this._hass;
     this._form.schema = this._schema(t);
-    this._form.data = this._config;
+    this._form.data = this._data();
   }
 }
 

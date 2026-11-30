@@ -20,6 +20,8 @@ CARD_PATH = (
 
 # The card and then the expression run in one context, so that the expression
 # sees the card's top-level constants. `console.info` is recorded in `logs`.
+# Timers never fire by themselves: those pending are in `timers`, by their id.
+# `window.localStorage` is a plain one, empty at each run.
 RUNNER = """
 const fs = require("fs");
 const vm = require("vm");
@@ -34,10 +36,22 @@ class HTMLElement {
   }
 }
 const defined = new Map();
+const timers = new Map();
+let timerCount = 0;
+const stored = new Map();
+const localStorage = {
+  getItem: (key) => (stored.has(key) ? stored.get(key) : null),
+  setItem: (key, value) => stored.set(key, String(value)),
+};
 const context = vm.createContext({
   HTMLElement, Intl, logs,
   navigator: input.navigator,
-  window: {},
+  window: { localStorage }, timers, stored,
+  setTimeout: (run, delay) => {
+    timers.set(++timerCount, { run, delay });
+    return timerCount;
+  },
+  clearTimeout: (id) => timers.delete(id),
   customElements: { get: (n) => defined.get(n), define: (n, c) => defined.set(n, c) },
   console: { info: (message) => logs.push(message) },
 });
