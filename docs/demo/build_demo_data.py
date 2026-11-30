@@ -9,8 +9,8 @@ sensor (`sensor.<massif>_risque`), so that the card is drawn from the same
 data it will get in Home Assistant.
 
 Cases no published bulletin covers yet (geographic split, level 5, amended,
-expired, off season) are built by editing a real bulletin, and their title
-says so.
+expired, off season, a zone outside the specification) are built by editing a
+real bulletin, and their title says so.
 """
 
 from __future__ import annotations
@@ -110,6 +110,10 @@ def state(
         "friendly_name": f"{name} Risque d'avalanche",
     }
     value: Any = "unknown"
+    # The page's clock, per bulletin: the card marks a bulletin outdated by
+    # itself once `valid_until` is past, so each one is drawn at a moment it
+    # was current (an hour after its release), or past it when expired.
+    now: datetime | None = None
     if isinstance(result, bra.NoBulletin):
         attributes["status"] = result.reason
         attributes["last_bulletin"] = None
@@ -122,12 +126,31 @@ def state(
             attributes["level_name"] = LEVEL_NAMES.get(level)
         attributes["last_bulletin"] = result.issued
         attributes |= bulletin_attributes(result)
+        now = (
+            result.valid_until + timedelta(hours=12)
+            if status == "expired"
+            else (result.published or result.issued) + timedelta(hours=1)
+        )
     entity_id = f"sensor.{massif_id}_{name.lower()}_risque".replace("-", "_")
     return {
         "title": title,
+        "now": now,
         "entity_id": entity_id,
         "state": {"entity_id": entity_id, "state": value, "attributes": attributes},
     }
+
+
+def with_zones(case: dict[str, Any], *zones: str) -> dict[str, Any]:
+    """A geographic split whose zones are written as published.
+
+    The specification lists E / O and S / N only; a reader that keeps any other
+    position as it is (rather than refusing the bulletin) hands the card the
+    raw text, which it must show without placing it on a map.
+    """
+    bands = case["state"]["attributes"]["risk"]["bands"]
+    for band, zone in zip(bands, zones, strict=True):
+        band["zone"] = zone
+    return case
 
 
 def fixture(name: str) -> bytes:
@@ -191,6 +214,36 @@ def cases() -> list[dict[str, Any]]:
                 ('AMENDEMENT="false"', 'AMENDEMENT="true"'),
             ),
             6,
+        ),
+        state(
+            "Synthétique : Ouest 3, Est 5 évoluant en 4 (Haute-Tarentaise 21/11 modifié)",
+            edited(
+                TARENTAISE_21,
+                (
+                    TARENTAISE_RISK,
+                    'RISQUE1="3" EVOLURISQUE1="" LOC1="O" ALTITUDE="" RISQUE2="5" '
+                    'EVOLURISQUE2="4" LOC2="E"',
+                ),
+                ('RISQUEMAXI="4"', 'RISQUEMAXI="5"'),
+                ("<AVIS>FORT RISQUE", "<AVIS>TRES FORT RISQUE"),
+            ),
+            6,
+        ),
+        with_zones(
+            state(
+                "Synthétique : zones « SO » et « NE », hors spécification",
+                edited(
+                    TARENTAISE_21,
+                    (
+                        TARENTAISE_RISK,
+                        'RISQUE1="2" EVOLURISQUE1="" LOC1="O" ALTITUDE="" RISQUE2="3" '
+                        'EVOLURISQUE2="4" LOC2="E"',
+                    ),
+                ),
+                6,
+            ),
+            "SO",
+            "NE",
         ),
         state(
             "Synthétique : risque 5, très fort risque",

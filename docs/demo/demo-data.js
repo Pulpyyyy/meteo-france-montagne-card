@@ -2,6 +2,7 @@
 window.DEMO_CASES = [
  {
   "title": "Mont-Blanc, 21/11 — avis de fort risque, 3/4 à 2200 m",
+  "now": "2026-11-21T17:21:00+01:00",
   "entity_id": "sensor.3_mont_blanc_risque",
   "state": {
    "entity_id": "sensor.3_mont_blanc_risque",
@@ -232,6 +233,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Haute-Tarentaise, 21/11 — 3 évoluant en 4 au-dessus de 2500 m",
+  "now": "2026-11-21T17:01:00+01:00",
   "entity_id": "sensor.6_haute_tarentaise_risque",
   "state": {
    "entity_id": "sensor.6_haute_tarentaise_risque",
@@ -462,6 +464,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Mont-Blanc, 29/11 — vent à 2000/4000 m",
+  "now": "2026-11-29T16:53:00+01:00",
   "entity_id": "sensor.3_mont_blanc_risque",
   "state": {
    "entity_id": "sensor.3_mont_blanc_risque",
@@ -689,6 +692,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Haute-Tarentaise, 29/11 — SAT 2 + 3",
+  "now": "2026-11-29T17:04:00+01:00",
   "entity_id": "sensor.6_haute_tarentaise_risque",
   "state": {
    "entity_id": "sensor.6_haute_tarentaise_risque",
@@ -919,6 +923,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Chartreuse, 29/11 — risque unique 1",
+  "now": "2026-11-29T16:21:00+01:00",
   "entity_id": "sensor.7_chartreuse_risque",
   "state": {
    "entity_id": "sensor.7_chartreuse_risque",
@@ -1130,6 +1135,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Cinto-Rotondo, 29/11 — Corse",
+  "now": "2026-11-29T17:05:00+01:00",
   "entity_id": "sensor.40_cinto_rotondo_risque",
   "state": {
    "entity_id": "sensor.40_cinto_rotondo_risque",
@@ -1350,6 +1356,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Pays-Basque, 29/11 — SAT 4 + 5",
+  "now": "2026-11-29T17:00:00+01:00",
   "entity_id": "sensor.64_pays_basque_risque",
   "state": {
    "entity_id": "sensor.64_pays_basque_risque",
@@ -1572,6 +1579,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Couserans, 29/11 — SAT 6",
+  "now": "2026-11-29T16:35:00+01:00",
   "entity_id": "sensor.69_couserans_risque",
   "state": {
    "entity_id": "sensor.69_couserans_risque",
@@ -1783,6 +1791,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Synthétique : découpage Ouest/Est (Haute-Tarentaise 21/11 modifié)",
+  "now": "2026-11-21T17:01:00+01:00",
   "entity_id": "sensor.6_haute_tarentaise_risque",
   "state": {
    "entity_id": "sensor.6_haute_tarentaise_risque",
@@ -2013,6 +2022,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Synthétique : découpage Sud/Nord, bulletin modifié",
+  "now": "2026-11-21T17:01:00+01:00",
   "entity_id": "sensor.6_haute_tarentaise_risque",
   "state": {
    "entity_id": "sensor.6_haute_tarentaise_risque",
@@ -2242,7 +2252,470 @@ window.DEMO_CASES = [
   }
  },
  {
+  "title": "Synthétique : Ouest 3, Est 5 évoluant en 4 (Haute-Tarentaise 21/11 modifié)",
+  "now": "2026-11-21T17:01:00+01:00",
+  "entity_id": "sensor.6_haute_tarentaise_risque",
+  "state": {
+   "entity_id": "sensor.6_haute_tarentaise_risque",
+   "state": "5",
+   "attributes": {
+    "integration": "meteo_france_montagne",
+    "entry_id": "demo",
+    "massif_id": 6,
+    "massif": "Haute-Tarentaise",
+    "status": "valid",
+    "friendly_name": "Haute-Tarentaise Risque d'avalanche",
+    "level_name": "Très fort",
+    "last_bulletin": "2026-11-21T16:00:00+01:00",
+    "issued": "2026-11-21T16:00:00+01:00",
+    "published": "2026-11-21T16:01:00+01:00",
+    "valid_until": "2026-11-22T18:00:00+01:00",
+    "amended": false,
+    "warning": "TRES FORT RISQUE D'AVALANCHE",
+    "risk": {
+     "max_level": 5,
+     "split": "geographic",
+     "altitude": null,
+     "bands": [
+      {
+       "zone": "west",
+       "level": 3,
+       "evolution": null
+      },
+      {
+       "zone": "east",
+       "level": 5,
+       "evolution": 4
+      }
+     ],
+     "comment": "Au-dessus de 2500m indice de risque marqué évoluant en fort, plus bas indice marqué."
+    },
+    "outlook": {
+     "level": 4,
+     "date": "2026-11-23",
+     "label": "Indice de risque fort",
+     "comment": "Poursuite des chutes de neige dans un contexte venté et frais. L'activité naturelle et le risque de déclencher une plaque demeurent élevés."
+    },
+    "slopes": {
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+     ],
+     "comment": null
+    },
+    "problems": [
+     {
+      "code": 2,
+      "key": "wind_slab",
+      "known": true
+     },
+     {
+      "code": 4,
+      "key": "wet_snow",
+      "known": true
+     }
+    ],
+    "activity": {
+     "natural": "fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.",
+     "accidental": "nombreuses structures de plaques au-delà de 2500 m.",
+     "summary": "Départs spontanés : fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.\nDéclenchements skieurs : nombreuses structures de plaques au-delà de 2500 m."
+    },
+    "stability": {
+     "title": "Manteau neigeux instable dans un contexte tempétueux, de redoux.",
+     "text": "Déclenchements provoqués : dans un contexte de neige de redoux et de fort vent en altitude, de nombreuses plaques se forment au fil des heures. On les rencontre en tous versants mais préférentiellement en Ouest à Est en passant par le Nord, dès que la neige est suffisamment sèche (au-dessus de 2500 m ?). Elles gagnent en réactivité et en épaisseur avec l'altitude. Combinées aux récentes et abondantes chutes de neige dans ce massif, ces plaques engendrent souvent des avalanches de taille 2 (moyenne).\nObservables : transport de la neige par le vent en direct, forte accumulation locale, fissure devant les skis. En moyenne montagne, le redoux remplace le risque de déclencher une plaque par celui de faire couler sous ses skis de la neige lourde.\nDéparts spontanés : au fil des chutes de neige, accompagnées d'un vent fort (orientation Ouest majoritaire), les départs d'avalanche se multiplient à toutes altitudes et dans toutes les orientations. Elles sont en neige lourde et de petite taille (1) voire de taille moyenne (2) sous ~2500 m. Elles sont en neige sèche, souvent de taille moyenne (2) plus haut en altitude. De plus, de grandes avalanches (taille 3) avec aérosols sont possibles dans les grands versants d'altitude, au-delà de 2800 m, en priorité en versant NO à E. Les volumes mobilisés sont conséquents avec des cassures dépassants facilement 1m."
+    },
+    "quality": "Enneigement : désormais excellent pour la saison dès 1800 m environ, grâce au défilé de perturbation enduré cette semaine.\nLimite skiable : dès 1500/1700 m sur l'herbe, plutôt 1800 m sur du terrain moins favorable. Gare aux requins tout de même car l'ancienne sous-couche dure se situe plutôt vers 2200 m en Nord et 2500 m en Sud.\nQualité de la neige : neige poudreuse s'humidifiant sous l'effet du redoux jusqu'à 2300/2500 m. En altitude, poudreuse densifiée par le vent.",
+    "snow_cover": {
+     "date": "2026-11-21",
+     "limit_north": 1400,
+     "limit_south": 1400,
+     "levels": [
+      {
+       "altitude": 1500,
+       "north": 8,
+       "south": 8
+      },
+      {
+       "altitude": 2000,
+       "north": 80,
+       "south": 60
+      },
+      {
+       "altitude": 2500,
+       "north": 120,
+       "south": 90
+      }
+     ]
+    },
+    "fresh_snow": {
+     "altitude": 1800,
+     "days": [
+      {
+       "date": "2026-11-18",
+       "min": 0,
+       "max": 0,
+       "precipitation": 45,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-19",
+       "min": 5,
+       "max": 20,
+       "precipitation": 20,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-20",
+       "min": 20,
+       "max": 40,
+       "precipitation": 0,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-21",
+       "min": 20,
+       "max": 30,
+       "precipitation": 0,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-22",
+       "min": 1,
+       "max": 5,
+       "precipitation": 0,
+       "forecast": true
+      },
+      {
+       "date": "2026-11-23",
+       "min": 20,
+       "max": 30,
+       "precipitation": 1,
+       "forecast": true
+      }
+     ]
+    },
+    "weather": {
+     "wind_altitude_low": 2500,
+     "wind_altitude_high": 3500,
+     "comment": "Neige continue au-dessus de 1800 m. Vent tempétueux l'après-midi.",
+     "forecasts": [
+      {
+       "time": "2026-11-22T06:00:00+01:00",
+       "weather_code": 80,
+       "weather": "snow_showers",
+       "weather_known": true,
+       "freezing_level": 2600,
+       "rain_snow_limit": 1400,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "S",
+        "speed": 25
+       },
+       "wind_high": {
+        "direction": "SW",
+        "speed": 45
+       }
+      },
+      {
+       "time": "2026-11-22T12:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 2400,
+       "rain_snow_limit": 1800,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "W",
+        "speed": 40
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 70
+       }
+      },
+      {
+       "time": "2026-11-22T18:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 1900,
+       "rain_snow_limit": 1500,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "NW",
+        "speed": 60
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 85
+       }
+      },
+      {
+       "time": "2026-11-23T00:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 1700,
+       "rain_snow_limit": 1300,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "W",
+        "speed": 65
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 85
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "title": "Synthétique : zones « SO » et « NE », hors spécification",
+  "now": "2026-11-21T17:01:00+01:00",
+  "entity_id": "sensor.6_haute_tarentaise_risque",
+  "state": {
+   "entity_id": "sensor.6_haute_tarentaise_risque",
+   "state": "4",
+   "attributes": {
+    "integration": "meteo_france_montagne",
+    "entry_id": "demo",
+    "massif_id": 6,
+    "massif": "Haute-Tarentaise",
+    "status": "valid",
+    "friendly_name": "Haute-Tarentaise Risque d'avalanche",
+    "level_name": "Fort",
+    "last_bulletin": "2026-11-21T16:00:00+01:00",
+    "issued": "2026-11-21T16:00:00+01:00",
+    "published": "2026-11-21T16:01:00+01:00",
+    "valid_until": "2026-11-22T18:00:00+01:00",
+    "amended": false,
+    "warning": "FORT RISQUE D'AVALANCHE",
+    "risk": {
+     "max_level": 4,
+     "split": "geographic",
+     "altitude": null,
+     "bands": [
+      {
+       "zone": "SO",
+       "level": 2,
+       "evolution": null
+      },
+      {
+       "zone": "NE",
+       "level": 3,
+       "evolution": 4
+      }
+     ],
+     "comment": "Au-dessus de 2500m indice de risque marqué évoluant en fort, plus bas indice marqué."
+    },
+    "outlook": {
+     "level": 4,
+     "date": "2026-11-23",
+     "label": "Indice de risque fort",
+     "comment": "Poursuite des chutes de neige dans un contexte venté et frais. L'activité naturelle et le risque de déclencher une plaque demeurent élevés."
+    },
+    "slopes": {
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+     ],
+     "comment": null
+    },
+    "problems": [
+     {
+      "code": 2,
+      "key": "wind_slab",
+      "known": true
+     },
+     {
+      "code": 4,
+      "key": "wet_snow",
+      "known": true
+     }
+    ],
+    "activity": {
+     "natural": "fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.",
+     "accidental": "nombreuses structures de plaques au-delà de 2500 m.",
+     "summary": "Départs spontanés : fortes activité naturelle, en neige lourde ou en neige sèche, en fonction de l'altitude.\nDéclenchements skieurs : nombreuses structures de plaques au-delà de 2500 m."
+    },
+    "stability": {
+     "title": "Manteau neigeux instable dans un contexte tempétueux, de redoux.",
+     "text": "Déclenchements provoqués : dans un contexte de neige de redoux et de fort vent en altitude, de nombreuses plaques se forment au fil des heures. On les rencontre en tous versants mais préférentiellement en Ouest à Est en passant par le Nord, dès que la neige est suffisamment sèche (au-dessus de 2500 m ?). Elles gagnent en réactivité et en épaisseur avec l'altitude. Combinées aux récentes et abondantes chutes de neige dans ce massif, ces plaques engendrent souvent des avalanches de taille 2 (moyenne).\nObservables : transport de la neige par le vent en direct, forte accumulation locale, fissure devant les skis. En moyenne montagne, le redoux remplace le risque de déclencher une plaque par celui de faire couler sous ses skis de la neige lourde.\nDéparts spontanés : au fil des chutes de neige, accompagnées d'un vent fort (orientation Ouest majoritaire), les départs d'avalanche se multiplient à toutes altitudes et dans toutes les orientations. Elles sont en neige lourde et de petite taille (1) voire de taille moyenne (2) sous ~2500 m. Elles sont en neige sèche, souvent de taille moyenne (2) plus haut en altitude. De plus, de grandes avalanches (taille 3) avec aérosols sont possibles dans les grands versants d'altitude, au-delà de 2800 m, en priorité en versant NO à E. Les volumes mobilisés sont conséquents avec des cassures dépassants facilement 1m."
+    },
+    "quality": "Enneigement : désormais excellent pour la saison dès 1800 m environ, grâce au défilé de perturbation enduré cette semaine.\nLimite skiable : dès 1500/1700 m sur l'herbe, plutôt 1800 m sur du terrain moins favorable. Gare aux requins tout de même car l'ancienne sous-couche dure se situe plutôt vers 2200 m en Nord et 2500 m en Sud.\nQualité de la neige : neige poudreuse s'humidifiant sous l'effet du redoux jusqu'à 2300/2500 m. En altitude, poudreuse densifiée par le vent.",
+    "snow_cover": {
+     "date": "2026-11-21",
+     "limit_north": 1400,
+     "limit_south": 1400,
+     "levels": [
+      {
+       "altitude": 1500,
+       "north": 8,
+       "south": 8
+      },
+      {
+       "altitude": 2000,
+       "north": 80,
+       "south": 60
+      },
+      {
+       "altitude": 2500,
+       "north": 120,
+       "south": 90
+      }
+     ]
+    },
+    "fresh_snow": {
+     "altitude": 1800,
+     "days": [
+      {
+       "date": "2026-11-18",
+       "min": 0,
+       "max": 0,
+       "precipitation": 45,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-19",
+       "min": 5,
+       "max": 20,
+       "precipitation": 20,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-20",
+       "min": 20,
+       "max": 40,
+       "precipitation": 0,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-21",
+       "min": 20,
+       "max": 30,
+       "precipitation": 0,
+       "forecast": false
+      },
+      {
+       "date": "2026-11-22",
+       "min": 1,
+       "max": 5,
+       "precipitation": 0,
+       "forecast": true
+      },
+      {
+       "date": "2026-11-23",
+       "min": 20,
+       "max": 30,
+       "precipitation": 1,
+       "forecast": true
+      }
+     ]
+    },
+    "weather": {
+     "wind_altitude_low": 2500,
+     "wind_altitude_high": 3500,
+     "comment": "Neige continue au-dessus de 1800 m. Vent tempétueux l'après-midi.",
+     "forecasts": [
+      {
+       "time": "2026-11-22T06:00:00+01:00",
+       "weather_code": 80,
+       "weather": "snow_showers",
+       "weather_known": true,
+       "freezing_level": 2600,
+       "rain_snow_limit": 1400,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "S",
+        "speed": 25
+       },
+       "wind_high": {
+        "direction": "SW",
+        "speed": 45
+       }
+      },
+      {
+       "time": "2026-11-22T12:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 2400,
+       "rain_snow_limit": 1800,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "W",
+        "speed": 40
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 70
+       }
+      },
+      {
+       "time": "2026-11-22T18:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 1900,
+       "rain_snow_limit": 1500,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "NW",
+        "speed": 60
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 85
+       }
+      },
+      {
+       "time": "2026-11-23T00:00:00+01:00",
+       "weather_code": 63,
+       "weather": "heavy_snow",
+       "weather_known": true,
+       "freezing_level": 1700,
+       "rain_snow_limit": 1300,
+       "dry": false,
+       "sea_of_clouds": null,
+       "wind_low": {
+        "direction": "W",
+        "speed": 65
+       },
+       "wind_high": {
+        "direction": "W",
+        "speed": 85
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
   "title": "Synthétique : risque 5, très fort risque",
+  "now": "2026-11-21T17:21:00+01:00",
   "entity_id": "sensor.3_mont_blanc_risque",
   "state": {
    "entity_id": "sensor.3_mont_blanc_risque",
@@ -2473,6 +2946,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Périmé : le dernier bulletin reçu",
+  "now": "2026-12-01T06:00:00+01:00",
   "entity_id": "sensor.64_pays_basque_risque",
   "state": {
    "entity_id": "sensor.64_pays_basque_risque",
@@ -2695,6 +3169,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Hors saison (l'API répond 404)",
+  "now": "2026-11-29T16:21:00+01:00",
   "entity_id": "sensor.7_chartreuse_risque",
   "state": {
    "entity_id": "sensor.7_chartreuse_risque",
@@ -2905,6 +3380,7 @@ window.DEMO_CASES = [
  },
  {
   "title": "Andorre : pas de bulletin",
+  "now": null,
   "entity_id": "sensor.71_andorre_risque",
   "state": {
    "entity_id": "sensor.71_andorre_risque",

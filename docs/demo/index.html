@@ -10,6 +10,10 @@
   by the integration's reader (build_demo_data.py writes demo-data.js).
 
   Parameters: ?theme=dark  ?lang=en  ?case=<index>  ?width=<px>  ?images=1
+              ?check=1 (layout check, see the end of this file)
+
+  Screenshots: light.png and dark.png at 400 px, narrow.png at 232 px (nine
+  columns of the narrowest "sections" view, the card's `min_columns`).
 -->
 <style>
   /* Home Assistant's default theme variables, light and dark. */
@@ -50,6 +54,20 @@
   const params = new URLSearchParams(location.search);
   const DARK = params.get("theme") === "dark";
   if (DARK) document.documentElement.classList.add("dark");
+
+  // Each bulletin is drawn at its own moment (`now` of demo-data.js): the
+  // card reads the clock to tell an outdated bulletin, and the recorded ones
+  // are all past by now.
+  let demoNow = null;
+  const RealDate = Date;
+  window.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length || demoNow === null ? args : [demoNow]));
+    }
+    static now() {
+      return demoNow === null ? RealDate.now() : demoNow;
+    }
+  };
 
   // A stand-in for Home Assistant's <ha-card>.
   customElements.define("ha-card", class extends HTMLElement {
@@ -105,14 +123,60 @@
     const states = { [demo.entity_id]: demo.state };
     if (IMAGES) Object.assign(states, imageStates(demo.state.attributes));
     card.setConfig({ entity: demo.entity_id, official_images: IMAGES });
+    demoNow = demo.now ? RealDate.parse(demo.now) : null;
     card.hass = {
       states,
       locale: { language: lang },
       themes: { darkMode: DARK },
     };
+    demoNow = null;
     figure.append(caption, card);
     grid.append(figure);
   });
+
+  // ?check=1: a layout check of every card at the chosen width. It lists the
+  // words and numbers drawn over two lines and the boxes too narrow for their
+  // text, in <pre id="check"> (read with a headless browser's --dump-dom).
+  if (params.get("check") === "1") {
+    const problems = [];
+    document.querySelectorAll("meteo-france-montagne-card").forEach((card, index) => {
+      const root = card.shadowRoot;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.parentElement || node.parentElement.closest("style, svg, details:not([open])")) continue;
+        // A hyphen or a space is a place to break a line; anywhere else,
+        // a no-break space included ("2600 m"), is a cut.
+        const re = /[^ \t\n-]+/g;
+        for (let m = re.exec(node.data); m; m = re.exec(node.data)) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+          if (tops.size > 1) problems.push(`${index}: "${m[0]}" split over ${tops.size} lines`);
+        }
+      }
+      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer > span";
+      root.querySelectorAll(selectors).forEach((el) => {
+        if (el.scrollWidth > el.clientWidth + 1) {
+          problems.push(`${index}: ${el.className || el.tagName} overflows (${el.scrollWidth} > ${el.clientWidth}): ${el.textContent.trim().slice(0, 40)}`);
+        }
+      });
+      const days = [...root.querySelectorAll(".fresh-day > span, .fresh-label")];
+      for (let i = 0; i < days.length; i++) {
+        for (let j = i + 1; j < days.length; j++) {
+          const a = days[i].getBoundingClientRect();
+          const b = days[j].getBoundingClientRect();
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) {
+            problems.push(`${index}: "${days[i].textContent}" and "${days[j].textContent}" overlap`);
+          }
+        }
+      }
+    });
+    const pre = document.createElement("pre");
+    pre.id = "check";
+    pre.textContent = `CHECK width=${width || 400}: ${problems.length} problem(s)\n${problems.join("\n")}`;
+    document.body.prepend(pre);
+  }
 </script>
 </body>
 </html>
