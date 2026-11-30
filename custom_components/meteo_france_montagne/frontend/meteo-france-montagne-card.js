@@ -104,7 +104,7 @@ const WORDS = {
     cardName: "Météo-France Montagne",
     cardDescription:
       "Bulletin d'estimation du risque d'avalanche (BERA) d'un massif : risque, "
-      + "pentes, problèmes avalancheux, enneigement, neige fraîche et météo.",
+      + "pentes, situations avalancheuses typiques, enneigement, neige fraîche et météo.",
     loaded: "chargée",
     // Typography: a space before a colon in French, none in English.
     colon: " : ",
@@ -131,8 +131,9 @@ const WORDS = {
     },
     problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
     problem: "Situation %s",
-    problemsLabel: "Problèmes avalancheux",
+    problemsLabel: "Situations avalancheuses typiques",
     outlook: "Risque maximal %s : %s",
+    dayAfter: "J+2",
     duringDay: "en cours de journée",
     evolvingTo: "évoluant en %s",
     above: "au-dessus de %s m",
@@ -204,7 +205,7 @@ const WORDS = {
     sectionNames: {
       warning: "Avis de fort risque",
       risk: "Pictogramme et pentes",
-      problems: "Problèmes avalancheux et J+2",
+      problems: "Situations avalancheuses typiques et J+2",
       activity: "Activité avalancheuse",
       snow_cover: "Enneigement",
       fresh_snow: "Neige fraîche",
@@ -221,7 +222,7 @@ const WORDS = {
       + "avalanche problems, snow depth, fresh snow and weather.",
     loaded: "loaded",
     colon: ": ",
-    noEntity: "Set the risk sensor of a massif in the card configuration.",
+    noEntity: "Set the danger sensor of a massif in the card configuration.",
     missing: "Entity not found: %s",
     unavailable: "Bulletin unavailable for now.",
     offSeason:
@@ -246,6 +247,7 @@ const WORDS = {
     problem: "Problem %s",
     problemsLabel: "Avalanche problems",
     outlook: "Maximum danger %s: %s",
+    dayAfter: "D+2",
     duringDay: "in the course of the day",
     evolvingTo: "becoming %s",
     above: "above %s m",
@@ -304,7 +306,7 @@ const WORDS = {
       snow_showers: "Snow showers", hail_showers: "Hail showers",
       thunderstorms: "Thunderstorms", severe_thunderstorms: "Severe storms", unknown: "—",
     },
-    entity: "Risk sensor of the massif",
+    entity: "Danger sensor of the massif",
     title: "Title (the massif's name by default)",
     officialImages: "Official pictures instead of drawings",
     officialImagesHelper:
@@ -326,11 +328,46 @@ const WORDS = {
   },
 };
 
-/* Home Assistant's language first; the browser's before `hass` exists (the
- * card picker speaks before any state is known). */
-const language = (hass) =>
-  (hass?.locale?.language || navigator.language || "en").split("-")[0];
-const words = (hass) => WORDS[language(hass)] || WORDS.en;
+/** Where the language is looked for, in order: Home Assistant's, then the
+ * browser's, which alone exists before `hass` (the card picker speaks before
+ * any state is known). */
+const languageSources = (hass) => [
+  ["hass.locale.language", hass?.locale?.language],
+  ["hass.language", hass?.language],
+  ["hass.selectedLanguage", hass?.selectedLanguage],
+  ["navigator.language", navigator.language],
+];
+
+/** The language of the texts and dates: the first one found, without its
+ * region ("fr-CA" is "fr"); English when the card does not speak it. */
+const language = (hass) => {
+  const found = languageSources(hass).find(([, value]) => value)?.[1];
+  const code = String(found || "").split("-")[0].toLowerCase();
+  return Object.hasOwn(WORDS, code) ? code : "en";
+};
+const words = (hass) => WORDS[language(hass)];
+
+const consoleBadge = (message) =>
+  console.info(
+    `%c MÉTÉO-FRANCE-MONTAGNE-CARD %c ${message} `,
+    "color:#1A1A1A;background:#FF9900;font-weight:700",
+    "color:#FF9900;background:transparent"
+  );
+
+// The languages already told in the console, once each.
+const toldLanguages = new Set();
+
+/** The language chosen and what it was chosen from, to check in the console
+ * why a card speaks one language or another. */
+const tellLanguage = (hass) => {
+  const chosen = language(hass);
+  if (toldLanguages.has(chosen)) return;
+  toldLanguages.add(chosen);
+  const received = languageSources(hass)
+    .map(([source, value]) => `${source}=${value || "-"}`)
+    .join(", ");
+  consoleBadge(`lang ${chosen} (${received})`);
+};
 
 /** `%s` placeholders, in order. */
 const fill = (template, ...values) => {
@@ -373,7 +410,7 @@ const toDate = (value) => {
 const parts = (hass, value, options) => {
   const moment = toDate(value);
   if (!moment) return null;
-  const formatter = new Intl.DateTimeFormat(hass?.locale?.language || language(hass), {
+  const formatter = new Intl.DateTimeFormat(language(hass), {
     timeZone: TIME_ZONE,
     ...options,
   });
@@ -477,7 +514,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
   }
 
   _touched(previous, next) {
-    if (previous.locale !== next.locale) return true;
+    if (previous.locale !== next.locale || language(previous) !== language(next)) return true;
     if (previous.themes?.darkMode !== next.themes?.darkMode) return true;
     const watched = [this._config.entity, ...Object.values(this._images?.ids || {})];
     if (watched.some((id) => previous.states[id] !== next.states[id])) return true;
@@ -549,6 +586,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   _render() {
     if (!this._hass || !this._config) return;
+    tellLanguage(this._hass);
     const t = words(this._hass);
     const config = this._config;
     const stateObj = this._hass.states[config.entity];
@@ -565,7 +603,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>${MeteoFranceMontagneCard.styles}</style>
-      <ha-card class="${dark ? "dark" : ""}">${body}</ha-card>`;
+      <ha-card class="${dark ? "dark" : ""}" data-lang="${language(this._hass)}">${body}</ha-card>`;
 
     for (const details of this.shadowRoot.querySelectorAll("details[data-key]")) {
       details.addEventListener("toggle", () => {
@@ -890,9 +928,9 @@ class MeteoFranceMontagneCard extends HTMLElement {
     let day = "";
     if (next !== null) {
       const p = parts(this._hass, outlook.date, { weekday: "short" });
-      const dayName = p ? capitalize(p.weekday) : "J+2";
+      const dayName = p ? capitalize(p.weekday) : t.dayAfter;
       const long = parts(this._hass, outlook.date, { weekday: "long", day: "numeric" });
-      const spoken = fill(t.outlook, long ? `${long.weekday} ${long.day}` : "J+2", `${next}, ${t.levels[next]}`);
+      const spoken = fill(t.outlook, long ? `${long.weekday} ${long.day}` : t.dayAfter, `${next}, ${t.levels[next]}`);
       day = `<div class="outlook" role="img" aria-label="${escapeHtml(spoken)}"
           ${outlook.comment ? `title="${escapeHtml(outlook.comment)}"` : ""}>
           <span aria-hidden="true">${escapeHtml(dayName)}</span>
@@ -1382,10 +1420,11 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
   }
 
   set hass(hass) {
+    const previous = this._hass;
     this._hass = hass;
     // Once built, only pass `hass` on: rewriting the form's data at every
-    // state change would disturb a title being typed.
-    if (this._form) {
+    // state change would disturb a title being typed. A new language redraws.
+    if (this._form && language(previous) === language(hass)) {
       this._form.hass = hass;
       return;
     }
@@ -1435,27 +1474,27 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     const t = words(this._hass);
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (schema) => {
-        if (schema.name?.startsWith("show_")) {
-          return t.sectionNames[schema.name.slice(5)] || schema.name;
-        }
-        return (
-          {
-            entity: t.entity,
-            title: t.title,
-            official_images: t.officialImages,
-            expand_texts: t.expandTexts,
-          }[schema.name] || schema.name
-        );
-      };
-      this._form.computeHelper = (schema) =>
-        schema.name === "official_images" ? t.officialImagesHelper : undefined;
       this._form.addEventListener("value-changed", (event) => {
         this._config = { ...this._config, ...event.detail.value };
         fireEvent(this, "config-changed", { config: this._config });
       });
       this.appendChild(this._form);
     }
+    this._form.computeLabel = (schema) => {
+      if (schema.name?.startsWith("show_")) {
+        return t.sectionNames[schema.name.slice(5)] || schema.name;
+      }
+      return (
+        {
+          entity: t.entity,
+          title: t.title,
+          official_images: t.officialImages,
+          expand_texts: t.expandTexts,
+        }[schema.name] || schema.name
+      );
+    };
+    this._form.computeHelper = (schema) =>
+      schema.name === "official_images" ? t.officialImagesHelper : undefined;
     this._form.hass = this._hass;
     this._form.schema = this._schema(t);
     this._form.data = this._config;
@@ -1483,8 +1522,6 @@ if (!window.customCards.some((card) => card.type === CARD_NAME)) {
   });
 }
 
-console.info(
-  `%c MÉTÉO-FRANCE-MONTAGNE-CARD %c ${loadWords.loaded} `,
-  "color:#1A1A1A;background:#FF9900;font-weight:700",
-  "color:#FF9900;background:transparent"
-);
+// No `hass` yet: this is the browser's language. The first card drawn tells
+// the one it takes from Home Assistant.
+consoleBadge(`${loadWords.loaded}, lang ${language(null)}`);
