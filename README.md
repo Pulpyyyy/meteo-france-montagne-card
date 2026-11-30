@@ -48,8 +48,9 @@ Météo-France.</sub>
   diagnostics téléchargeables (clé masquée) et signalement dans **Paramètres →
   Réparations** des valeurs de bulletin inconnues.
 - **Français et anglais** : intégration, carte et éditeur suivent la langue de
-  Home Assistant. Les textes rédigés par les prévisionnistes restent en
-  français.
+  Home Assistant, avec l'anglais pour une langue sans traduction. Les textes
+  rédigés par les prévisionnistes restent en français. Pour ajouter une langue :
+  [note aux traducteurs](docs/translations.md) *(en anglais)*.
 
 ---
 
