@@ -1754,7 +1754,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
   _weather(weather, t) {
     const image = this._image("weather", t);
     const forecasts = Array.isArray(weather?.forecasts) ? weather.forecasts : [];
-    if (!image && !forecasts.length) return "";
+    if (!image && !forecasts.length && !weather?.comment) return "";
     const first = forecasts.find((forecast) => toDate(forecast.time));
     const p = first ? parts(this._hass, first.time, { weekday: "long" }) : null;
     const title = `<h3>${escapeHtml(t.weather)}${
@@ -1763,6 +1763,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
       ? french("p", lines(weather.comment), "weather-comment")
       : "";
     if (image) return `<section>${title}${comment}${image}</section>`;
+    // No forecast to tabulate: the comment of Météo-France stands alone.
+    if (!forecasts.length) return `<section>${title}${comment}</section>`;
 
     const metres = (value) => (num(value) !== null ? `${num(value)}\u00a0m` : "—");
     const arrow = (angle) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
