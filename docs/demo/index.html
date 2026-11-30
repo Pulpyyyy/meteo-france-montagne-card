@@ -9,11 +9,14 @@
   file in a browser. The bulletins are the real ones of tests/fixtures/, read
   by the integration's reader (build_demo_data.py writes demo-data.js).
 
-  Parameters: ?theme=dark  ?lang=en  ?case=<index>  ?width=<px>  ?images=1
+  Parameters: ?theme=dark  ?lang=en  ?case=<index>  ?case=massifs (the cards
+              of several massifs)  ?width=<px>  ?images=1
               ?check=1 (layout check, see the end of this file)
 
   Screenshots: light.png and dark.png at 400 px, narrow.png at 232 px (nine
-  columns of the narrowest "sections" view, the card's `min_columns`).
+  columns of the narrowest "sections" view, the card's `min_columns`);
+  massifs-light.png and massifs-dark.png at 400 px, massifs-narrow.png at
+  300 px (?case=massifs).
 -->
 <style>
   /* Home Assistant's default theme variables, light and dark. */
@@ -89,6 +92,7 @@
   <a href="?theme=dark">Sombre, français</a>
   <a href="?lang=en">Light, English</a>
   <a href="?theme=dark&amp;lang=en">Dark, English</a>
+  <a href="?case=massifs">Plusieurs massifs</a>
 </nav>
 <div class="grid" id="grid"></div>
 <script>
@@ -114,22 +118,49 @@
   }));
   if (width) document.documentElement.style.setProperty("--width", `${width}px`);
   const grid = document.getElementById("grid");
-  window.DEMO_CASES.forEach((demo, index) => {
-    if (only !== null && String(index) !== only) return;
+  // One card per bulletin, then those of several massifs, numbered after.
+  const demos = [
+    ...window.DEMO_CASES.map((demo) => ({
+      ...demo,
+      states: { [demo.entity_id]: demo.state },
+      config: { entity: demo.entity_id },
+    })),
+    ...window.DEMO_GROUPS.map((demo) => ({
+      ...demo,
+      config: { entities: demo.entity_ids },
+    })),
+  ];
+  demos.forEach((demo, index) => {
+    if (only === "massifs" ? !demo.entity_ids : only !== null && String(index) !== only) return;
     const figure = document.createElement("figure");
     const caption = document.createElement("figcaption");
     caption.textContent = `${index}. ${demo.title}`;
     const card = document.createElement("meteo-france-montagne-card");
-    const states = { [demo.entity_id]: demo.state };
-    if (IMAGES) Object.assign(states, imageStates(demo.state.attributes));
-    card.setConfig({ entity: demo.entity_id, official_images: IMAGES });
-    demoNow = demo.now ? RealDate.parse(demo.now) : null;
+    const states = { ...demo.states };
+    if (IMAGES) {
+      for (const state of Object.values(demo.states)) {
+        Object.assign(states, imageStates(state.attributes));
+      }
+    }
+    // The card also draws later (its width, another massif): same clock.
+    const now = demo.now ? RealDate.parse(demo.now) : null;
+    for (const name of ["_render", "_select"]) {
+      const draw = card[name].bind(card);
+      card[name] = (...args) => {
+        demoNow = now;
+        try {
+          return draw(...args);
+        } finally {
+          demoNow = null;
+        }
+      };
+    }
+    card.setConfig({ ...demo.config, official_images: IMAGES });
     card.hass = {
       states,
       locale: { language: lang },
       themes: { darkMode: DARK },
     };
-    demoNow = null;
     figure.append(caption, card);
     grid.append(figure);
   });
@@ -155,7 +186,8 @@
           if (tops.size > 1) problems.push(`${index}: "${m[0]}" split over ${tops.size} lines`);
         }
       }
-      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer > span";
+      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer > span, "
+        + ".dot, .picker, .option";
       root.querySelectorAll(selectors).forEach((el) => {
         if (el.scrollWidth > el.clientWidth + 1) {
           problems.push(`${index}: ${el.className || el.tagName} overflows (${el.scrollWidth} > ${el.clientWidth}): ${el.textContent.trim().slice(0, 40)}`);
