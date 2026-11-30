@@ -322,9 +322,10 @@ la saison.
   de vent est traduit, mais celui de chaque élément de `forecasts` reste en
   codes anglais (`sw`, `nw`, `variable`…) : Home Assistant ne traduit pas le
   contenu d'une liste. La carte, elle, est traduite.
-- **Dernier bulletin en mémoire seulement** : hors saison, il se perd au
-  redémarrage de Home Assistant. Les attributs du bulletin et le capteur
-  « Émission » restent alors vides jusqu'au prochain bulletin.
+- **Dernier bulletin en mémoire seulement** : c'est un choix. Hors saison, aucun
+  niveau n'est affiché et le dernier bulletin n'est pas conservé au redémarrage de
+  Home Assistant : les attributs du bulletin et le capteur « Émission » restent
+  alors vides jusqu'au prochain bulletin.
 - **Pas d'altitude avant le premier bulletin** : un massif ajouté hors saison n'a
   pas encore de capteurs d'enneigement par altitude ; ils apparaissent avec le
   premier bulletin.
@@ -386,3 +387,11 @@ Sources du format et des codes :
   (Météo-France, 26/10/2023) ;
 - [Guide avalanche 2025](https://meteofrance.fr/sites/default/files/files/editorial/guide-avalanche-2025-meteo-france.pdf)
   (Météo-France).
+
+---
+
+## ⚖️ Licence
+
+[MIT](LICENSE) pour le code de l'intégration et de sa carte. Les données restent
+celles de [Météo-France](https://meteofrance.com) et suivent les licences citées
+ci-dessus.
