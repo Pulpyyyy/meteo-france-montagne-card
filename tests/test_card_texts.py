@@ -126,6 +126,19 @@ def test_comment_of_the_weather() -> None:
     assert html.index("Commentaire meteo") < html.index('<table class="weather"')
 
 
+def test_comment_of_the_weather_alone_without_forecast_nor_picture() -> None:
+    weather = TEXTS["weather"] | {"forecasts": []}
+    html = render(bulletin(weather=weather))
+    assert (
+        '<section><h3>Météo</h3><p class="weather-comment" lang="fr">'
+        "Commentaire meteo</p></section>"
+    ) in html
+    assert '<table class="weather"' not in html
+    # Nothing to say: no section at all.
+    silent = render(bulletin(weather=weather | {"comment": None}))
+    assert "<h3>Météo</h3>" not in silent
+
+
 def test_warning_is_a_line_of_the_header_without_alert_role() -> None:
     html = render(bulletin(warning="FORT RISQUE D'AVALANCHE"))
     head = html.split('class="headline')[0]
