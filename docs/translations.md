@@ -53,7 +53,11 @@ content of `WORDS.en` into yours and translate it.
 - `dayOfMonth` and `firstOfMonth`: the day of the month in a date. `"%s"` and
   `"1"` in English, `"%s"` and `"1er"` in French; German writes `"%s."` and
   `"1."`. Names of days and months come from the browser, and times are written
-  `06:00`: neither is a word to translate.
+  `06:00`: neither is a word to translate. The six days of fresh snow keep the
+  bare number under each weekday, in every language.
+- `weekdaySeparator`: what stands between the weekday and the day in a date
+  written in full. A space in most languages; German writes `", "`
+  (« Dienstag, 1. Dez. »).
 - `zones.all` stays empty.
 - `aspectLetters` and `zoneLetters` are the compass abbreviations of the
   language (west is `O` in Spanish, while `O` is east in German). The keys stay
