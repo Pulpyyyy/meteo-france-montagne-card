@@ -1,0 +1,57 @@
+[
+ {
+  "id": "15e8ffbec6d4c6ef632c12ee4c66115e",
+  "name": "Mont-Blanc",
+  "name_by_user": null,
+  "identifiers": [
+   [
+    "meteofrance_montagne",
+    "3"
+   ]
+  ]
+ },
+ {
+  "id": "e4062e087ae3c4007df4f369c6a5d2ca",
+  "name": "Chartreuse",
+  "name_by_user": null,
+  "identifiers": [
+   [
+    "meteofrance_montagne",
+    "7"
+   ]
+  ]
+ },
+ {
+  "id": "e52a818703f28111b93ccfc609dbbbba",
+  "name": "Cinto Rotondo",
+  "name_by_user": null,
+  "identifiers": [
+   [
+    "meteofrance_montagne",
+    "40"
+   ]
+  ]
+ },
+ {
+  "id": "5f5a181844e62b074e5a5f5d0c5eac12",
+  "name": "Haute-Bigorre",
+  "name_by_user": null,
+  "identifiers": [
+   [
+    "meteofrance_montagne",
+    "66"
+   ]
+  ]
+ },
+ {
+  "id": "9748b6a83989ed460e4d17c2137f54e8",
+  "name": "Haute-Tarentaise",
+  "name_by_user": null,
+  "identifiers": [
+   [
+    "meteofrance_montagne",
+    "6"
+   ]
+  ]
+ }
+]

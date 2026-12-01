@@ -623,24 +623,17 @@ def test_display_options_apply_to_every_massif() -> None:
 
 
 def test_official_pictures_of_each_massif() -> None:
-    images = {
-        f"image.{name}": {
-            "state": "ok",
-            "attributes": {
-                "integration": "meteo_france_montagne",
-                "entry_id": "e",
-                "massif_id": name,
-                "kind": "montagne-enneigement",
-                "entity_picture": f"/{name}.png",
-            },
-        }
+    hass_states = {
+        f"sensor.{name.lower()}": sensor(
+            name, images={"snow_cover": {"src": f"/{name}.png"}}
+        )
         for name in ("Chartreuse", "Vercors", "Queyras")
     }
     result = run(
-        """card.hass = { language: "fr", states: { ...states, ...%s } };
-          const first = html();
+        """const first = html();
           dom.click(dom.tab(1));
-          return [first, dom.elements[".panel"].innerHTML];""" % json.dumps(images),
+          return [first, dom.elements[".panel"].innerHTML];""",
+        hass_states=hass_states,
         config={"entities": IDS, "official_images": True},
     )
     assert "/Chartreuse.png" in result[0] and "/Vercors.png" not in result[0]

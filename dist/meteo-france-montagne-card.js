@@ -4,12 +4,12 @@
  * dangerous slopes, avalanche problems, snow depth, fresh snow, mountain
  * weather, snowpack stability and snow quality.
  *
- * The card is given the risk sensor of a massif (`sensor.<massif>_risque`),
- * or several (`entities`), one tab each: everything it draws is in the
- * sensor's attributes, read from the bulletin by the integration. The official
- * pictures of the bulletin, when the integration downloads them, are found by
- * the `entry_id`, `massif_id` and `kind` attributes of the image entities: no
- * entity name is guessed.
+ * The data comes from the faizpuru/ha-meteofrance-montagne integration
+ * (domain `meteofrance_montagne`). The card is given the risk sensor of a
+ * massif, or several (`entities`), one tab each. The integration spreads a
+ * bulletin over several entities of one device: `readMassif` finds them by
+ * their translation key, no entity name being guessed, and rebuilds the one
+ * model the card draws, official pictures included.
  *
  * Layout: docs/maquette/Main.dc.html, corrected after the real data:
  *   - avalanche problems named without Météo-France's internal numbers;
@@ -99,13 +99,13 @@ const ROSE_SECTORS = [
 // Where a wind comes from, in degrees; the arrow points where it blows to.
 const WIND_ANGLES = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
 
-// The official pictures (`kind` attribute of the image entities), by section.
-const IMAGE_KINDS = {
-  risk: "montagne-risques",
-  slopes: "rose-pentes",
-  snow_cover: "montagne-enneigement",
-  fresh_snow: "graphe-neige-fraiche",
-  weather: "apercu-meteo",
+// The official pictures (translation key of the image entities), by section.
+const IMAGE_KEYS = {
+  risk: "montagne_risques",
+  slopes: "rose_pentes",
+  snow_cover: "montagne_enneigement",
+  fresh_snow: "graphe_neige_fraiche",
+  weather: "apercu_meteo",
 };
 
 // Météo-France's numbers of the avalanche problems, by key of `problems`: for a
@@ -1338,6 +1338,435 @@ const linked = (text) =>
 /** A title all in capitals, as some of Météo-France's are. */
 const inCapitals = (text) => /\p{Lu}/u.test(text) && !/\p{Ll}/u.test(text);
 
+// ── Reader of the faizpuru/ha-meteofrance-montagne entities ─────────────────
+//
+// Everything the integration publishes is turned here into the model the card
+// draws. Its values are never trusted: a missing or unexpected one hides its
+// block or reads "—", and an unknown one is never guessed.
+
+const SOURCE_PLATFORM = "meteofrance_montagne";
+const RISK_KEY = "risque_max";
+// The sensors read besides the risk sensor, by translation key.
+const SISTER_KEYS = [
+  "risque_prevision",
+  "stabilite",
+  "qualite_neige",
+  "enneigement_nord",
+  "enneigement_sud",
+  "neige_fraiche",
+  "meteo",
+];
+
+// The bulletin gives 6 values of fresh snow: 4 analyses, then the forecasts.
+// The integration's own split (`previsions`, its state) is not used: it counts
+// the last analysis as a forecast.
+const FRESH_SNOW_ANALYSES = 4;
+
+// Geographic halves of a split, as the bulletin names them (O for ouest).
+const GEOGRAPHIC_ZONES = { E: "east", O: "west", S: "south", N: "north" };
+
+// Wind directions are French in the bulletin; the specification writes "_" for
+// a variable wind, real bulletins "Vrb". The English ones are taken as well.
+const WIND_DIRECTIONS = {
+  N: "N", NE: "NE", E: "E", SE: "SE", S: "S",
+  SO: "SW", O: "W", NO: "NW", SW: "SW", W: "W", NW: "NW",
+  Vrb: "variable", _: "variable", variable: "variable",
+};
+
+// Sensible weather codes of the specification of 2023, and the plainest key of
+// each group of tens for a code the table lacks.
+const WEATHER_CODES = {
+  0: "clear", 1: "few_clouds", 2: "partly_cloudy", 3: "mostly_cloudy",
+  4: "overcast", 6: "hazy", 7: "sea_of_clouds", 32: "fog", 38: "freezing_fog",
+  51: "light_rain", 53: "heavy_rain", 58: "rain_and_snow", 59: "freezing_rain",
+  61: "light_snow", 63: "heavy_snow", 70: "showers", 71: "few_showers",
+  77: "rain_and_snow_showers", 80: "snow_showers", 85: "hail_showers",
+  90: "thunderstorms", 99: "severe_thunderstorms",
+};
+// By tens: the first code past the group, and its key.
+const WEATHER_GROUPS = [
+  [30, "partly_cloudy"], [50, "fog"], [60, "light_rain"], [70, "light_snow"],
+  [80, "showers"], [90, "snow_showers"], [100, "thunderstorms"],
+];
+
+/** A number given as a number or a non-blank string, or null. */
+const reading = (value) =>
+  typeof value === "number" || (typeof value === "string" && value.trim())
+    ? num(value)
+    : null;
+
+/** An altitude, a speed or an amount: -1 and any negative one is no measure. */
+const measure = (value) => {
+  const number = reading(value);
+  return number !== null && number >= 0 ? number : null;
+};
+
+const dangerLevel = (value) => level(reading(value));
+
+const trimmed = (value) => (typeof value === "string" ? value.trim() : "");
+
+const objects = (value) =>
+  (Array.isArray(value) ? value : []).filter((item) => item && typeof item === "object");
+
+// Section headings Météo-France glues to the previous sentence ("lourde.Départs
+// spontanés :"), or which the integration leaves on one line. Capitalised on
+// purpose: the same words also appear inside sentences.
+const HEADINGS = new RegExp(
+  "\\s*(?=(?:D[ée]parts spontan[ée]s|DEPARTS SPONTANES" +
+    "|D[ée]clenchements (?:provoqu[ée]s|skieurs)" +
+    "|DECLENCHEMENTS (?:PROVOQUES|SKIEURS)" +
+    "|Observables|Indices de terrain|Facteur aggravant|Autres|Enneigement" +
+    "|Qualification de l'enneigement|Limites?(?: de l'enneigement)? skiables?" +
+    "|Qualit[ée] de la neige|[ÉE]tat de la neige)" +
+    "[^:.\\n]{0,40}:)",
+  "g"
+);
+// A sentence glued to the previous one ("semaine.Limite"): add the space. Not
+// after a lone capital, to leave abbreviations alone ("versants N.O.").
+const GLUED = /(?<!(?<![\p{L}\p{N}_])[A-ZÀ-ÖØ-Þ])([.!?])(?=[A-ZÀ-ÖØ-Þ])/gu;
+
+/**
+ * A text of the bulletin tidied: one line per section or list item, items
+ * starting with "• ". Null for an empty text.
+ */
+const cleanText = (value) => {
+  if (typeof value !== "string") return null;
+  const tidy = value
+    .replace(GLUED, "$1 ")
+    .replace(HEADINGS, "\n")
+    // List items are marked with a star.
+    .replace(/\s*\*\s*/g, "\n• ")
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+  return tidy || null;
+};
+
+/** "2026-12-02" from a date or a moment of the bulletin: the day as written. */
+const calendarDay = (value) => /^\d{4}-\d\d-\d\d/.exec(trimmed(value))?.[0] ?? null;
+
+let parisClock = null;
+
+/** How far Paris is ahead of UTC at `instant`, in milliseconds. */
+const parisOffset = (instant) => {
+  parisClock ||= new Intl.DateTimeFormat("en-US", {
+    timeZone: TIME_ZONE, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const p = Object.fromEntries(
+    parisClock.formatToParts(new Date(instant)).map((part) => [part.type, Number(part.value)])
+  );
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - instant;
+};
+
+/**
+ * A moment of the bulletin as an ISO instant, or null. The integration gives
+ * them without a time zone, in Paris time: read as such, whatever the time zone
+ * of the browser. A moment with its time zone is taken as it is.
+ */
+const parisInstant = (value) => {
+  const match = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)(:\d\d)?(?:\.\d+)?(Z|[+-]\d\d:?\d\d)?$/i
+    .exec(trimmed(value));
+  if (!match) return null;
+  const [, day, time, seconds = ":00", zone] = match;
+  const clock = Date.parse(`${day}T${time}${seconds}${zone || "Z"}`);
+  if (Number.isNaN(clock)) return null;
+  if (zone) return new Date(clock).toISOString();
+  // The offsets on both sides of a change of time. In the hour written twice,
+  // in autumn, the first one is kept: a bulletin never lasts longer than it
+  // says. The hour skipped in spring is read with the offset before it.
+  const offsets = [-1, 1].map((side) => parisOffset(clock + side * 86400000));
+  const real = offsets
+    .map((offset) => clock - offset)
+    .filter((instant) => parisOffset(instant) === clock - instant);
+  return new Date(real.length ? Math.min(...real) : clock - offsets[0]).toISOString();
+};
+
+/** One entry of `zones`: where it applies and its danger. */
+const readZone = (item) => {
+  // `localisation` may hold an altitude ("<2200") when the XML gave none apart.
+  const where = trimmed(item.altitude) || trimmed(item.localisation);
+  const split = /^([<>])\s*(\d+)\s*m?$/.exec(where);
+  return {
+    zone: split
+      ? split[1] === "<" ? "below" : "above"
+      : GEOGRAPHIC_ZONES[where.toUpperCase()] || where || "all",
+    altitude: split ? Number(split[2]) : null,
+    level: dangerLevel(item.valeur),
+    evolution: dangerLevel(item.evolution),
+  };
+};
+
+/** Where the danger applies, or null without any level. */
+const readRisk = (attrs, maximum) => {
+  const zones = objects(attrs.zones).map(readZone);
+  if (!zones.length && maximum === null) return null;
+  // A single zone is the whole massif, even when it names an altitude (the
+  // second level of the bulletin is empty).
+  const whole = zones.length < 2;
+  const bands = zones.length
+    ? zones.map((zone) => ({
+        zone: whole ? "all" : zone.zone,
+        level: whole ? zone.level ?? maximum : zone.level,
+        evolution: zone.evolution,
+      }))
+    : [{ zone: "all", level: maximum, evolution: null }];
+  // Anything but one zone below and one above is for the card to place as a
+  // geographic split, or to list as published.
+  const byAltitude = bands.map((band) => band.zone).sort().join("|") === "above|below";
+  return {
+    max_level: maximum,
+    split: whole ? null : byAltitude ? "altitude" : "geographic",
+    altitude: whole
+      ? null
+      : measure(attrs.altitude_limite_m) ??
+        zones.find((zone) => zone.altitude !== null)?.altitude ?? null,
+    bands,
+    comment: cleanText(attrs.commentaire),
+  };
+};
+
+/**
+ * The dangerous aspects, from one boolean each. Null when they are not known:
+ * "no dangerous slope" is only said when all eight are false.
+ */
+const readSlopes = (attrs) => {
+  const values = ASPECTS.map((aspect) => attrs[`pentes_dangereuses_${aspect}`]);
+  const aspects = ASPECTS.filter((aspect, index) => values[index] === true);
+  if (!aspects.length && !values.every((value) => value === false)) return null;
+  return { aspects, comment: cleanText(attrs.pentes_commentaire) };
+};
+
+/** The avalanche problems, each once, by their number alone: the card has the
+ * words of every language for it (`PROBLEM_CODES`). */
+const readProblems = (attrs) =>
+  [...new Set(objects(attrs.situations).map((item) => reading(item.code)))]
+    .filter((code) => Number.isInteger(code) && code > 0)
+    .map((code) => ({ code }));
+
+const readActivity = (attrs) => {
+  const activity = {
+    natural: cleanText(attrs.departs_spontanes),
+    accidental: cleanText(attrs.declenchements_skieurs),
+    // Drawn only without the two others.
+    summary: cleanText(attrs.resume),
+  };
+  return Object.values(activity).some(Boolean) ? activity : null;
+};
+
+const readOutlook = (stateObj, attrs) => {
+  // A sensor with nothing to read has no state to read either.
+  if (!Object.keys(attrs).length) return null;
+  const outlook = {
+    level: dangerLevel(attrs.risque_max_valeur) ?? dangerLevel(stateObj?.state),
+    date: calendarDay(attrs.date_prevision),
+    comment: cleanText(attrs.commentaire),
+  };
+  return outlook.level === null && !outlook.comment ? null : outlook;
+};
+
+/** Both sides gathered by altitude. */
+const readSnowCover = (north, south) => {
+  const levels = new Map();
+  for (const [side, attrs] of [["north", north], ["south", south]]) {
+    for (const item of objects(attrs.niveaux)) {
+      const altitude = measure(item.altitude_m);
+      if (altitude === null) continue;
+      const row = levels.get(altitude) || { altitude, north: null, south: null };
+      row[side] = measure(item.enneigement_cm);
+      levels.set(altitude, row);
+    }
+  }
+  // A limit of 0 or less means there is none to give.
+  const limit = (value) => measure(value) || null;
+  const cover = {
+    limit_north: limit(north.limite_nord_m),
+    limit_south: limit(south.limite_sud_m),
+    levels: [...levels.values()].sort((a, b) => a.altitude - b.altitude),
+  };
+  return cover.levels.length || cover.limit_north || cover.limit_south ? cover : null;
+};
+
+/** Split here from `mesures`, by position: see `FRESH_SNOW_ANALYSES`. */
+const readFreshSnow = (attrs) => {
+  // No entry is dropped: it would move the ones after it.
+  const days = (Array.isArray(attrs.mesures) ? attrs.mesures : []).map((item, index) => ({
+    date: calendarDay(item?.date),
+    min: measure(item?.min_cm),
+    max: measure(item?.max_cm),
+    forecast: index >= FRESH_SNOW_ANALYSES,
+  }));
+  return days.length ? { altitude: measure(attrs.altitude_mesure_m), days } : null;
+};
+
+const weatherKey = (value) => {
+  const code = measure(value);
+  if (code === null) return "unknown";
+  return WEATHER_CODES[code] ?? WEATHER_GROUPS.find(([end]) => code < end)?.[1] ?? "unknown";
+};
+
+/** The integration does not clean nested values: -1 reaches the wind. */
+const readWind = (direction, speed) => {
+  const name = trimmed(direction);
+  return {
+    direction: Object.hasOwn(WIND_DIRECTIONS, name) ? WIND_DIRECTIONS[name] : null,
+    speed: measure(speed),
+  };
+};
+
+const readWeather = (attrs) => {
+  const forecasts = objects(attrs.echeances).map((item) => ({
+    time: parisInstant(item.date),
+    weather: weatherKey(item.temps_sensible),
+    freezing_level: measure(item.iso_0),
+    rain_snow_limit: measure(item.pluie_neige),
+    // -1 is a dry time, which the integration publishes as null.
+    dry: item.pluie_neige === null || reading(item.pluie_neige) === -1,
+    wind_low: readWind(item.vent?.direction_1, item.vent?.force_1),
+    wind_high: readWind(item.vent?.direction_2, item.vent?.force_2),
+  }));
+  const comment = cleanText(attrs.commentaire);
+  if (!forecasts.length && !comment) return null;
+  return {
+    wind_altitude_low: measure(attrs.altitude_vent_1_m),
+    wind_altitude_high: measure(attrs.altitude_vent_2_m),
+    comment,
+    forecasts,
+  };
+};
+
+// The entities of each device, by registry: Home Assistant makes a new
+// `hass.entities` object when the registry changes.
+const registryIndexes = new WeakMap();
+
+/** `domain.translation_key` → entity id, for the entities of one device. */
+const deviceEntities = (registry, deviceId) => {
+  let index = registryIndexes.get(registry);
+  if (!index) {
+    index = new Map();
+    for (const [id, entry] of Object.entries(registry)) {
+      if (entry.platform !== SOURCE_PLATFORM) continue;
+      if (!entry.device_id || !entry.translation_key) continue;
+      if (!index.has(entry.device_id)) index.set(entry.device_id, new Map());
+      index.get(entry.device_id).set(`${id.split(".")[0]}.${entry.translation_key}`, id);
+    }
+    registryIndexes.set(registry, index);
+  }
+  return index.get(deviceId) || new Map();
+};
+
+/** The device and its entities when `id` is the risk sensor of a massif of the
+ * integration, else null. */
+const massifDevice = (hass, id) => {
+  const entry = hass.entities?.[id];
+  if (!id.startsWith("sensor.") || entry?.platform !== SOURCE_PLATFORM) return null;
+  if (entry.translation_key !== RISK_KEY) return null;
+  return { id: entry.device_id, sisters: deviceEntities(hass.entities, entry.device_id) };
+};
+
+/** The entities whose changes change what is drawn of a massif. */
+const watchedEntities = (hass, id) => [
+  ...new Set([id, ...(massifDevice(hass, id)?.sisters.values() || [])]),
+];
+
+/**
+ * The bulletin, as the card draws it. Empty, the card says it is unavailable.
+ * The integration does not tell a bulletin not published from one out of
+ * season: both read as out of season.
+ */
+const bulletinModel = (stateObj, sensorOf) => {
+  const own = stateObj.attributes || {};
+  if (own.hors_saison === true) {
+    return { status: "off_season", message: trimmed(own.message) || null };
+  }
+  // None without attributes (unavailable), nor without an end of validity: it
+  // could not be told from today's.
+  const validUntil = parisInstant(own.date_validite);
+  const maximum = dangerLevel(own.risque_max_valeur) ?? dangerLevel(stateObj.state);
+  const risk = validUntil && readRisk(own, maximum);
+  if (!risk) return {};
+
+  const attributesOf = (key) => {
+    const sister = sensorOf(key);
+    const attrs = sister?.attributes;
+    return !attrs || sister.state === "unavailable" || attrs.hors_saison ? {} : attrs;
+  };
+  const stability = attributesOf("stabilite");
+  const title = cleanText(stability.titre);
+  const text = cleanText(stability.texte);
+  return {
+    status: new Date(validUntil) < new Date() ? "expired" : "valid",
+    issued: parisInstant(own.last_update),
+    valid_until: validUntil,
+    amended: own.amendement === true,
+    warning: trimmed(own.avis) || null,
+    risk,
+    slopes: readSlopes(own),
+    activity: readActivity(own),
+    outlook: readOutlook(sensorOf("risque_prevision"), attributesOf("risque_prevision")),
+    problems: readProblems(stability),
+    stability: title || text ? { title, text } : null,
+    quality: cleanText(attributesOf("qualite_neige").texte_complet),
+    snow_cover: readSnowCover(
+      attributesOf("enneigement_nord"), attributesOf("enneigement_sud")),
+    fresh_snow: readFreshSnow(attributesOf("neige_fraiche")),
+    weather: readWeather(attributesOf("meteo")),
+  };
+};
+
+/** The official pictures which can be shown, by section. */
+const readImages = (hass, sisters) =>
+  Object.fromEntries(
+    Object.entries(IMAGE_KEYS).flatMap(([section, key]) => {
+      const stateObj = hass.states[sisters.get(`image.${key}`)];
+      // A picture not published keeps an address which serves nothing.
+      if (!stateObj || ["unavailable", "unknown"].includes(stateObj.state)) return [];
+      const { entity_picture: src, friendly_name: name } = stateObj.attributes || {};
+      return src ? [[section, { src, name }]] : [];
+    })
+  );
+
+/**
+ * Everything the card needs of one massif, or null when the entity `id` does
+ * not exist:
+ *   - `state` and `attributes`: the model the card draws;
+ *   - `images`: the official pictures, by section;
+ *   - `recognized`: false when `id` is not the risk sensor of a massif of the
+ *     integration; nothing is then read from it;
+ *   - `missing`: the translation keys of the sensors it needs and does not
+ *     find (disabled, most of the time).
+ */
+const readMassif = (hass, id) => {
+  const stateObj = hass.states[id];
+  if (!stateObj) return null;
+  const device = massifDevice(hass, id);
+  const named = hass.devices?.[device?.id];
+  const massif =
+    named?.name_by_user || named?.name || stateObj.attributes?.friendly_name || id;
+  if (!device) {
+    return {
+      state: stateObj.state, attributes: { massif }, images: {},
+      recognized: false, missing: [],
+    };
+  }
+  const sensorOf = (key) => hass.states[device.sisters.get(`sensor.${key}`)];
+  return {
+    state: stateObj.state,
+    attributes: { massif, ...bulletinModel(stateObj, sensorOf) },
+    images: readImages(hass, device.sisters),
+    recognized: true,
+    missing: SISTER_KEYS.filter((key) => !sensorOf(key)),
+  };
+};
+
+/**
+ * Where the card gets its data from, and the only way it does: the tests of
+ * the drawing put a source of their own here.
+ */
+const massifSource = { read: readMassif, watched: watchedEntities };
+
 /**
  * Whether `id` is the risk sensor of a massif, the only entity the card
  * takes. Among the sensors, it alone has the `integration` and `massif_id`
@@ -1385,17 +1814,17 @@ const remember = (ids, id) => {
  * level to compare (`note`, a key of `tabNotes`).
  */
 const summary = (hass, id) => {
-  const stateObj = hass.states[id];
-  const attrs = stateObj?.attributes || {};
+  const massif = massifSource.read(hass, id);
+  const attrs = massif?.attributes || {};
   const name = attrs.massif || attrs.friendly_name || id;
   const none = (note) => ({ name, level: null, note });
-  if (!stateObj) return none("missing");
+  if (!massif) return none("missing");
   if (attrs.status === "off_season" || attrs.status === "not_published") {
     return none(attrs.status);
   }
   if (isExpired(attrs)) return none("expired");
-  if (stateObj.state === "unavailable" || !attrs.risk) return none("unavailable");
-  const current = level(stateObj.state) ?? level(attrs.risk.max_level);
+  if (massif.state === "unavailable" || !attrs.risk) return none("unavailable");
+  const current = level(massif.state) ?? level(attrs.risk.max_level);
   if (current === null) return none("unavailable");
   return { name, level: current, maximumOnly: isMaximumOnly(attrs.risk.bands, current) };
 };
@@ -1431,7 +1860,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     this._hass = null;
     // The folded texts keep the state chosen by hand across redraws.
     this._open = new Set();
-    this._images = null;
+    // The official pictures of the massif shown, by section.
+    this._images = {};
     // The first moment a bulletin drawn as current stops being so, or null,
     // and the timer that redraws then.
     this._expiresAt = null;
@@ -1502,7 +1932,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     this._selected = massifs.includes(last) ? last : massifs[0];
     this._listOpen = false;
     this._open = new Set(this._config.expand_texts ? ["stability", "quality"] : []);
-    this._images = null;
+    this._images = {};
     if (this._hass) this._render();
   }
 
@@ -1519,12 +1949,12 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (previous.locale !== next.locale || language(previous) !== language(next)) return true;
     if (previous.themes?.darkMode !== next.themes?.darkMode) return true;
     if (this._expiresAt !== null && this._expiresAt < new Date()) return true;
-    const watched = [...this._massifs, ...Object.values(this._images?.ids || {})];
-    if (watched.some((id) => previous.states[id] !== next.states[id])) return true;
-    // Image entities created after the card was drawn.
-    return (
-      this._config.official_images &&
-      Object.keys(previous.states).length !== Object.keys(next.states).length
+    // An entity added, disabled or renamed, or a device renamed.
+    if (previous.entities !== next.entities || previous.devices !== next.devices) return true;
+    return this._massifs.some((massif) =>
+      massifSource
+        .watched(next, massif)
+        .some((id) => previous.states[id] !== next.states[id])
     );
   }
 
@@ -1552,38 +1982,12 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   // ── Official pictures ───────────────────────────────────────────────────
 
-  /** The image entities of the same entry and massif, by kind. */
-  _resolveImages(attrs) {
-    const states = this._hass.states;
-    const key = `${attrs.entry_id}|${attrs.massif_id}|${Object.keys(states).length}`;
-    if (this._images?.key === key) return this._images;
-    const ids = {};
-    for (const [id, state] of Object.entries(states)) {
-      const other = state.attributes;
-      if (
-        id.startsWith("image.") &&
-        other.integration === INTEGRATION &&
-        other.entry_id === attrs.entry_id &&
-        String(other.massif_id) === String(attrs.massif_id) &&
-        other.kind
-      ) {
-        ids[other.kind] = id;
-      }
-    }
-    this._images = { key, ids };
-    return this._images;
-  }
-
   /** An <img> of the official picture of `section`, or "" to draw instead. */
   _image(section, t) {
-    if (!this._config.official_images) return "";
-    const kind = IMAGE_KINDS[section];
-    const id = this._images?.ids[kind];
-    const state = id && this._hass.states[id];
-    const src = state?.attributes.entity_picture;
-    if (!src || state.state === "unavailable") return "";
-    return `<img class="official" src="${escapeHtml(src)}" alt="${escapeHtml(
-      fill(t.officialImage, state.attributes.friendly_name || kind)
+    const picture = this._config.official_images && this._images[section];
+    if (!picture) return "";
+    return `<img class="official" src="${escapeHtml(picture.src)}" alt="${escapeHtml(
+      fill(t.officialImage, picture.name || section)
     )}" loading="lazy">`;
   }
 
@@ -1634,17 +2038,17 @@ class MeteoFranceMontagneCard extends HTMLElement {
   /** The massif shown: its body, and whether its bulletin is past. */
   _view(t) {
     const id = this._selected;
-    const stateObj = this._hass.states[id];
-    if (!stateObj) {
+    const massif = massifSource.read(this._hass, id);
+    if (!massif) {
       return {
         body: `<div class="notice error">${escapeHtml(fill(t.missing, id))}</div>`,
         expired: false,
       };
     }
-    const attrs = stateObj.attributes || {};
-    this._resolveImages(attrs);
+    const attrs = massif.attributes || {};
+    this._images = massif.images || {};
     const expired = isExpired(attrs);
-    return { body: this._body(stateObj, attrs, expired, t), expired };
+    return { body: this._body(massif, attrs, expired, t), expired };
   }
 
   _bindPanel() {
@@ -1683,7 +2087,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
   _schedule() {
     this._clearTimer();
     const ends = this._massifs
-      .map((id) => this._hass.states[id]?.attributes)
+      .map((id) => massifSource.read(this._hass, id)?.attributes)
       .filter((attrs) => attrs && !isExpired(attrs))
       .map((attrs) => toDate(attrs.valid_until))
       .filter(Boolean);
@@ -1930,7 +2334,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     this._bindPanel();
   }
 
-  _body(stateObj, attrs, expired, t) {
+  _body(massif, attrs, expired, t) {
     const show = (section) => this._config[`show_${section}`] !== false;
     const status = attrs.status;
     const name = this._config.title || attrs.massif || attrs.friendly_name || "";
@@ -1944,7 +2348,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
             status === "off_season" ? t.offSeason : t.notPublished)}</div>`;
       return `${this._head(name, null, t)}${notice}${published ? this._frenchNote(t) : ""}`;
     }
-    if (stateObj.state === "unavailable" || !attrs.risk) {
+    if (massif.state === "unavailable" || !attrs.risk) {
       return `${this._head(name, null, t)}
         <div class="notice">${escapeHtml(t.unavailable)}</div>`;
     }
@@ -1952,7 +2356,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // The sensor of an expired bulletin may have no state left.
     const current = expired
       ? level(attrs.risk.max_level)
-      : level(stateObj.state) ?? level(attrs.risk.max_level);
+      : level(massif.state) ?? level(attrs.risk.max_level);
 
     const blocks = [
       this._head(name, {
