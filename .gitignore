@@ -9,3 +9,6 @@ __pycache__/
 
 # Renders and captures
 rendu/
+
+# Report of the contract bench
+contract-report.md

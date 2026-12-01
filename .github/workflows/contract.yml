@@ -1,0 +1,57 @@
+# Does the latest release of faizpuru/ha-meteofrance-montagne still publish what
+# the card reads? See docs/upstream-releases.md. A failure opens no issue: the
+# report is in the summary of the run, and as an artifact.
+name: Upstream contract
+
+on:
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to test (empty: the latest)"
+        required: false
+        type: string
+
+# The job runs the code of the release it downloads: it gets nothing to write
+# with, and no secret.
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install the test dependencies
+        run: python -m pip install -r requirements_test.txt
+      - name: Run the contract bench
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: >-
+          python -m tests.contract --report contract-report.md
+          ${VERSION:+--version "$VERSION"}
+      - name: Show the report
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f contract-report.md ]; then
+            cat contract-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: contract-report
+          path: contract-report.md
+          if-no-files-found: ignore
