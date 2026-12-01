@@ -24,6 +24,9 @@
  * Vigilance card. Installed as a Lovelace resource, by HACS or by hand.
  */
 
+// The tag of the release this file comes from, told in the console.
+const CARD_VERSION = "0.1.0";
+
 const CARD_NAME = "meteo-france-montagne-card";
 const EDITOR_NAME = "meteo-france-montagne-card-editor";
 
@@ -1411,7 +1414,7 @@ const words = (hass) => withFallback(WORDS[language(hass)], WORDS.en);
 
 const consoleBadge = (message) =>
   console.info(
-    `%c MÉTÉO-FRANCE-MONTAGNE-CARD %c ${message} `,
+    `%c MÉTÉO-FRANCE-MONTAGNE-CARD ${CARD_VERSION} %c ${message} `,
     "color:#1A1A1A;background:#FF9900;font-weight:700",
     "color:#FF9900;background:transparent"
   );

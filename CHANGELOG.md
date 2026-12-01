@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — non publiée
+## 0.1.0 — DATE-DE-PUBLICATION
 
 Première version de la carte « avalanche et neige (BERA) », alimentée par
 l'intégration

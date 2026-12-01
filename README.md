@@ -8,6 +8,8 @@ d'estimation du risque d'avalanche (BERA) de Météo-France, massif par massif
 situations avalancheuses typiques, tendance, enneigement, neige fraîche, météo
 de montagne et vent.
 
+Version **0.1.0** · [journal des changements](CHANGELOG.md)
+
 > ⚠️ **Cette carte ne remplace pas la lecture du bulletin officiel.** Avant une
 > sortie, lisez-le sur
 > [meteofrance.com](https://meteofrance.com/meteo-montagne). Un affichage peut
@@ -367,8 +369,8 @@ qu'avec `official_images`.
 - Rechargez la page sans le cache (**Ctrl+F5**, ou **Cmd+Maj+R** sur Mac). Dans
   l'application mobile, fermez-la et rouvrez-la ; au besoin, videz son cache.
 - Dans la console du navigateur (F12), le bandeau
-  `MÉTÉO-FRANCE-MONTAGNE-CARD` confirme que le fichier est chargé et indique la
-  langue retenue.
+  `MÉTÉO-FRANCE-MONTAGNE-CARD`, suivi du numéro de version (`0.1.0`), confirme
+  que le fichier est chargé et indique la langue retenue.
 
 ---
 

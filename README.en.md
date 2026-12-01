@@ -8,6 +8,8 @@ it applies, dangerous slopes, avalanche problems, outlook, snow depth, fresh
 snow, mountain weather and wind. This is the short version; the
 [French README](README.md) is the complete one.
 
+Version **0.1.0** · [changelog](CHANGELOG.md) *(in French)*
+
 > ⚠️ **This card does not replace reading the official bulletin.** Read it on
 > [meteofrance.com](https://meteofrance.com/meteo-montagne) before you go. What
 > is displayed may be late, incomplete or wrong. The danger of the bulletin
@@ -100,7 +102,9 @@ exists, the card says so (here in French):
 
 - "Some data is missing": check that the entities of the massif are enabled.
 - "Custom element doesn't exist": check the resource.
-- An old version is shown: clear the browser cache (Ctrl+F5).
+- An old version is shown: clear the browser cache (Ctrl+F5). The
+  `MÉTÉO-FRANCE-MONTAGNE-CARD` banner of the browser console tells the version
+  loaded.
 
 Wrong or missing **data** in the entities:
 [the integration's issues](https://github.com/faizpuru/ha-meteofrance-montagne/issues).

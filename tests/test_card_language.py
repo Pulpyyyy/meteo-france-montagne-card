@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import re
 
 import pytest
 
@@ -157,6 +159,18 @@ def test_card_tells_its_language(
 def test_start_up_message_in_the_browser_language() -> None:
     (message,) = run_card("logs", "fr-FR")
     assert "chargée, lang fr" in message
+
+
+def test_the_console_tells_the_version_the_documents_announce() -> None:
+    root = Path(__file__).parent.parent
+    version = run_card("CARD_VERSION")
+    (message,) = run_card("logs")
+    assert f"MÉTÉO-FRANCE-MONTAGNE-CARD {version} " in message
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert re.search(r"^## (\S+)", changelog, re.MULTILINE)[1] == version
+    for name in ("README.md", "README.en.md"):
+        text = (root / name).read_text(encoding="utf-8")
+        assert f"Version **{version}**" in text, name
 
 
 def test_card_redraws_when_the_language_changes() -> None:
