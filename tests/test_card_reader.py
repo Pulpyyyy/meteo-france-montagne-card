@@ -268,6 +268,13 @@ def test_captured_massif_in_every_language(language: str) -> None:
     assert chips == [text.replace("'", "&#39;") for text in expected]
 
 
+def test_french_gliding_snow_is_named_as_in_the_official_bulletin() -> None:
+    """The PDF of Météo-France writes « avalanches de glissement » for the
+    avalanche problem 5."""
+    html = render(captured_hass("fr"))
+    assert '<li class="chip">Avalanches de glissement</li>' in html
+
+
 # ── Entities of the massif ───────────────────────────────────────────────────
 
 
