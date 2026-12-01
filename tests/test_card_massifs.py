@@ -149,7 +149,9 @@ def test_massifs_of_a_configuration(config: dict, expected: list[str]) -> None:
     assert run_card(f"massifIds({json.dumps(config)})") == expected
 
 
-@pytest.mark.parametrize("config", [{}, {"entity": ""}, {"entities": []}])
+@pytest.mark.parametrize(
+    "config", [{}, {"entity": ""}, {"entities": [""]}]
+)
 def test_configuration_without_a_massif_is_refused(config: dict) -> None:
     message = run_card(
         f"""(() => {{
@@ -181,7 +183,7 @@ def test_tabs_name_every_massif_and_its_level() -> None:
         "sensor.b": sensor("Vercors", 5),
         "sensor.c": sensor("Queyras", 4, valid_until=PAST),
         "sensor.d": sensor("Oisans", status="off_season"),
-        "sensor.e": sensor("Andorre", status="not_published", risk=None),
+        "sensor.e": sensor("Andorre", risk=None),
     }
     html = run(
         "return html();",
@@ -195,8 +197,8 @@ def test_tabs_name_every_massif_and_its_level() -> None:
         "Mont-Blanc, risque 3, marqué",
         "Vercors, risque 5, très fort",
         "Queyras, bulletin périmé",
-        "Oisans, hors saison",
-        "Andorre, pas de bulletin publié",
+        "Oisans, pas de bulletin",
+        "Andorre, bulletin indisponible",
         "sensor.nowhere, entité introuvable",
     ):
         assert f'aria-label="{label}"' in nav
@@ -649,11 +651,26 @@ def test_card_size_counts_the_tabs() -> None:
     assert sizes[0] == sizes[1] + 1
 
 
+def registry(*ids: str) -> dict:
+    """The registry entries of risk sensors of the integration."""
+    return {
+        entity_id: {
+            "platform": "meteofrance_montagne",
+            "translation_key": "risque_max",
+            "device_id": entity_id,
+        }
+        for entity_id in ids
+    }
+
+
 def test_stub_configuration_offers_every_massif() -> None:
-    hass_states = THREE | {"sensor.other": {"state": "1", "attributes": {}}}
+    hass = {
+        "states": THREE | {"sensor.other": {"state": "1", "attributes": {}}},
+        "entities": registry(*IDS),
+    }
     stub = run_card(
         f"""MeteoFranceMontagneCard.getStubConfig(
-          {{ states: {json.dumps(hass_states)} }}, ["sensor.vercors"], [])"""
+          {json.dumps(hass)}, ["sensor.other", "sensor.vercors"], [])"""
     )
     assert stub == {
         "type": "custom:meteo-france-montagne-card",
@@ -665,7 +682,8 @@ def test_editor_picks_several_massifs() -> None:
     result = run_card(
         f"""(() => {{
           const editor = new MeteoFranceMontagneCardEditor();
-          editor._hass = {{ states: {json.dumps(THREE)} }};
+          editor._hass = {{ states: {json.dumps(THREE)},
+                            entities: {json.dumps(registry(*IDS))} }};
           editor._config = {{ type: "custom:x", entity: "sensor.vercors",
                               entities: ["sensor.queyras"] }};
           const events = [];

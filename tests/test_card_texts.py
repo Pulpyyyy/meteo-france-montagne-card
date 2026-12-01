@@ -309,10 +309,10 @@ def test_snow_under_one_title() -> None:
     assert '<div class="fresh-label none">0</div>' in html
 
 
-def test_not_published_message_links_https_only() -> None:
+def test_off_season_message_links_https_only() -> None:
     attrs = {
         "massif": "Andorre",
-        "status": "not_published",
+        "status": "off_season",
         "message": (
             "Voir (https://www.meteo.ad/fr/etatneige?a=1&b=2). "
             "Pas http://example.org ni javascript:alert(1) "
