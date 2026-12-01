@@ -8,7 +8,7 @@ it applies, dangerous slopes, avalanche problems, outlook, snow depth, fresh
 snow, mountain weather and wind. This is the short version; the
 [French README](README.md) is the complete one.
 
-Version **0.1.0** · [changelog](CHANGELOG.md) *(in French)*
+Version **0.1.1** · [changelog](CHANGELOG.md) *(in French)*
 
 > ⚠️ **This card does not replace reading the official bulletin.** Read it on
 > [meteofrance.com](https://meteofrance.com/meteo-montagne) before you go. What

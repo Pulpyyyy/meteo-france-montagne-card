@@ -25,7 +25,7 @@
  */
 
 // The tag of the release this file comes from, told in the console.
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.1.1";
 
 const CARD_NAME = "meteo-france-montagne-card";
 const EDITOR_NAME = "meteo-france-montagne-card-editor";
@@ -1892,11 +1892,18 @@ const readWind = (direction, speed) => {
   };
 };
 
+/** The top of a sea of clouds: -1, 0 and any non-number mean there is none. */
+const cloudTop = (value) => {
+  const altitude = measure(value);
+  return altitude !== null && altitude > 0 ? altitude : null;
+};
+
 const readWeather = (attrs) => {
   const forecasts = objects(attrs.echeances).map((item) => ({
     time: parisInstant(item.date),
     weather: weatherKey(item.temps_sensible),
     freezing_level: measure(item.iso_0),
+    sea_of_clouds: cloudTop(item.mer_nuages),
     rain_snow_limit: measure(item.pluie_neige),
     // -1 is a dry time, which the integration publishes as null.
     dry: item.pluie_neige === null || reading(item.pluie_neige) === -1,
@@ -3262,6 +3269,18 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (!forecasts.length) return `<section>${title}${comment}</section>`;
 
     const metres = (value) => (num(value) !== null ? `${num(value)}\u00a0m` : "—");
+    // The top of the sea of clouds under the sky of its time, as the official
+    // bulletin draws it. It is given for the time whatever the sky is called,
+    // so a small cloud marks it where the sky does not say it.
+    const seaTop = (f) => {
+      const altitude = num(f.sea_of_clouds);
+      if (altitude === null || altitude <= 0) return "";
+      const spoken = `${t.weatherKeys.sea_of_clouds}${t.colon}${metres(altitude)}`;
+      return `<span class="sea-top" role="img" aria-label="${escapeHtml(spoken)}" title="${
+        escapeHtml(spoken)}"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M3.5 9.5a2.5 2.5 0 0 1-.3-4.98A3.2 3.2 0 0 1 9.4 4.9 2.3 2.3 0 0 1 9 9.5Z"
+        fill="currentColor"></path></svg>${metres(altitude)}</span>`;
+    };
     const arrow = (angle) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
         style="transform:rotate(${angle}deg)">
         <path d="M6 1 L10 10 L6 8 L2 10 Z" fill="currentColor"></path></svg>`;
@@ -3293,7 +3312,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const rows = [
       [
         escapeHtml(t.sky),
-        (f) => escapeHtml(t.weatherKeys[f.weather] || t.weatherKeys.unknown),
+        (f) => escapeHtml(t.weatherKeys[f.weather] || t.weatherKeys.unknown) + seaTop(f),
         "sky",
       ],
       [escapeHtml(t.freezing), (f) => metres(f.freezing_level)],
@@ -3688,6 +3707,11 @@ class MeteoFranceMontagneCard extends HTMLElement {
       /* Numbers never wrap; words wrap between them, never inside. */
       .weather td { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .weather td.sky { white-space: normal; overflow-wrap: normal; hyphens: manual; }
+      /* Under the sky, on a line of its own: a number never splits. */
+      .sea-top {
+        display: flex; align-items: center; justify-content: center; gap: 2px;
+        margin-top: 1px; font-size: 11px; white-space: nowrap; color: var(--mfm-muted);
+      }
       .wind { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
       /* "variable" over its speed where they do not fit side by side. */
       .wind.variable { flex-wrap: wrap; justify-content: center; row-gap: 0; }
@@ -3772,6 +3796,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       @container mfm (max-width: 259px) {
         .weather td { padding-left: 1px; padding-right: 1px; }
         .weather td.sky, .wind.variable { font-size: 10px; }
+        .sea-top { font-size: 10px; gap: 1px; }
       }
     `;
   }
