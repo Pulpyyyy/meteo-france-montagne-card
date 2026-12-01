@@ -78,7 +78,8 @@ def test_texts_of_meteo_france_are_marked_french(language: str) -> None:
 
 @pytest.mark.parametrize(
     ("language", "noted"),
-    [("en", True), ("fr", False), ("fr-CA", False), ("de", True)],
+    # "nl" has no words of its own: it reads the English note.
+    [("en", True), ("fr", False), ("fr-CA", False), ("nl", True)],
 )
 def test_one_mention_of_the_french_text(language: str, noted: bool) -> None:
     html = render(bulletin(), language)
