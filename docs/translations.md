@@ -17,6 +17,12 @@ other code has to change.
   and what is between backticks (`` `{field}` ``, `` `<{root}>` ``).
 - Every key is required: a file with a missing key fails the tests, which name it.
 
+A **regional file** (`pt-BR.json`, next to `pt.json`) is a copy of the file of
+its language where only the wording that really differs is changed. It has no
+block of its own in the card, which drops the region (`pt-BR` and `pt-PT` read
+`WORDS.pt`), so its level names and its word for `expired` must match that
+block. Home Assistant does not lay `pt` under `pt-BR`: each file is complete.
+
 **Without a file, Home Assistant shows English.** It loads `en.json` first and
 lays the user's language over it, key by key
 ([`homeassistant/helpers/translation.py`](https://github.com/home-assistant/core/blob/2026.6.0/homeassistant/helpers/translation.py),
@@ -108,6 +114,37 @@ Sources, the EAWS avalanche problems
 [German](https://www.avalanches.org/wp-content/uploads/2022/09/DE_EAWS_avalanche_problems.pdf),
 [Spanish](https://www.avalanches.org/wp-content/uploads/2022/09/ES_EAWS_avalanche_problems.pdf),
 [Catalan](https://www.avalanches.org/wp-content/uploads/2022/09/CAT_EAWS_avalanche_problems.pdf).
+
+### Portuguese
+
+The EAWS publishes neither its danger scale nor its avalanche problems in
+Portuguese: the
+[page of the danger scale](https://www.avalanches.org/standards/avalanche-danger-scale/)
+lists 13 languages without it (read on 2026-12-01), and no Portuguese or
+Brazilian avalanche warning service was found. **The words below are therefore
+not official.**
+
+| Level | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| `pt` | Fraco | Moderado | Considerável | Forte | Muito forte |
+
+They follow the English scale; level 2 is « Moderado » rather than the
+« Limitado » of the French and Spanish scales.
+
+| Key | `pt` |
+|---|---|
+| `new_snow` | Neve recente |
+| `wind_slab` | Placas de vento |
+| `persistent_weak_layers` | Camadas frágeis persistentes |
+| `wet_snow` | Neve húmida |
+| `gliding_snow` | Deslizamento basal |
+| `no_distinct_avalanche_problem` | Sem problema de avalanche distinto |
+
+These translate the English terms. For « neve recente », « neve húmida »,
+« placas », « manto de neve » and « vertentes », see the usage of a Portuguese
+mountaineering club:
+[Clube de Montanhismo de Braga, « As avalanches (1ª parte) »](https://clubemontanhismodebraga.blogspot.com/2012/04/as-avalanches-1-parte.html).
+It is a club's article, not an official source.
 
 The French words of the card follow Météo-France's own terms (« situations
 avalancheuses typiques »), not a translation of this table.
