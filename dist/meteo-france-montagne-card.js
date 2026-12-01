@@ -11,7 +11,7 @@
  * their translation key, no entity name being guessed, and rebuilds the one
  * model the card draws, official pictures included.
  *
- * Layout: docs/maquette/Main.dc.html, corrected after the real data:
+ * Layout, as corrected after the real data:
  *   - avalanche problems named without Météo-France's internal numbers;
  *   - as many snow depth levels as the bulletin gives, on a computed scale,
  *     plus the continuous snow limit north and south;

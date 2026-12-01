@@ -54,7 +54,6 @@ seven blocks, in the same commit.** Use the official EAWS terms. The
 - A change comes in the same commit as its tests and its translations.
 - Sign with an e-mail address you accept to see published (your GitHub
   `noreply` address, for instance).
-- No `Co-Authored-By` line, signature or advertisement of a tool, in messages
-  or in files.
+- No trailer, signature or advertisement of a tool, in messages or in files.
 - User-visible changes are noted in the [CHANGELOG](../CHANGELOG.md), which is
   written in French.

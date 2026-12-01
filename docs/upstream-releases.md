@@ -97,14 +97,13 @@ Custom → Releases* on their repository) tells about a new version sooner.
 1. **Read** their release notes and the changes of the code since the supported
    version, then **run the bench** on it.
 2. **Same contract**: nothing to change in the card. To declare the version
-   tested, check it on the VM (steps 3 and 7).
-3. **Capture the states on the test VM**, in season (early November to mid
-   June; out of season there is only the "no bulletin" state to capture):
-   - one task at a time on the VM; note its state first and put it back after;
+   tested, check it on a real Home Assistant (steps 3 and 7).
+3. **Capture the states on a test installation of Home Assistant**, in season
+   (early November to mid June; out of season there is only the "no bulletin"
+   state to capture):
+   - use a throw-away installation, not your own, and note its state first;
    - never edit `/config/.storage` by hand: use the interface, the REST and
      WebSocket APIs and the services;
-   - never install our former integration (`meteo_france_montagne`), and leave
-     no backup in `custom_components`;
    - never write the API key or the access token in a file of the repository;
    - update their integration to the release, and add massifs of various
      shapes: split by altitude, single risk, Corsica, Pyrenees;
@@ -140,6 +139,6 @@ Custom → Releases* on their repository) tells about a new version sooner.
    its list of explained differences up to date. If it names an attribute the
    reader reads and no bulletin has, add a bulletin which has it, then freeze
    again.
-7. **Check on the VM** that the card draws the new version, against the official
+7. **Check on the test installation** that the card draws the new version, against the official
    bulletin of the day.
 8. Update the tested version here and in the README, and the changelog.
