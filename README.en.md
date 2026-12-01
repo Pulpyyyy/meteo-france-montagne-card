@@ -1,0 +1,105 @@
+# Avalanche and snow card (BERA)
+
+[Français](README.md) · **English**
+
+A Home Assistant dashboard card for the French avalanche bulletin (BERA) of
+Météo-France, massif by massif (Alps, Pyrenees, Corsica): danger level and where
+it applies, dangerous slopes, avalanche problems, outlook, snow depth, fresh
+snow, mountain weather and wind. This is the short version; the
+[French README](README.md) is the complete one.
+
+> ⚠️ **This card does not replace reading the official bulletin.** Read it on
+> [meteofrance.com](https://meteofrance.com/meteo-montagne) before you go. What
+> is displayed may be late, incomplete or wrong. The danger of the bulletin
+> applies outside marked and open pistes: going off-piste is your own
+> responsibility.
+
+## Requirements
+
+1. **First install
+   [faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne),
+   3.3.2 or later**, set it up and add a massif. It provides all the data; thanks
+   to its author, [faizpuru](https://github.com/faizpuru), and its
+   contributors. It needs a free Météo-France API key. **The card asks for no
+   key.**
+2. Home Assistant 2026.6 or later.
+
+## Installation
+
+[![Open the repository in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Pulpyyyy&repository=meteo-france-montagne-card&category=plugin)
+
+With HACS or the Marketplace, add
+`https://github.com/Pulpyyyy/meteo-france-montagne-card` as a custom repository
+of type **Dashboard**, install it and reload the browser. In the
+[Marketplace](https://www.home-assistant.io/integrations/marketplace/), adding a
+custom repository requires an **administrator** and a **connected GitHub
+account**.
+
+| How | Where | Resource (JavaScript module) |
+|---|---|---|
+| HACS, before HA 2026.11 | HACS → **⋮** → **Custom repositories** | `/hacsfiles/meteo-france-montagne-card/meteo-france-montagne-card.js` |
+| Marketplace, HA 2026.11 and later | **Settings → Marketplace → Add from link** | `/local/community/meteo-france-montagne-card/meteo-france-montagne-card.js?v=…` |
+| Manual | Copy [`dist/meteo-france-montagne-card.js`](dist/meteo-france-montagne-card.js) to `config/www/`, then add the resource | `/local/meteo-france-montagne-card.js` |
+
+HACS and the Marketplace add the resource themselves, unless resources are
+managed in YAML (`resource_mode: yaml`): then add it under `resources:` in the
+`lovelace:` section of `configuration.yaml` (`url`, and `type: module`),
+completing an existing `lovelace:` section and listing all your other resources
+there too, then restart Home Assistant.
+
+## Configuration
+
+Use the visual editor, or YAML. The card takes the **avalanche danger sensor** of
+each massif and finds the other entities by itself. Entity ids depend on the
+language of the server when they were created.
+
+```yaml
+type: custom:meteo-france-montagne-card
+entities:
+  - sensor.mont_blanc_avalanche_risk
+  - sensor.chartreuse_avalanche_risk
+```
+
+`entity` takes a single massif. Other options: `title`, `official_images`,
+`expand_texts`, and `show_warning`, `show_risk`, `show_problems`,
+`show_activity`, `show_snow_cover`, `show_fresh_snow`, `show_weather`,
+`show_stability`, `show_quality`, `show_footer` (see the
+[table, in French](README.md#options)). Several massifs show as tabs, or as a
+drop-down list beyond six massifs or on a narrow card.
+
+The card speaks French, English, Italian, German, Spanish, Catalan and
+Portuguese, following the language of the user's profile, and English otherwise.
+The text of the bulletin stays in French.
+
+## Known limitations
+
+As long as the changes they need are not accepted and released in the
+integration (3.3.2):
+
+- some line breaks of the bulletin's texts are lost;
+- "out of season" and "not published" cannot be told apart;
+- after a failed update, the last bulletin disappears.
+
+**The card itself fixes the split between observed and forecast fresh snow** (4
+observed values, then the forecasts), so the integration's own fresh snow state
+and `previsions` attribute may differ from what the card shows.
+
+## Troubleshooting and reports
+
+- "Some data is missing": check that the entities of the massif are enabled.
+- "Custom element doesn't exist": check the resource.
+- An old version is shown: clear the browser cache (Ctrl+F5).
+
+Wrong or missing **data** in the entities:
+[the integration's issues](https://github.com/faizpuru/ha-meteofrance-montagne/issues).
+Wrong **display**:
+[the card's issues](https://github.com/Pulpyyyy/meteo-france-montagne-card/issues).
+
+## Legal
+
+This card is neither published nor endorsed by Météo-France, nor by the author
+of the integration. Data: Météo-France,
+[Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf).
+Code of the card: [MIT](LICENSE), © 2026 Pulpyyyy. It reuses no code of the
+integration and none of its pictograms; with `official_images`, it shows the
+bulletin pictures that the integration exposes as `image` entities.

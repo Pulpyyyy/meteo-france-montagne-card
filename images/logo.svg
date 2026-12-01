@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Météo-France Montagne (provisional logo)">
-  <!-- Provisional logo, after custom_components/meteo_france_montagne/brand/icon.png -->
-  <path fill="#2e6fa8" d="M143 41 252 216H112Z"/>
-  <path fill="#ffff00" d="M101 22 197 234H6Z"/>
-  <path fill="#ff9900" d="M101 22 149 128H53Z"/>
-  <path fill="none" stroke="#20242a" stroke-width="8" stroke-linejoin="round" d="M101 22 197 234H6Z"/>
-  <path stroke="#20242a" stroke-width="4" d="M53 129h96"/>
-</svg>
