@@ -1,0 +1,602 @@
+[
+ {
+  "entity_id": "binary_sensor.chartreuse_high_risk_warning",
+  "platform": "meteofrance_montagne",
+  "translation_key": "avis_risque_fort",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "binary_sensor.cinto_rotondo_high_risk_warning",
+  "platform": "meteofrance_montagne",
+  "translation_key": "avis_risque_fort",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "binary_sensor.haute_bigorre_high_risk_warning",
+  "platform": "meteofrance_montagne",
+  "translation_key": "avis_risque_fort",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "binary_sensor.haute_tarentaise_high_risk_warning",
+  "platform": "meteofrance_montagne",
+  "translation_key": "avis_risque_fort",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "binary_sensor.mont_blanc_high_risk_warning",
+  "platform": "meteofrance_montagne",
+  "translation_key": "avis_risque_fort",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.chartreuse_fresh_snow_chart",
+  "platform": "meteofrance_montagne",
+  "translation_key": "graphe_neige_fraiche",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.chartreuse_last_seven_days",
+  "platform": "meteofrance_montagne",
+  "translation_key": "sept_derniers_jours",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.chartreuse_risk_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_risques",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.chartreuse_slope_rose",
+  "platform": "meteofrance_montagne",
+  "translation_key": "rose_pentes",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.chartreuse_snow_cover_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_enneigement",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.chartreuse_weather_overview",
+  "platform": "meteofrance_montagne",
+  "translation_key": "apercu_meteo",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_fresh_snow_chart",
+  "platform": "meteofrance_montagne",
+  "translation_key": "graphe_neige_fraiche",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_last_seven_days",
+  "platform": "meteofrance_montagne",
+  "translation_key": "sept_derniers_jours",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_risk_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_risques",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_slope_rose",
+  "platform": "meteofrance_montagne",
+  "translation_key": "rose_pentes",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_snow_cover_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_enneigement",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.cinto_rotondo_weather_overview",
+  "platform": "meteofrance_montagne",
+  "translation_key": "apercu_meteo",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "image.haute_bigorre_fresh_snow_chart",
+  "platform": "meteofrance_montagne",
+  "translation_key": "graphe_neige_fraiche",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_bigorre_last_seven_days",
+  "platform": "meteofrance_montagne",
+  "translation_key": "sept_derniers_jours",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_bigorre_risk_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_risques",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_bigorre_slope_rose",
+  "platform": "meteofrance_montagne",
+  "translation_key": "rose_pentes",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_bigorre_snow_cover_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_enneigement",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_bigorre_weather_overview",
+  "platform": "meteofrance_montagne",
+  "translation_key": "apercu_meteo",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+  "platform": "meteofrance_montagne",
+  "translation_key": "graphe_neige_fraiche",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_last_seven_days",
+  "platform": "meteofrance_montagne",
+  "translation_key": "sept_derniers_jours",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_risk_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_risques",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_slope_rose",
+  "platform": "meteofrance_montagne",
+  "translation_key": "rose_pentes",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_snow_cover_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_enneigement",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.haute_tarentaise_weather_overview",
+  "platform": "meteofrance_montagne",
+  "translation_key": "apercu_meteo",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "image.mont_blanc_fresh_snow_chart",
+  "platform": "meteofrance_montagne",
+  "translation_key": "graphe_neige_fraiche",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.mont_blanc_last_seven_days",
+  "platform": "meteofrance_montagne",
+  "translation_key": "sept_derniers_jours",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.mont_blanc_risk_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_risques",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.mont_blanc_slope_rose",
+  "platform": "meteofrance_montagne",
+  "translation_key": "rose_pentes",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.mont_blanc_snow_cover_map",
+  "platform": "meteofrance_montagne",
+  "translation_key": "montagne_enneigement",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "image.mont_blanc_weather_overview",
+  "platform": "meteofrance_montagne",
+  "translation_key": "apercu_meteo",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.chartreuse_avalanche_risk",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_max",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_avalanche_risk_forecast",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_prevision",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_freezing_level",
+  "platform": "meteofrance_montagne",
+  "translation_key": "isotherme_0",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_fresh_snow",
+  "platform": "meteofrance_montagne",
+  "translation_key": "neige_fraiche",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_high_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_haut",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_low_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_bas",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_north_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_nord",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_rain_snow_limit",
+  "platform": "meteofrance_montagne",
+  "translation_key": "limite_pluie_neige",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_sea_of_clouds",
+  "platform": "meteofrance_montagne",
+  "translation_key": "mer_nuages",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_snow_quality",
+  "platform": "meteofrance_montagne",
+  "translation_key": "qualite_neige",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_snowpack_stability",
+  "platform": "meteofrance_montagne",
+  "translation_key": "stabilite",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_south_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_sud",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.chartreuse_weather",
+  "platform": "meteofrance_montagne",
+  "translation_key": "meteo",
+  "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_avalanche_risk",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_max",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_avalanche_risk_forecast",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_prevision",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_freezing_level",
+  "platform": "meteofrance_montagne",
+  "translation_key": "isotherme_0",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_fresh_snow",
+  "platform": "meteofrance_montagne",
+  "translation_key": "neige_fraiche",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_high_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_haut",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_low_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_bas",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_north_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_nord",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_rain_snow_limit",
+  "platform": "meteofrance_montagne",
+  "translation_key": "limite_pluie_neige",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_sea_of_clouds",
+  "platform": "meteofrance_montagne",
+  "translation_key": "mer_nuages",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_snow_quality",
+  "platform": "meteofrance_montagne",
+  "translation_key": "qualite_neige",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_snowpack_stability",
+  "platform": "meteofrance_montagne",
+  "translation_key": "stabilite",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_south_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_sud",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_weather",
+  "platform": "meteofrance_montagne",
+  "translation_key": "meteo",
+  "device_id": "e52a818703f28111b93ccfc609dbbbba"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_avalanche_risk",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_max",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_avalanche_risk_forecast",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_prevision",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_freezing_level",
+  "platform": "meteofrance_montagne",
+  "translation_key": "isotherme_0",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_fresh_snow",
+  "platform": "meteofrance_montagne",
+  "translation_key": "neige_fraiche",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_high_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_haut",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_low_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_bas",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_north_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_nord",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_rain_snow_limit",
+  "platform": "meteofrance_montagne",
+  "translation_key": "limite_pluie_neige",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_sea_of_clouds",
+  "platform": "meteofrance_montagne",
+  "translation_key": "mer_nuages",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_snow_quality",
+  "platform": "meteofrance_montagne",
+  "translation_key": "qualite_neige",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_snowpack_stability",
+  "platform": "meteofrance_montagne",
+  "translation_key": "stabilite",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_south_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_sud",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_weather",
+  "platform": "meteofrance_montagne",
+  "translation_key": "meteo",
+  "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_max",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_prevision",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_freezing_level",
+  "platform": "meteofrance_montagne",
+  "translation_key": "isotherme_0",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_fresh_snow",
+  "platform": "meteofrance_montagne",
+  "translation_key": "neige_fraiche",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_high_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_haut",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_low_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_bas",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_north_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_nord",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_rain_snow_limit",
+  "platform": "meteofrance_montagne",
+  "translation_key": "limite_pluie_neige",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_sea_of_clouds",
+  "platform": "meteofrance_montagne",
+  "translation_key": "mer_nuages",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_snow_quality",
+  "platform": "meteofrance_montagne",
+  "translation_key": "qualite_neige",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+  "platform": "meteofrance_montagne",
+  "translation_key": "stabilite",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_south_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_sud",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_weather",
+  "platform": "meteofrance_montagne",
+  "translation_key": "meteo",
+  "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_avalanche_risk",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_max",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_avalanche_risk_forecast",
+  "platform": "meteofrance_montagne",
+  "translation_key": "risque_prevision",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_freezing_level",
+  "platform": "meteofrance_montagne",
+  "translation_key": "isotherme_0",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_fresh_snow",
+  "platform": "meteofrance_montagne",
+  "translation_key": "neige_fraiche",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_high_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_haut",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_low_altitude_wind",
+  "platform": "meteofrance_montagne",
+  "translation_key": "vent_bas",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_north_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_nord",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_rain_snow_limit",
+  "platform": "meteofrance_montagne",
+  "translation_key": "limite_pluie_neige",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_sea_of_clouds",
+  "platform": "meteofrance_montagne",
+  "translation_key": "mer_nuages",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_snow_quality",
+  "platform": "meteofrance_montagne",
+  "translation_key": "qualite_neige",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_snowpack_stability",
+  "platform": "meteofrance_montagne",
+  "translation_key": "stabilite",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_south_snow_line",
+  "platform": "meteofrance_montagne",
+  "translation_key": "enneigement_sud",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ },
+ {
+  "entity_id": "sensor.mont_blanc_weather",
+  "platform": "meteofrance_montagne",
+  "translation_key": "meteo",
+  "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+ }
+]
