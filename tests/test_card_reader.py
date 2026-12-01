@@ -654,7 +654,7 @@ def test_problems_once_each_and_unknown_ones_by_number() -> None:
         {"code": 7}, {"code": "-1"}, {"code": ""}, None,
     ]
     assert model(hass)["problems"] == [{"code": 6}, {"code": 7}]
-    chips = re.findall(r'<li class="chip">([^<]+)</li>', render(hass, language="fr"))
+    chips = re.findall(r'<li class="chip">([^<]+)</li>', render(hass))
     assert chips[1] == run_card('fill(WORDS.fr.problem, 7)')
 
 
