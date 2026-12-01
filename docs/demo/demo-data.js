@@ -3912,47 +3912,47 @@ window.DEMO_CASES = [
   "title": "Synthétique : libellés les plus longs",
   "now": "2026-12-01T09:00:00+01:00",
   "config": {
-   "entity": "sensor.haut_var_haut_verdon_avalanche_risk"
+   "entity": "sensor.fictif_long_avalanche_risk"
   },
   "hass": {
    "states": {
-    "image.haut_var_haut_verdon_fresh_snow_chart": {
-     "entity_id": "image.haut_var_haut_verdon_fresh_snow_chart",
+    "image.fictif_long_fresh_snow_chart": {
+     "entity_id": "image.fictif_long_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haut-Var Haut-Verdon Fresh snow chart"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Fresh snow chart"
      }
     },
-    "image.haut_var_haut_verdon_risk_map": {
-     "entity_id": "image.haut_var_haut_verdon_risk_map",
+    "image.fictif_long_risk_map": {
+     "entity_id": "image.fictif_long_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haut-Var Haut-Verdon Risk map"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Risk map"
      }
     },
-    "image.haut_var_haut_verdon_slope_rose": {
-     "entity_id": "image.haut_var_haut_verdon_slope_rose",
+    "image.fictif_long_slope_rose": {
+     "entity_id": "image.fictif_long_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haut-Var Haut-Verdon Slope rose"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Slope rose"
      }
     },
-    "image.haut_var_haut_verdon_snow_cover_map": {
-     "entity_id": "image.haut_var_haut_verdon_snow_cover_map",
+    "image.fictif_long_snow_cover_map": {
+     "entity_id": "image.fictif_long_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haut-Var Haut-Verdon Snow cover map"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Snow cover map"
      }
     },
-    "image.haut_var_haut_verdon_weather_overview": {
-     "entity_id": "image.haut_var_haut_verdon_weather_overview",
+    "image.fictif_long_weather_overview": {
+     "entity_id": "image.fictif_long_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haut-Var Haut-Verdon Weather overview"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Weather overview"
      }
     },
-    "sensor.haut_var_haut_verdon_avalanche_risk": {
-     "entity_id": "sensor.haut_var_haut_verdon_avalanche_risk",
+    "sensor.fictif_long_avalanche_risk": {
+     "entity_id": "sensor.fictif_long_avalanche_risk",
      "state": "5",
      "attributes": {
       "options": [
@@ -3999,11 +3999,11 @@ window.DEMO_CASES = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Haut-Var Haut-Verdon Avalanche risk"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Avalanche risk"
      }
     },
-    "sensor.haut_var_haut_verdon_avalanche_risk_forecast": {
-     "entity_id": "sensor.haut_var_haut_verdon_avalanche_risk_forecast",
+    "sensor.fictif_long_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_long_avalanche_risk_forecast",
      "state": "2",
      "attributes": {
       "options": [
@@ -4022,11 +4022,11 @@ window.DEMO_CASES = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Haut-Var Haut-Verdon Avalanche risk forecast"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Avalanche risk forecast"
      }
     },
-    "sensor.haut_var_haut_verdon_fresh_snow": {
-     "entity_id": "sensor.haut_var_haut_verdon_fresh_snow",
+    "sensor.fictif_long_fresh_snow": {
+     "entity_id": "sensor.fictif_long_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -4086,11 +4086,11 @@ window.DEMO_CASES = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Haut-Var Haut-Verdon Fresh snow"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Fresh snow"
      }
     },
-    "sensor.haut_var_haut_verdon_north_snow_line": {
-     "entity_id": "sensor.haut_var_haut_verdon_north_snow_line",
+    "sensor.fictif_long_north_snow_line": {
+     "entity_id": "sensor.fictif_long_north_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -4114,21 +4114,21 @@ window.DEMO_CASES = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haut-Var Haut-Verdon North snow line"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples North snow line"
      }
     },
-    "sensor.haut_var_haut_verdon_snow_quality": {
-     "entity_id": "sensor.haut_var_haut_verdon_snow_quality",
+    "sensor.fictif_long_snow_quality": {
+     "entity_id": "sensor.fictif_long_snow_quality",
      "state": "Enneigement :  Pour la saison, l’enneigement est excédentaire à toutes altitudes.",
      "attributes": {
       "texte_complet": "Enneigement : \nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude. \nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes. \nPrésence de grosses corniches et congères en haute montagne. \n\nQualité de la neige ce mardi :\n* En dessous de 2400 m  :\n  - dans les versants SE/S/SW : le matin, neige avec une croute non portante qui se ramollit progressivement en journée.\n  - ailleurs : la neige se tasse petit à petit, elle reste le plus souvent froide et légère.\n* Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Haut-Var Haut-Verdon Snow quality"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Snow quality"
      }
     },
-    "sensor.haut_var_haut_verdon_snowpack_stability": {
-     "entity_id": "sensor.haut_var_haut_verdon_snowpack_stability",
+    "sensor.fictif_long_snowpack_stability": {
+     "entity_id": "sensor.fictif_long_snowpack_stability",
      "state": "Neige ventée",
      "attributes": {
       "titre": "Exemple fictif de démonstration, pas un bulletin réel : libellés les plus longs.",
@@ -4145,11 +4145,11 @@ window.DEMO_CASES = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Haut-Var Haut-Verdon Snowpack stability"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Snowpack stability"
      }
     },
-    "sensor.haut_var_haut_verdon_south_snow_line": {
-     "entity_id": "sensor.haut_var_haut_verdon_south_snow_line",
+    "sensor.fictif_long_south_snow_line": {
+     "entity_id": "sensor.fictif_long_south_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -4173,11 +4173,11 @@ window.DEMO_CASES = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haut-Var Haut-Verdon South snow line"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples South snow line"
      }
     },
-    "sensor.haut_var_haut_verdon_weather": {
-     "entity_id": "sensor.haut_var_haut_verdon_weather",
+    "sensor.fictif_long_weather": {
+     "entity_id": "sensor.fictif_long_weather",
      "state": "Clair",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -4244,94 +4244,94 @@ window.DEMO_CASES = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Haut-Var Haut-Verdon Weather"
+      "friendly_name": "Massif fictif Haut-Vallon-des-Exemples Weather"
      }
     }
    },
    "entities": {
-    "image.haut_var_haut_verdon_fresh_snow_chart": {
-     "entity_id": "image.haut_var_haut_verdon_fresh_snow_chart",
+    "image.fictif_long_fresh_snow_chart": {
+     "entity_id": "image.fictif_long_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "image.haut_var_haut_verdon_risk_map": {
-     "entity_id": "image.haut_var_haut_verdon_risk_map",
+    "image.fictif_long_risk_map": {
+     "entity_id": "image.fictif_long_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "image.haut_var_haut_verdon_slope_rose": {
-     "entity_id": "image.haut_var_haut_verdon_slope_rose",
+    "image.fictif_long_slope_rose": {
+     "entity_id": "image.fictif_long_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "image.haut_var_haut_verdon_snow_cover_map": {
-     "entity_id": "image.haut_var_haut_verdon_snow_cover_map",
+    "image.fictif_long_snow_cover_map": {
+     "entity_id": "image.fictif_long_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "image.haut_var_haut_verdon_weather_overview": {
-     "entity_id": "image.haut_var_haut_verdon_weather_overview",
+    "image.fictif_long_weather_overview": {
+     "entity_id": "image.fictif_long_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_avalanche_risk": {
-     "entity_id": "sensor.haut_var_haut_verdon_avalanche_risk",
+    "sensor.fictif_long_avalanche_risk": {
+     "entity_id": "sensor.fictif_long_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_avalanche_risk_forecast": {
-     "entity_id": "sensor.haut_var_haut_verdon_avalanche_risk_forecast",
+    "sensor.fictif_long_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_long_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_fresh_snow": {
-     "entity_id": "sensor.haut_var_haut_verdon_fresh_snow",
+    "sensor.fictif_long_fresh_snow": {
+     "entity_id": "sensor.fictif_long_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_north_snow_line": {
-     "entity_id": "sensor.haut_var_haut_verdon_north_snow_line",
+    "sensor.fictif_long_north_snow_line": {
+     "entity_id": "sensor.fictif_long_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_snow_quality": {
-     "entity_id": "sensor.haut_var_haut_verdon_snow_quality",
+    "sensor.fictif_long_snow_quality": {
+     "entity_id": "sensor.fictif_long_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_snowpack_stability": {
-     "entity_id": "sensor.haut_var_haut_verdon_snowpack_stability",
+    "sensor.fictif_long_snowpack_stability": {
+     "entity_id": "sensor.fictif_long_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_south_snow_line": {
-     "entity_id": "sensor.haut_var_haut_verdon_south_snow_line",
+    "sensor.fictif_long_south_snow_line": {
+     "entity_id": "sensor.fictif_long_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     },
-    "sensor.haut_var_haut_verdon_weather": {
-     "entity_id": "sensor.haut_var_haut_verdon_weather",
+    "sensor.fictif_long_weather": {
+     "entity_id": "sensor.fictif_long_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "demo_haut_var_haut_verdon"
+     "device_id": "demo_fictif_long"
     }
    },
    "devices": {
-    "demo_haut_var_haut_verdon": {
-     "id": "demo_haut_var_haut_verdon",
-     "name": "Haut-Var Haut-Verdon",
+    "demo_fictif_long": {
+     "id": "demo_fictif_long",
+     "name": "Massif fictif Haut-Vallon-des-Exemples",
      "name_by_user": null
     }
    },
@@ -6128,14 +6128,14 @@ window.DEMO_CASES = [
 window.DEMO_GROUPS = [
  {
   "id": "tabs",
-  "title": "Quatre massifs en onglets, dont un périmé et un fictif",
+  "title": "Quatre massifs en onglets, dont deux fictifs, l'un périmé",
   "now": "2026-12-01T09:00:00+01:00",
   "config": {
    "entities": [
     "sensor.mont_blanc_avalanche_risk",
-    "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk",
     "sensor.chartreuse_avalanche_risk",
-    "sensor.exemple_avalanche_risk"
+    "sensor.fictif_a_avalanche_risk"
    ]
   },
   "hass": {
@@ -6472,43 +6472,43 @@ window.DEMO_GROUPS = [
       "friendly_name": "Mont-Blanc Weather"
      }
     },
-    "image.haute_tarentaise_fresh_snow_chart": {
-     "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+    "image.fictif_perime_fresh_snow_chart": {
+     "entity_id": "image.fictif_perime_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Fresh snow chart"
+      "friendly_name": "Massif fictif périmé Fresh snow chart"
      }
     },
-    "image.haute_tarentaise_risk_map": {
-     "entity_id": "image.haute_tarentaise_risk_map",
+    "image.fictif_perime_risk_map": {
+     "entity_id": "image.fictif_perime_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Risk map"
+      "friendly_name": "Massif fictif périmé Risk map"
      }
     },
-    "image.haute_tarentaise_slope_rose": {
-     "entity_id": "image.haute_tarentaise_slope_rose",
+    "image.fictif_perime_slope_rose": {
+     "entity_id": "image.fictif_perime_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Slope rose"
+      "friendly_name": "Massif fictif périmé Slope rose"
      }
     },
-    "image.haute_tarentaise_snow_cover_map": {
-     "entity_id": "image.haute_tarentaise_snow_cover_map",
+    "image.fictif_perime_snow_cover_map": {
+     "entity_id": "image.fictif_perime_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Snow cover map"
+      "friendly_name": "Massif fictif périmé Snow cover map"
      }
     },
-    "image.haute_tarentaise_weather_overview": {
-     "entity_id": "image.haute_tarentaise_weather_overview",
+    "image.fictif_perime_weather_overview": {
+     "entity_id": "image.fictif_perime_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Weather overview"
+      "friendly_name": "Massif fictif périmé Weather overview"
      }
     },
-    "sensor.haute_tarentaise_avalanche_risk": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk",
      "state": "2",
      "attributes": {
       "options": [
@@ -6556,11 +6556,11 @@ window.DEMO_GROUPS = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Haute-Tarentaise Avalanche risk"
+      "friendly_name": "Massif fictif périmé Avalanche risk"
      }
     },
-    "sensor.haute_tarentaise_avalanche_risk_forecast": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+    "sensor.fictif_perime_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk_forecast",
      "state": "2",
      "attributes": {
       "options": [
@@ -6579,11 +6579,11 @@ window.DEMO_GROUPS = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Haute-Tarentaise Avalanche risk forecast"
+      "friendly_name": "Massif fictif périmé Avalanche risk forecast"
      }
     },
-    "sensor.haute_tarentaise_fresh_snow": {
-     "entity_id": "sensor.haute_tarentaise_fresh_snow",
+    "sensor.fictif_perime_fresh_snow": {
+     "entity_id": "sensor.fictif_perime_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -6643,11 +6643,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Haute-Tarentaise Fresh snow"
+      "friendly_name": "Massif fictif périmé Fresh snow"
      }
     },
-    "sensor.haute_tarentaise_north_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_north_snow_line",
+    "sensor.fictif_perime_north_snow_line": {
+     "entity_id": "sensor.fictif_perime_north_snow_line",
      "state": "1300",
      "attributes": {
       "state_class": "measurement",
@@ -6671,24 +6671,24 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haute-Tarentaise North snow line"
+      "friendly_name": "Massif fictif périmé North snow line"
      }
     },
-    "sensor.haute_tarentaise_snow_quality": {
-     "entity_id": "sensor.haute_tarentaise_snow_quality",
+    "sensor.fictif_perime_snow_quality": {
+     "entity_id": "sensor.fictif_perime_snow_quality",
      "state": "Enneigement : globalement très bon pour la saison à toutes altitudes.",
      "attributes": {
       "texte_complet": "Enneigement : globalement très bon pour la saison à toutes altitudes.\n\nLimite skiable : dès 1500/1600m pour trouver un enneigement faible mais continu. 1800 m pour trouver une épaisseur conséquente . \n \nQualité de la neige : neige croutée le matin jusqu'à assez haute altitude en plein sud, encore généralement poudreuse en secteur nord.\nAu-dessus de la croute la neige va rester froide et toujours profonde dans les secteurs à l'abri du vent, plus dense et mieux portante dans les nombreux secteurs d'altitude qui ont été exposés au vent. Les crêtes et haut de pentes sont même parfois un peu dégarnis par le vent, notamment dans les secteurs frontaliers.\nSous le soleil, les pentes sud éventuellement croutées au matin vont ramollir en journée.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Haute-Tarentaise Snow quality"
+      "friendly_name": "Massif fictif périmé Snow quality"
      }
     },
-    "sensor.haute_tarentaise_snowpack_stability": {
-     "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+    "sensor.fictif_perime_snowpack_stability": {
+     "entity_id": "sensor.fictif_perime_snowpack_stability",
      "state": "Neige ventée",
      "attributes": {
-      "titre": "Stabilisation en cours avec humidification puis regel en sud et neige toujours bien froide en Nord.",
+      "titre": "Exemple fictif de démonstration, pas un bulletin réel : bulletin périmé.",
       "texte": "Déclenchements provoqués :  il reste de rares plaques friables en neige ventée au-dessus de 1800 m (limite des arbres). Ces plaques, encore parfois facilement déclenchables, se situent souvent sous les ruptures de pente,  souvent loin des crêtes car le vent s'est engouffré dans les cols/vallons et a plutôt fait des accumulations en milieu voir bas de pente. Les cassures restent généralement modérées, 20-30 cm, donnant des avalanches de taille petite (1) à moyenne (2). Observables : accumulations, fissure devant les skis, neige soudainement plus dense ou dure, traces de transport par le vent. De plus, au-delà de 2800 m, une couche fragile persistante (grains anguleux) est présente à la base du manteau neigeux,  en secteur nord. Cette couche semble désormais difficilement sollicitable par des skieurs étant donné la profondeur du manteau neigeux. Cependant, en cas de déclenchement (via un départ en cascade par exemple), l'avalanche qui en résulte sera grande (taille 3) avec une cassure pouvant atteindre plusieurs mètres.   Départs spontanés : -rares avalanches de glissement (plaque de fond), plutôt sous 2500 m mais parfois plus haut en sud. Uniquement sur terrain raide propice : herbe ou dalles rocheuses. Max taille 2. - rares petits départs ponctuels dès la mi-journée sous les rochers chauffés par le soleil dans les pentes raides  (boulettes ou taille 1 au pire). Autres :  - corniches toutes récentes et par endroit déjà assez imposantes qui pourraient céder à votre passage.",
       "last_update": "2026-11-30T16:00:00",
       "situations": [
@@ -6702,11 +6702,11 @@ window.DEMO_GROUPS = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Haute-Tarentaise Snowpack stability"
+      "friendly_name": "Massif fictif périmé Snowpack stability"
      }
     },
-    "sensor.haute_tarentaise_south_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_south_snow_line",
+    "sensor.fictif_perime_south_snow_line": {
+     "entity_id": "sensor.fictif_perime_south_snow_line",
      "state": "1500",
      "attributes": {
       "state_class": "measurement",
@@ -6730,11 +6730,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haute-Tarentaise South snow line"
+      "friendly_name": "Massif fictif périmé South snow line"
      }
     },
-    "sensor.haute_tarentaise_weather": {
-     "entity_id": "sensor.haute_tarentaise_weather",
+    "sensor.fictif_perime_weather": {
+     "entity_id": "sensor.fictif_perime_weather",
      "state": "Clair",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -6801,7 +6801,7 @@ window.DEMO_GROUPS = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Haute-Tarentaise Weather"
+      "friendly_name": "Massif fictif périmé Weather"
      }
     },
     "image.chartreuse_fresh_snow_chart": {
@@ -7124,43 +7124,43 @@ window.DEMO_GROUPS = [
       "friendly_name": "Chartreuse Weather"
      }
     },
-    "image.exemple_fresh_snow_chart": {
-     "entity_id": "image.exemple_fresh_snow_chart",
+    "image.fictif_a_fresh_snow_chart": {
+     "entity_id": "image.fictif_a_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Fresh snow chart"
+      "friendly_name": "Massif fictif A Fresh snow chart"
      }
     },
-    "image.exemple_risk_map": {
-     "entity_id": "image.exemple_risk_map",
+    "image.fictif_a_risk_map": {
+     "entity_id": "image.fictif_a_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Risk map"
+      "friendly_name": "Massif fictif A Risk map"
      }
     },
-    "image.exemple_slope_rose": {
-     "entity_id": "image.exemple_slope_rose",
+    "image.fictif_a_slope_rose": {
+     "entity_id": "image.fictif_a_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Slope rose"
+      "friendly_name": "Massif fictif A Slope rose"
      }
     },
-    "image.exemple_snow_cover_map": {
-     "entity_id": "image.exemple_snow_cover_map",
+    "image.fictif_a_snow_cover_map": {
+     "entity_id": "image.fictif_a_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Snow cover map"
+      "friendly_name": "Massif fictif A Snow cover map"
      }
     },
-    "image.exemple_weather_overview": {
-     "entity_id": "image.exemple_weather_overview",
+    "image.fictif_a_weather_overview": {
+     "entity_id": "image.fictif_a_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Weather overview"
+      "friendly_name": "Massif fictif A Weather overview"
      }
     },
-    "sensor.exemple_avalanche_risk": {
-     "entity_id": "sensor.exemple_avalanche_risk",
+    "sensor.fictif_a_avalanche_risk": {
+     "entity_id": "sensor.fictif_a_avalanche_risk",
      "state": "4",
      "attributes": {
       "options": [
@@ -7206,11 +7206,11 @@ window.DEMO_GROUPS = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Massif fictif Avalanche risk"
+      "friendly_name": "Massif fictif A Avalanche risk"
      }
     },
-    "sensor.exemple_avalanche_risk_forecast": {
-     "entity_id": "sensor.exemple_avalanche_risk_forecast",
+    "sensor.fictif_a_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_a_avalanche_risk_forecast",
      "state": "3",
      "attributes": {
       "options": [
@@ -7229,11 +7229,11 @@ window.DEMO_GROUPS = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Massif fictif Avalanche risk forecast"
+      "friendly_name": "Massif fictif A Avalanche risk forecast"
      }
     },
-    "sensor.exemple_fresh_snow": {
-     "entity_id": "sensor.exemple_fresh_snow",
+    "sensor.fictif_a_fresh_snow": {
+     "entity_id": "sensor.fictif_a_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -7293,11 +7293,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Massif fictif Fresh snow"
+      "friendly_name": "Massif fictif A Fresh snow"
      }
     },
-    "sensor.exemple_north_snow_line": {
-     "entity_id": "sensor.exemple_north_snow_line",
+    "sensor.fictif_a_north_snow_line": {
+     "entity_id": "sensor.fictif_a_north_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -7321,21 +7321,21 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Massif fictif North snow line"
+      "friendly_name": "Massif fictif A North snow line"
      }
     },
-    "sensor.exemple_snow_quality": {
-     "entity_id": "sensor.exemple_snow_quality",
+    "sensor.fictif_a_snow_quality": {
+     "entity_id": "sensor.fictif_a_snow_quality",
      "state": "Enneigement :  Pour la saison, l’enneigement est excédentaire à toutes altitudes.",
      "attributes": {
       "texte_complet": "Enneigement : \nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude. \nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes. \nPrésence de grosses corniches et congères en haute montagne. \n\nQualité de la neige ce mardi :\n* En dessous de 2400 m  :\n  - dans les versants SE/S/SW : le matin, neige avec une croute non portante qui se ramollit progressivement en journée.\n  - ailleurs : la neige se tasse petit à petit, elle reste le plus souvent froide et légère.\n* Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Massif fictif Snow quality"
+      "friendly_name": "Massif fictif A Snow quality"
      }
     },
-    "sensor.exemple_snowpack_stability": {
-     "entity_id": "sensor.exemple_snowpack_stability",
+    "sensor.fictif_a_snowpack_stability": {
+     "entity_id": "sensor.fictif_a_snowpack_stability",
      "state": "Neige ventée",
      "attributes": {
       "titre": "Exemple fictif de démonstration, pas un bulletin réel : neige ventée sur une couche fragile.",
@@ -7356,11 +7356,11 @@ window.DEMO_GROUPS = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Massif fictif Snowpack stability"
+      "friendly_name": "Massif fictif A Snowpack stability"
      }
     },
-    "sensor.exemple_south_snow_line": {
-     "entity_id": "sensor.exemple_south_snow_line",
+    "sensor.fictif_a_south_snow_line": {
+     "entity_id": "sensor.fictif_a_south_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -7384,11 +7384,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Massif fictif South snow line"
+      "friendly_name": "Massif fictif A South snow line"
      }
     },
-    "sensor.exemple_weather": {
-     "entity_id": "sensor.exemple_weather",
+    "sensor.fictif_a_weather": {
+     "entity_id": "sensor.fictif_a_weather",
      "state": "Clair",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -7455,7 +7455,7 @@ window.DEMO_GROUPS = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Massif fictif Weather"
+      "friendly_name": "Massif fictif A Weather"
      }
     }
    },
@@ -7538,83 +7538,83 @@ window.DEMO_GROUPS = [
      "translation_key": "meteo",
      "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
     },
-    "image.haute_tarentaise_fresh_snow_chart": {
-     "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+    "image.fictif_perime_fresh_snow_chart": {
+     "entity_id": "image.fictif_perime_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_risk_map": {
-     "entity_id": "image.haute_tarentaise_risk_map",
+    "image.fictif_perime_risk_map": {
+     "entity_id": "image.fictif_perime_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_slope_rose": {
-     "entity_id": "image.haute_tarentaise_slope_rose",
+    "image.fictif_perime_slope_rose": {
+     "entity_id": "image.fictif_perime_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_snow_cover_map": {
-     "entity_id": "image.haute_tarentaise_snow_cover_map",
+    "image.fictif_perime_snow_cover_map": {
+     "entity_id": "image.fictif_perime_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_weather_overview": {
-     "entity_id": "image.haute_tarentaise_weather_overview",
+    "image.fictif_perime_weather_overview": {
+     "entity_id": "image.fictif_perime_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_avalanche_risk": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_avalanche_risk_forecast": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+    "sensor.fictif_perime_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_fresh_snow": {
-     "entity_id": "sensor.haute_tarentaise_fresh_snow",
+    "sensor.fictif_perime_fresh_snow": {
+     "entity_id": "sensor.fictif_perime_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_north_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_north_snow_line",
+    "sensor.fictif_perime_north_snow_line": {
+     "entity_id": "sensor.fictif_perime_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_snow_quality": {
-     "entity_id": "sensor.haute_tarentaise_snow_quality",
+    "sensor.fictif_perime_snow_quality": {
+     "entity_id": "sensor.fictif_perime_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_snowpack_stability": {
-     "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+    "sensor.fictif_perime_snowpack_stability": {
+     "entity_id": "sensor.fictif_perime_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_south_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_south_snow_line",
+    "sensor.fictif_perime_south_snow_line": {
+     "entity_id": "sensor.fictif_perime_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_weather": {
-     "entity_id": "sensor.haute_tarentaise_weather",
+    "sensor.fictif_perime_weather": {
+     "entity_id": "sensor.fictif_perime_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
     "image.chartreuse_fresh_snow_chart": {
      "entity_id": "image.chartreuse_fresh_snow_chart",
@@ -7694,83 +7694,83 @@ window.DEMO_GROUPS = [
      "translation_key": "meteo",
      "device_id": "e4062e087ae3c4007df4f369c6a5d2ca"
     },
-    "image.exemple_fresh_snow_chart": {
-     "entity_id": "image.exemple_fresh_snow_chart",
+    "image.fictif_a_fresh_snow_chart": {
+     "entity_id": "image.fictif_a_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_risk_map": {
-     "entity_id": "image.exemple_risk_map",
+    "image.fictif_a_risk_map": {
+     "entity_id": "image.fictif_a_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_slope_rose": {
-     "entity_id": "image.exemple_slope_rose",
+    "image.fictif_a_slope_rose": {
+     "entity_id": "image.fictif_a_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_snow_cover_map": {
-     "entity_id": "image.exemple_snow_cover_map",
+    "image.fictif_a_snow_cover_map": {
+     "entity_id": "image.fictif_a_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_weather_overview": {
-     "entity_id": "image.exemple_weather_overview",
+    "image.fictif_a_weather_overview": {
+     "entity_id": "image.fictif_a_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_avalanche_risk": {
-     "entity_id": "sensor.exemple_avalanche_risk",
+    "sensor.fictif_a_avalanche_risk": {
+     "entity_id": "sensor.fictif_a_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_avalanche_risk_forecast": {
-     "entity_id": "sensor.exemple_avalanche_risk_forecast",
+    "sensor.fictif_a_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_a_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_fresh_snow": {
-     "entity_id": "sensor.exemple_fresh_snow",
+    "sensor.fictif_a_fresh_snow": {
+     "entity_id": "sensor.fictif_a_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_north_snow_line": {
-     "entity_id": "sensor.exemple_north_snow_line",
+    "sensor.fictif_a_north_snow_line": {
+     "entity_id": "sensor.fictif_a_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_snow_quality": {
-     "entity_id": "sensor.exemple_snow_quality",
+    "sensor.fictif_a_snow_quality": {
+     "entity_id": "sensor.fictif_a_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_snowpack_stability": {
-     "entity_id": "sensor.exemple_snowpack_stability",
+    "sensor.fictif_a_snowpack_stability": {
+     "entity_id": "sensor.fictif_a_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_south_snow_line": {
-     "entity_id": "sensor.exemple_south_snow_line",
+    "sensor.fictif_a_south_snow_line": {
+     "entity_id": "sensor.fictif_a_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_weather": {
-     "entity_id": "sensor.exemple_weather",
+    "sensor.fictif_a_weather": {
+     "entity_id": "sensor.fictif_a_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     }
    },
    "devices": {
@@ -7779,9 +7779,9 @@ window.DEMO_GROUPS = [
      "name": "Mont-Blanc",
      "name_by_user": null
     },
-    "9748b6a83989ed460e4d17c2137f54e8": {
-     "id": "9748b6a83989ed460e4d17c2137f54e8",
-     "name": "Haute-Tarentaise",
+    "demo_fictif_perime": {
+     "id": "demo_fictif_perime",
+     "name": "Massif fictif périmé",
      "name_by_user": null
     },
     "e4062e087ae3c4007df4f369c6a5d2ca": {
@@ -7789,9 +7789,9 @@ window.DEMO_GROUPS = [
      "name": "Chartreuse",
      "name_by_user": null
     },
-    "demo_exemple": {
-     "id": "demo_exemple",
-     "name": "Massif fictif",
+    "demo_fictif_a": {
+     "id": "demo_fictif_a",
+     "name": "Massif fictif A",
      "name_by_user": null
     }
    },
@@ -7809,11 +7809,11 @@ window.DEMO_GROUPS = [
   "config": {
    "entities": [
     "sensor.mont_blanc_avalanche_risk",
-    "sensor.exemple_avalanche_risk",
-    "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_a_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk",
     "sensor.cinto_rotondo_avalanche_risk",
     "sensor.haute_bigorre_avalanche_risk",
-    "sensor.couserans_avalanche_risk",
+    "sensor.fictif_b_avalanche_risk",
     "sensor.andorre_avalanche_risk"
    ]
   },
@@ -8151,43 +8151,43 @@ window.DEMO_GROUPS = [
       "friendly_name": "Mont-Blanc Weather"
      }
     },
-    "image.exemple_fresh_snow_chart": {
-     "entity_id": "image.exemple_fresh_snow_chart",
+    "image.fictif_a_fresh_snow_chart": {
+     "entity_id": "image.fictif_a_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Fresh snow chart"
+      "friendly_name": "Massif fictif A Fresh snow chart"
      }
     },
-    "image.exemple_risk_map": {
-     "entity_id": "image.exemple_risk_map",
+    "image.fictif_a_risk_map": {
+     "entity_id": "image.fictif_a_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Risk map"
+      "friendly_name": "Massif fictif A Risk map"
      }
     },
-    "image.exemple_slope_rose": {
-     "entity_id": "image.exemple_slope_rose",
+    "image.fictif_a_slope_rose": {
+     "entity_id": "image.fictif_a_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Slope rose"
+      "friendly_name": "Massif fictif A Slope rose"
      }
     },
-    "image.exemple_snow_cover_map": {
-     "entity_id": "image.exemple_snow_cover_map",
+    "image.fictif_a_snow_cover_map": {
+     "entity_id": "image.fictif_a_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Snow cover map"
+      "friendly_name": "Massif fictif A Snow cover map"
      }
     },
-    "image.exemple_weather_overview": {
-     "entity_id": "image.exemple_weather_overview",
+    "image.fictif_a_weather_overview": {
+     "entity_id": "image.fictif_a_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Massif fictif Weather overview"
+      "friendly_name": "Massif fictif A Weather overview"
      }
     },
-    "sensor.exemple_avalanche_risk": {
-     "entity_id": "sensor.exemple_avalanche_risk",
+    "sensor.fictif_a_avalanche_risk": {
+     "entity_id": "sensor.fictif_a_avalanche_risk",
      "state": "4",
      "attributes": {
       "options": [
@@ -8233,11 +8233,11 @@ window.DEMO_GROUPS = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Massif fictif Avalanche risk"
+      "friendly_name": "Massif fictif A Avalanche risk"
      }
     },
-    "sensor.exemple_avalanche_risk_forecast": {
-     "entity_id": "sensor.exemple_avalanche_risk_forecast",
+    "sensor.fictif_a_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_a_avalanche_risk_forecast",
      "state": "3",
      "attributes": {
       "options": [
@@ -8256,11 +8256,11 @@ window.DEMO_GROUPS = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Massif fictif Avalanche risk forecast"
+      "friendly_name": "Massif fictif A Avalanche risk forecast"
      }
     },
-    "sensor.exemple_fresh_snow": {
-     "entity_id": "sensor.exemple_fresh_snow",
+    "sensor.fictif_a_fresh_snow": {
+     "entity_id": "sensor.fictif_a_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -8320,11 +8320,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Massif fictif Fresh snow"
+      "friendly_name": "Massif fictif A Fresh snow"
      }
     },
-    "sensor.exemple_north_snow_line": {
-     "entity_id": "sensor.exemple_north_snow_line",
+    "sensor.fictif_a_north_snow_line": {
+     "entity_id": "sensor.fictif_a_north_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -8348,21 +8348,21 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Massif fictif North snow line"
+      "friendly_name": "Massif fictif A North snow line"
      }
     },
-    "sensor.exemple_snow_quality": {
-     "entity_id": "sensor.exemple_snow_quality",
+    "sensor.fictif_a_snow_quality": {
+     "entity_id": "sensor.fictif_a_snow_quality",
      "state": "Enneigement :  Pour la saison, l’enneigement est excédentaire à toutes altitudes.",
      "attributes": {
       "texte_complet": "Enneigement : \nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude. \nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes. \nPrésence de grosses corniches et congères en haute montagne. \n\nQualité de la neige ce mardi :\n* En dessous de 2400 m  :\n  - dans les versants SE/S/SW : le matin, neige avec une croute non portante qui se ramollit progressivement en journée.\n  - ailleurs : la neige se tasse petit à petit, elle reste le plus souvent froide et légère.\n* Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Massif fictif Snow quality"
+      "friendly_name": "Massif fictif A Snow quality"
      }
     },
-    "sensor.exemple_snowpack_stability": {
-     "entity_id": "sensor.exemple_snowpack_stability",
+    "sensor.fictif_a_snowpack_stability": {
+     "entity_id": "sensor.fictif_a_snowpack_stability",
      "state": "Neige ventée",
      "attributes": {
       "titre": "Exemple fictif de démonstration, pas un bulletin réel : neige ventée sur une couche fragile.",
@@ -8383,11 +8383,11 @@ window.DEMO_GROUPS = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Massif fictif Snowpack stability"
+      "friendly_name": "Massif fictif A Snowpack stability"
      }
     },
-    "sensor.exemple_south_snow_line": {
-     "entity_id": "sensor.exemple_south_snow_line",
+    "sensor.fictif_a_south_snow_line": {
+     "entity_id": "sensor.fictif_a_south_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -8411,11 +8411,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Massif fictif South snow line"
+      "friendly_name": "Massif fictif A South snow line"
      }
     },
-    "sensor.exemple_weather": {
-     "entity_id": "sensor.exemple_weather",
+    "sensor.fictif_a_weather": {
+     "entity_id": "sensor.fictif_a_weather",
      "state": "Clair",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -8482,46 +8482,46 @@ window.DEMO_GROUPS = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Massif fictif Weather"
+      "friendly_name": "Massif fictif A Weather"
      }
     },
-    "image.haute_tarentaise_fresh_snow_chart": {
-     "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+    "image.fictif_perime_fresh_snow_chart": {
+     "entity_id": "image.fictif_perime_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Fresh snow chart"
+      "friendly_name": "Massif fictif périmé Fresh snow chart"
      }
     },
-    "image.haute_tarentaise_risk_map": {
-     "entity_id": "image.haute_tarentaise_risk_map",
+    "image.fictif_perime_risk_map": {
+     "entity_id": "image.fictif_perime_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Risk map"
+      "friendly_name": "Massif fictif périmé Risk map"
      }
     },
-    "image.haute_tarentaise_slope_rose": {
-     "entity_id": "image.haute_tarentaise_slope_rose",
+    "image.fictif_perime_slope_rose": {
+     "entity_id": "image.fictif_perime_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Slope rose"
+      "friendly_name": "Massif fictif périmé Slope rose"
      }
     },
-    "image.haute_tarentaise_snow_cover_map": {
-     "entity_id": "image.haute_tarentaise_snow_cover_map",
+    "image.fictif_perime_snow_cover_map": {
+     "entity_id": "image.fictif_perime_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Snow cover map"
+      "friendly_name": "Massif fictif périmé Snow cover map"
      }
     },
-    "image.haute_tarentaise_weather_overview": {
-     "entity_id": "image.haute_tarentaise_weather_overview",
+    "image.fictif_perime_weather_overview": {
+     "entity_id": "image.fictif_perime_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Haute-Tarentaise Weather overview"
+      "friendly_name": "Massif fictif périmé Weather overview"
      }
     },
-    "sensor.haute_tarentaise_avalanche_risk": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk",
      "state": "2",
      "attributes": {
       "options": [
@@ -8569,11 +8569,11 @@ window.DEMO_GROUPS = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Haute-Tarentaise Avalanche risk"
+      "friendly_name": "Massif fictif périmé Avalanche risk"
      }
     },
-    "sensor.haute_tarentaise_avalanche_risk_forecast": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+    "sensor.fictif_perime_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk_forecast",
      "state": "2",
      "attributes": {
       "options": [
@@ -8592,11 +8592,11 @@ window.DEMO_GROUPS = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Haute-Tarentaise Avalanche risk forecast"
+      "friendly_name": "Massif fictif périmé Avalanche risk forecast"
      }
     },
-    "sensor.haute_tarentaise_fresh_snow": {
-     "entity_id": "sensor.haute_tarentaise_fresh_snow",
+    "sensor.fictif_perime_fresh_snow": {
+     "entity_id": "sensor.fictif_perime_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -8656,11 +8656,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Haute-Tarentaise Fresh snow"
+      "friendly_name": "Massif fictif périmé Fresh snow"
      }
     },
-    "sensor.haute_tarentaise_north_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_north_snow_line",
+    "sensor.fictif_perime_north_snow_line": {
+     "entity_id": "sensor.fictif_perime_north_snow_line",
      "state": "1300",
      "attributes": {
       "state_class": "measurement",
@@ -8684,24 +8684,24 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haute-Tarentaise North snow line"
+      "friendly_name": "Massif fictif périmé North snow line"
      }
     },
-    "sensor.haute_tarentaise_snow_quality": {
-     "entity_id": "sensor.haute_tarentaise_snow_quality",
+    "sensor.fictif_perime_snow_quality": {
+     "entity_id": "sensor.fictif_perime_snow_quality",
      "state": "Enneigement : globalement très bon pour la saison à toutes altitudes.",
      "attributes": {
       "texte_complet": "Enneigement : globalement très bon pour la saison à toutes altitudes.\n\nLimite skiable : dès 1500/1600m pour trouver un enneigement faible mais continu. 1800 m pour trouver une épaisseur conséquente . \n \nQualité de la neige : neige croutée le matin jusqu'à assez haute altitude en plein sud, encore généralement poudreuse en secteur nord.\nAu-dessus de la croute la neige va rester froide et toujours profonde dans les secteurs à l'abri du vent, plus dense et mieux portante dans les nombreux secteurs d'altitude qui ont été exposés au vent. Les crêtes et haut de pentes sont même parfois un peu dégarnis par le vent, notamment dans les secteurs frontaliers.\nSous le soleil, les pentes sud éventuellement croutées au matin vont ramollir en journée.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Haute-Tarentaise Snow quality"
+      "friendly_name": "Massif fictif périmé Snow quality"
      }
     },
-    "sensor.haute_tarentaise_snowpack_stability": {
-     "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+    "sensor.fictif_perime_snowpack_stability": {
+     "entity_id": "sensor.fictif_perime_snowpack_stability",
      "state": "Neige ventée",
      "attributes": {
-      "titre": "Stabilisation en cours avec humidification puis regel en sud et neige toujours bien froide en Nord.",
+      "titre": "Exemple fictif de démonstration, pas un bulletin réel : bulletin périmé.",
       "texte": "Déclenchements provoqués :  il reste de rares plaques friables en neige ventée au-dessus de 1800 m (limite des arbres). Ces plaques, encore parfois facilement déclenchables, se situent souvent sous les ruptures de pente,  souvent loin des crêtes car le vent s'est engouffré dans les cols/vallons et a plutôt fait des accumulations en milieu voir bas de pente. Les cassures restent généralement modérées, 20-30 cm, donnant des avalanches de taille petite (1) à moyenne (2). Observables : accumulations, fissure devant les skis, neige soudainement plus dense ou dure, traces de transport par le vent. De plus, au-delà de 2800 m, une couche fragile persistante (grains anguleux) est présente à la base du manteau neigeux,  en secteur nord. Cette couche semble désormais difficilement sollicitable par des skieurs étant donné la profondeur du manteau neigeux. Cependant, en cas de déclenchement (via un départ en cascade par exemple), l'avalanche qui en résulte sera grande (taille 3) avec une cassure pouvant atteindre plusieurs mètres.   Départs spontanés : -rares avalanches de glissement (plaque de fond), plutôt sous 2500 m mais parfois plus haut en sud. Uniquement sur terrain raide propice : herbe ou dalles rocheuses. Max taille 2. - rares petits départs ponctuels dès la mi-journée sous les rochers chauffés par le soleil dans les pentes raides  (boulettes ou taille 1 au pire). Autres :  - corniches toutes récentes et par endroit déjà assez imposantes qui pourraient céder à votre passage.",
       "last_update": "2026-11-30T16:00:00",
       "situations": [
@@ -8715,11 +8715,11 @@ window.DEMO_GROUPS = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Haute-Tarentaise Snowpack stability"
+      "friendly_name": "Massif fictif périmé Snowpack stability"
      }
     },
-    "sensor.haute_tarentaise_south_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_south_snow_line",
+    "sensor.fictif_perime_south_snow_line": {
+     "entity_id": "sensor.fictif_perime_south_snow_line",
      "state": "1500",
      "attributes": {
       "state_class": "measurement",
@@ -8743,11 +8743,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Haute-Tarentaise South snow line"
+      "friendly_name": "Massif fictif périmé South snow line"
      }
     },
-    "sensor.haute_tarentaise_weather": {
-     "entity_id": "sensor.haute_tarentaise_weather",
+    "sensor.fictif_perime_weather": {
+     "entity_id": "sensor.fictif_perime_weather",
      "state": "Clair",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -8814,7 +8814,7 @@ window.DEMO_GROUPS = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Haute-Tarentaise Weather"
+      "friendly_name": "Massif fictif périmé Weather"
      }
     },
     "image.cinto_rotondo_fresh_snow_chart": {
@@ -9465,43 +9465,43 @@ window.DEMO_GROUPS = [
       "friendly_name": "Haute-Bigorre Weather"
      }
     },
-    "image.couserans_fresh_snow_chart": {
-     "entity_id": "image.couserans_fresh_snow_chart",
+    "image.fictif_b_fresh_snow_chart": {
+     "entity_id": "image.fictif_b_fresh_snow_chart",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Couserans Fresh snow chart"
+      "friendly_name": "Massif fictif B Fresh snow chart"
      }
     },
-    "image.couserans_risk_map": {
-     "entity_id": "image.couserans_risk_map",
+    "image.fictif_b_risk_map": {
+     "entity_id": "image.fictif_b_risk_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Couserans Risk map"
+      "friendly_name": "Massif fictif B Risk map"
      }
     },
-    "image.couserans_slope_rose": {
-     "entity_id": "image.couserans_slope_rose",
+    "image.fictif_b_slope_rose": {
+     "entity_id": "image.fictif_b_slope_rose",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Couserans Slope rose"
+      "friendly_name": "Massif fictif B Slope rose"
      }
     },
-    "image.couserans_snow_cover_map": {
-     "entity_id": "image.couserans_snow_cover_map",
+    "image.fictif_b_snow_cover_map": {
+     "entity_id": "image.fictif_b_snow_cover_map",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Couserans Snow cover map"
+      "friendly_name": "Massif fictif B Snow cover map"
      }
     },
-    "image.couserans_weather_overview": {
-     "entity_id": "image.couserans_weather_overview",
+    "image.fictif_b_weather_overview": {
+     "entity_id": "image.fictif_b_weather_overview",
      "state": "2026-11-30T15:00:00+00:00",
      "attributes": {
-      "friendly_name": "Couserans Weather overview"
+      "friendly_name": "Massif fictif B Weather overview"
      }
     },
-    "sensor.couserans_avalanche_risk": {
-     "entity_id": "sensor.couserans_avalanche_risk",
+    "sensor.fictif_b_avalanche_risk": {
+     "entity_id": "sensor.fictif_b_avalanche_risk",
      "state": "1",
      "attributes": {
       "options": [
@@ -9541,11 +9541,11 @@ window.DEMO_GROUPS = [
       "pentes_commentaire": "",
       "device_class": "enum",
       "icon": "mdi:alert",
-      "friendly_name": "Couserans Avalanche risk"
+      "friendly_name": "Massif fictif B Avalanche risk"
      }
     },
-    "sensor.couserans_avalanche_risk_forecast": {
-     "entity_id": "sensor.couserans_avalanche_risk_forecast",
+    "sensor.fictif_b_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_b_avalanche_risk_forecast",
      "state": "1",
      "attributes": {
       "options": [
@@ -9564,11 +9564,11 @@ window.DEMO_GROUPS = [
       "last_update": "2026-11-30T16:00:00",
       "device_class": "enum",
       "icon": "mdi:alert-outline",
-      "friendly_name": "Couserans Avalanche risk forecast"
+      "friendly_name": "Massif fictif B Avalanche risk forecast"
      }
     },
-    "sensor.couserans_fresh_snow": {
-     "entity_id": "sensor.couserans_fresh_snow",
+    "sensor.fictif_b_fresh_snow": {
+     "entity_id": "sensor.fictif_b_fresh_snow",
      "state": "0",
      "attributes": {
       "state_class": "measurement",
@@ -9628,11 +9628,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "cm",
       "device_class": "distance",
       "icon": "mdi:weather-snowy-heavy",
-      "friendly_name": "Couserans Fresh snow"
+      "friendly_name": "Massif fictif B Fresh snow"
      }
     },
-    "sensor.couserans_north_snow_line": {
-     "entity_id": "sensor.couserans_north_snow_line",
+    "sensor.fictif_b_north_snow_line": {
+     "entity_id": "sensor.fictif_b_north_snow_line",
      "state": "1400",
      "attributes": {
       "state_class": "measurement",
@@ -9656,21 +9656,21 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Couserans North snow line"
+      "friendly_name": "Massif fictif B North snow line"
      }
     },
-    "sensor.couserans_snow_quality": {
-     "entity_id": "sensor.couserans_snow_quality",
+    "sensor.fictif_b_snow_quality": {
+     "entity_id": "sensor.fictif_b_snow_quality",
      "state": "Enneigement : Débutant vers 1500/1600 m en versants nord, mais remontant progressivement au delà de 2000 m en plein soleil  Qualité de la neige : Manteau neigeux regelé en surface ou croûté dans quasiment toute les o… (suite dans l'attribut texte_complet)",
      "attributes": {
       "texte_complet": "Enneigement : Débutant vers 1500/1600 m en versants nord, mais remontant progressivement au delà de 2000 m en plein soleil\n\nQualité de la neige : Manteau neigeux regelé en surface ou croûté dans quasiment toute les orientations en matinée ( non portant en versant nord ) , sauf eventuellement en haute montagne au delà de 2300/2400 m sur le fond de chaîne. Evolution en neige humide et meuble pleine sud, puis progressivement dans d'autres versants l'après-midi sous le ciel couvert.",
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:snowflake-variant",
-      "friendly_name": "Couserans Snow quality"
+      "friendly_name": "Massif fictif B Snow quality"
      }
     },
-    "sensor.couserans_snowpack_stability": {
-     "entity_id": "sensor.couserans_snowpack_stability",
+    "sensor.fictif_b_snowpack_stability": {
+     "entity_id": "sensor.fictif_b_snowpack_stability",
      "state": "Pas de situation avalancheuse typique prédominante",
      "attributes": {
       "titre": "Exemple fictif de démonstration, pas un bulletin réel : un massif de plus pour la liste.",
@@ -9683,11 +9683,11 @@ window.DEMO_GROUPS = [
        }
       ],
       "icon": "mdi:layers",
-      "friendly_name": "Couserans Snowpack stability"
+      "friendly_name": "Massif fictif B Snowpack stability"
      }
     },
-    "sensor.couserans_south_snow_line": {
-     "entity_id": "sensor.couserans_south_snow_line",
+    "sensor.fictif_b_south_snow_line": {
+     "entity_id": "sensor.fictif_b_south_snow_line",
      "state": "1600",
      "attributes": {
       "state_class": "measurement",
@@ -9711,11 +9711,11 @@ window.DEMO_GROUPS = [
       "unit_of_measurement": "m",
       "device_class": "distance",
       "icon": "mdi:snowflake",
-      "friendly_name": "Couserans South snow line"
+      "friendly_name": "Massif fictif B South snow line"
      }
     },
-    "sensor.couserans_weather": {
-     "entity_id": "sensor.couserans_weather",
+    "sensor.fictif_b_weather": {
+     "entity_id": "sensor.fictif_b_weather",
      "state": "Couvert",
      "attributes": {
       "date_echeance": "2026-12-01T18:00:00",
@@ -9782,7 +9782,7 @@ window.DEMO_GROUPS = [
       ],
       "last_update": "2026-11-30T16:00:00",
       "icon": "mdi:weather-windy",
-      "friendly_name": "Couserans Weather"
+      "friendly_name": "Massif fictif B Weather"
      }
     },
     "image.andorre_fresh_snow_chart": {
@@ -9972,161 +9972,161 @@ window.DEMO_GROUPS = [
      "translation_key": "meteo",
      "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
     },
-    "image.exemple_fresh_snow_chart": {
-     "entity_id": "image.exemple_fresh_snow_chart",
+    "image.fictif_a_fresh_snow_chart": {
+     "entity_id": "image.fictif_a_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_risk_map": {
-     "entity_id": "image.exemple_risk_map",
+    "image.fictif_a_risk_map": {
+     "entity_id": "image.fictif_a_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_slope_rose": {
-     "entity_id": "image.exemple_slope_rose",
+    "image.fictif_a_slope_rose": {
+     "entity_id": "image.fictif_a_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_snow_cover_map": {
-     "entity_id": "image.exemple_snow_cover_map",
+    "image.fictif_a_snow_cover_map": {
+     "entity_id": "image.fictif_a_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.exemple_weather_overview": {
-     "entity_id": "image.exemple_weather_overview",
+    "image.fictif_a_weather_overview": {
+     "entity_id": "image.fictif_a_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_avalanche_risk": {
-     "entity_id": "sensor.exemple_avalanche_risk",
+    "sensor.fictif_a_avalanche_risk": {
+     "entity_id": "sensor.fictif_a_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_avalanche_risk_forecast": {
-     "entity_id": "sensor.exemple_avalanche_risk_forecast",
+    "sensor.fictif_a_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_a_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_fresh_snow": {
-     "entity_id": "sensor.exemple_fresh_snow",
+    "sensor.fictif_a_fresh_snow": {
+     "entity_id": "sensor.fictif_a_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_north_snow_line": {
-     "entity_id": "sensor.exemple_north_snow_line",
+    "sensor.fictif_a_north_snow_line": {
+     "entity_id": "sensor.fictif_a_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_snow_quality": {
-     "entity_id": "sensor.exemple_snow_quality",
+    "sensor.fictif_a_snow_quality": {
+     "entity_id": "sensor.fictif_a_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_snowpack_stability": {
-     "entity_id": "sensor.exemple_snowpack_stability",
+    "sensor.fictif_a_snowpack_stability": {
+     "entity_id": "sensor.fictif_a_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_south_snow_line": {
-     "entity_id": "sensor.exemple_south_snow_line",
+    "sensor.fictif_a_south_snow_line": {
+     "entity_id": "sensor.fictif_a_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "sensor.exemple_weather": {
-     "entity_id": "sensor.exemple_weather",
+    "sensor.fictif_a_weather": {
+     "entity_id": "sensor.fictif_a_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "demo_exemple"
+     "device_id": "demo_fictif_a"
     },
-    "image.haute_tarentaise_fresh_snow_chart": {
-     "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+    "image.fictif_perime_fresh_snow_chart": {
+     "entity_id": "image.fictif_perime_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_risk_map": {
-     "entity_id": "image.haute_tarentaise_risk_map",
+    "image.fictif_perime_risk_map": {
+     "entity_id": "image.fictif_perime_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_slope_rose": {
-     "entity_id": "image.haute_tarentaise_slope_rose",
+    "image.fictif_perime_slope_rose": {
+     "entity_id": "image.fictif_perime_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_snow_cover_map": {
-     "entity_id": "image.haute_tarentaise_snow_cover_map",
+    "image.fictif_perime_snow_cover_map": {
+     "entity_id": "image.fictif_perime_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "image.haute_tarentaise_weather_overview": {
-     "entity_id": "image.haute_tarentaise_weather_overview",
+    "image.fictif_perime_weather_overview": {
+     "entity_id": "image.fictif_perime_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_avalanche_risk": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+    "sensor.fictif_perime_avalanche_risk": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_avalanche_risk_forecast": {
-     "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+    "sensor.fictif_perime_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_perime_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_fresh_snow": {
-     "entity_id": "sensor.haute_tarentaise_fresh_snow",
+    "sensor.fictif_perime_fresh_snow": {
+     "entity_id": "sensor.fictif_perime_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_north_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_north_snow_line",
+    "sensor.fictif_perime_north_snow_line": {
+     "entity_id": "sensor.fictif_perime_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_snow_quality": {
-     "entity_id": "sensor.haute_tarentaise_snow_quality",
+    "sensor.fictif_perime_snow_quality": {
+     "entity_id": "sensor.fictif_perime_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_snowpack_stability": {
-     "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+    "sensor.fictif_perime_snowpack_stability": {
+     "entity_id": "sensor.fictif_perime_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_south_snow_line": {
-     "entity_id": "sensor.haute_tarentaise_south_snow_line",
+    "sensor.fictif_perime_south_snow_line": {
+     "entity_id": "sensor.fictif_perime_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
-    "sensor.haute_tarentaise_weather": {
-     "entity_id": "sensor.haute_tarentaise_weather",
+    "sensor.fictif_perime_weather": {
+     "entity_id": "sensor.fictif_perime_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "9748b6a83989ed460e4d17c2137f54e8"
+     "device_id": "demo_fictif_perime"
     },
     "image.cinto_rotondo_fresh_snow_chart": {
      "entity_id": "image.cinto_rotondo_fresh_snow_chart",
@@ -10284,83 +10284,83 @@ window.DEMO_GROUPS = [
      "translation_key": "meteo",
      "device_id": "5f5a181844e62b074e5a5f5d0c5eac12"
     },
-    "image.couserans_fresh_snow_chart": {
-     "entity_id": "image.couserans_fresh_snow_chart",
+    "image.fictif_b_fresh_snow_chart": {
+     "entity_id": "image.fictif_b_fresh_snow_chart",
      "platform": "meteofrance_montagne",
      "translation_key": "graphe_neige_fraiche",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "image.couserans_risk_map": {
-     "entity_id": "image.couserans_risk_map",
+    "image.fictif_b_risk_map": {
+     "entity_id": "image.fictif_b_risk_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_risques",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "image.couserans_slope_rose": {
-     "entity_id": "image.couserans_slope_rose",
+    "image.fictif_b_slope_rose": {
+     "entity_id": "image.fictif_b_slope_rose",
      "platform": "meteofrance_montagne",
      "translation_key": "rose_pentes",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "image.couserans_snow_cover_map": {
-     "entity_id": "image.couserans_snow_cover_map",
+    "image.fictif_b_snow_cover_map": {
+     "entity_id": "image.fictif_b_snow_cover_map",
      "platform": "meteofrance_montagne",
      "translation_key": "montagne_enneigement",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "image.couserans_weather_overview": {
-     "entity_id": "image.couserans_weather_overview",
+    "image.fictif_b_weather_overview": {
+     "entity_id": "image.fictif_b_weather_overview",
      "platform": "meteofrance_montagne",
      "translation_key": "apercu_meteo",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_avalanche_risk": {
-     "entity_id": "sensor.couserans_avalanche_risk",
+    "sensor.fictif_b_avalanche_risk": {
+     "entity_id": "sensor.fictif_b_avalanche_risk",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_max",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_avalanche_risk_forecast": {
-     "entity_id": "sensor.couserans_avalanche_risk_forecast",
+    "sensor.fictif_b_avalanche_risk_forecast": {
+     "entity_id": "sensor.fictif_b_avalanche_risk_forecast",
      "platform": "meteofrance_montagne",
      "translation_key": "risque_prevision",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_fresh_snow": {
-     "entity_id": "sensor.couserans_fresh_snow",
+    "sensor.fictif_b_fresh_snow": {
+     "entity_id": "sensor.fictif_b_fresh_snow",
      "platform": "meteofrance_montagne",
      "translation_key": "neige_fraiche",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_north_snow_line": {
-     "entity_id": "sensor.couserans_north_snow_line",
+    "sensor.fictif_b_north_snow_line": {
+     "entity_id": "sensor.fictif_b_north_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_nord",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_snow_quality": {
-     "entity_id": "sensor.couserans_snow_quality",
+    "sensor.fictif_b_snow_quality": {
+     "entity_id": "sensor.fictif_b_snow_quality",
      "platform": "meteofrance_montagne",
      "translation_key": "qualite_neige",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_snowpack_stability": {
-     "entity_id": "sensor.couserans_snowpack_stability",
+    "sensor.fictif_b_snowpack_stability": {
+     "entity_id": "sensor.fictif_b_snowpack_stability",
      "platform": "meteofrance_montagne",
      "translation_key": "stabilite",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_south_snow_line": {
-     "entity_id": "sensor.couserans_south_snow_line",
+    "sensor.fictif_b_south_snow_line": {
+     "entity_id": "sensor.fictif_b_south_snow_line",
      "platform": "meteofrance_montagne",
      "translation_key": "enneigement_sud",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
-    "sensor.couserans_weather": {
-     "entity_id": "sensor.couserans_weather",
+    "sensor.fictif_b_weather": {
+     "entity_id": "sensor.fictif_b_weather",
      "platform": "meteofrance_montagne",
      "translation_key": "meteo",
-     "device_id": "demo_couserans"
+     "device_id": "demo_fictif_b"
     },
     "image.andorre_fresh_snow_chart": {
      "entity_id": "image.andorre_fresh_snow_chart",
@@ -10447,14 +10447,14 @@ window.DEMO_GROUPS = [
      "name": "Mont-Blanc",
      "name_by_user": null
     },
-    "demo_exemple": {
-     "id": "demo_exemple",
-     "name": "Massif fictif",
+    "demo_fictif_a": {
+     "id": "demo_fictif_a",
+     "name": "Massif fictif A",
      "name_by_user": null
     },
-    "9748b6a83989ed460e4d17c2137f54e8": {
-     "id": "9748b6a83989ed460e4d17c2137f54e8",
-     "name": "Haute-Tarentaise",
+    "demo_fictif_perime": {
+     "id": "demo_fictif_perime",
+     "name": "Massif fictif périmé",
      "name_by_user": null
     },
     "e52a818703f28111b93ccfc609dbbbba": {
@@ -10467,9 +10467,9 @@ window.DEMO_GROUPS = [
      "name": "Haute-Bigorre",
      "name_by_user": null
     },
-    "demo_couserans": {
-     "id": "demo_couserans",
-     "name": "Couserans",
+    "demo_fictif_b": {
+     "id": "demo_fictif_b",
+     "name": "Massif fictif B",
      "name_by_user": null
     },
     "demo_andorre": {
