@@ -129,20 +129,48 @@ def test_synthetic_cases_show_what_they_say() -> None:
 def test_every_invented_bulletin_says_so_on_the_card() -> None:
     for key in ("risk-4", "risk-5", "problems", "drizzle", "long-labels"):
         assert GENERATOR.INVENTED.replace("'", "&#39;") in draw(key), key
+        [massif] = read(key)
+        assert massif["attributes"]["massif"].startswith("Massif fictif"), key
 
 
-@pytest.mark.parametrize("key", ["tabs", "list", "long-labels"])
+# The massifs of the capture, and Andorra, whose message is a recorded one.
+REAL_NAMES = {
+    "Mont-Blanc", "Haute-Tarentaise", "Chartreuse", "Cinto Rotondo",
+    "Haute-Bigorre", "Andorre",
+}
+
+
+def _captured_states() -> dict[str, dict]:
+    path = GENERATOR.CAPTURE / "states.json"
+    states = {}
+    for state in json.loads(path.read_text(encoding="utf-8")):
+        state["attributes"].pop("entity_picture", None)
+        states[state["entity_id"]] = state
+    return states
+
+
+CAPTURED = _captured_states()
+
+
+@pytest.mark.parametrize("key", [*CASES, *GROUPS])
 def test_an_invented_massif_never_bears_a_real_name(key: str) -> None:
-    """A real name next to an invented level would pass for a bulletin."""
-    captured = {
-        "Mont-Blanc", "Chartreuse", "Cinto Rotondo", "Haute-Bigorre", "Andorre",
-    }
-    for massif in read(key):
-        attrs = massif["attributes"]
-        if not attrs["massif"].startswith("Massif fictif"):
-            title = (attrs.get("stability") or {}).get("title") or ""
-            assert attrs["massif"] in captured, attrs["massif"]
-            assert GENERATOR.INVENTED not in title, attrs["massif"]
+    """A real name next to an invented value would pass for a bulletin: under
+    such a name, a state is the captured one, or holds no bulletin at all."""
+    hass = (CASES | GROUPS)[key]["hass"]
+    for entity_id, state in hass["states"].items():
+        device = hass["devices"][hass["entities"][entity_id]["device_id"]]
+        name = device["name"]
+        if name.startswith("Massif fictif"):
+            continue
+        assert name in REAL_NAMES, name
+        if state["state"] in ("unknown", "unavailable"):
+            assert set(state["attributes"]) <= {
+                "friendly_name", "hors_saison", "message",
+            }, f"{name}: {entity_id}"
+            message = state["attributes"].get("message", "")
+            assert message in ("", GENERATOR.ANDORRA_MESSAGE), name
+        else:
+            assert state == CAPTURED.get(entity_id), f"{name}: {entity_id}"
 
 
 def test_groups_hold_several_massifs() -> None:

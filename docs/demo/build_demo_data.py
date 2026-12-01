@@ -249,8 +249,17 @@ def demo(
 # ── Synthetic massifs ────────────────────────────────────────────────────────
 
 
+def invented_massif(source: str, letter: str, text: str) -> Massif:
+    """A captured massif under an invented name, for a bulletin with invented
+    values: a real name would let it pass for a bulletin."""
+    massif = Massif(source).renamed(
+        f"fictif_{letter.lower()}", f"Massif fictif {letter}"
+    )
+    return massif.invented(text)
+
+
 def high_danger() -> Massif:
-    massif = Massif("mont_blanc").invented("neige ventée sur une couche fragile.")
+    massif = invented_massif("mont_blanc", "A", "neige ventée sur une couche fragile.")
     massif.danger((3, "<2200m", None), (4, ">2200m", None))
     massif.slopes("N", "NE", "E", "SE", "NW")
     massif.attrs().update({
@@ -272,7 +281,7 @@ def high_danger() -> Massif:
 
 
 def very_high_danger() -> Massif:
-    massif = Massif("haute_tarentaise").invented("ouest et est du massif.")
+    massif = invented_massif("haute_tarentaise", "C", "ouest et est du massif.")
     massif.danger((3, "O", None), (5, "E", 4))
     massif.slopes("N", "NE", "E", "SE", "S", "SW", "W", "NW")
     massif.attrs()["avis"] = "AVIS DE TRÈS FORT RISQUE D'AVALANCHE"
@@ -282,7 +291,7 @@ def very_high_danger() -> Massif:
 
 def all_problems() -> Massif:
     """Every avalanche problem of the bulletin, one twice, one unknown."""
-    massif = Massif("cinto_rotondo").invented("toutes les situations.")
+    massif = invented_massif("cinto_rotondo", "D", "toutes les situations.")
     massif.danger((2, "<1900m", None), (3, ">1900m", None))
     return massif.problems(1, 2, 3, 4, 5, 6, 6, 7)
 
@@ -290,7 +299,7 @@ def all_problems() -> Massif:
 def drizzle() -> Massif:
     """The weather codes the 2026 specification added: drizzle, freezing
     drizzle and few snow showers."""
-    massif = Massif("chartreuse").invented("bruine et rares averses de neige.")
+    massif = invented_massif("chartreuse", "E", "bruine et rares averses de neige.")
     return massif.weather(
         (40, 1900, 1500, (10, "Vrb"), (30, "SO")),
         (49, 1700, 1300, (10, "Vrb"), (35, "O")),
@@ -319,15 +328,9 @@ def long_labels() -> Massif:
     )
 
 
-def fictitious_high() -> Massif:
-    return high_danger().renamed("fictif_a", "Massif fictif A")
-
-
 def one_more() -> Massif:
     """A captured bulletin under an invented name, to lengthen the list."""
-    return Massif("haute_bigorre").renamed("fictif_b", "Massif fictif B").invented(
-        "un massif de plus pour la liste."
-    )
+    return invented_massif("haute_bigorre", "B", "un massif de plus pour la liste.")
 
 
 def andorra() -> Massif:
@@ -427,11 +430,11 @@ def groups() -> list[dict[str, Any]]:
         Massif("mont_blanc"),
         fictitious_past(),
         Massif("chartreuse"),
-        fictitious_high(),
+        high_danger(),
     ]
     many = [
         Massif("mont_blanc"),
-        fictitious_high(),
+        high_danger(),
         fictitious_past(),
         Massif("cinto_rotondo"),
         Massif("haute_bigorre"),
