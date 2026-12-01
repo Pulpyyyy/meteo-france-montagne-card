@@ -356,7 +356,8 @@ La carte et son éditeur suivent la langue du **profil** de l'utilisateur dans
 Home Assistant : français ou anglais, et anglais pour toute autre langue. Les
 noms d'entités suivent la langue du **serveur** Home Assistant : les deux peuvent
 donc différer. Dans le sélecteur de cartes, le nom et la description de la carte
-suivent la langue du navigateur.
+suivent la langue du navigateur. Pour ajouter une langue :
+[note aux traducteurs](docs/translations.md) *(en anglais)*.
 
 ### Chargement de la carte
 

@@ -35,12 +35,78 @@ MORNING = "2026-11-30T05:00:00Z"
         ({"language": "fr-CA"}, "en-US", "fr"),
         ({"locale": {"language": "en-GB"}}, "fr-FR", "en"),
         # A language the card does not speak, or none at all: English.
-        ({"locale": {"language": "de"}}, "fr-FR", "en"),
+        ({"locale": {"language": "nl"}}, "fr-FR", "en"),
         ({}, None, "en"),
     ],
 )
 def test_language(hass: dict | None, browser: str | None, expected: str) -> None:
     assert run_card(f"language({json.dumps(hass)})", browser) == expected
+
+
+# The blocks below are replaced, not read: these tests hold whatever the
+# translations of the card say.
+
+
+def test_a_missing_key_takes_the_english_word() -> None:
+    """Key by key, down to the nested ones."""
+    result = run_card(
+        """(() => {
+          const before = JSON.stringify(WORDS.en);
+          WORDS.de = { snow: "Schnee", levels: { 3: "Erheblich" }, zones: { all: "" } };
+          return {
+            spoken: words({ language: "de-AT" }),
+            english: WORDS.en,
+            untouched: before === JSON.stringify(WORDS.en),
+          };
+        })()"""
+    )
+    spoken, english = result["spoken"], result["english"]
+
+    assert spoken["snow"] == "Schnee"
+    assert spoken["cm"] == english["cm"]
+    assert spoken["levels"] == {**english["levels"], "3": "Erheblich"}
+    assert spoken["zones"] == english["zones"]
+    assert spoken["problems"] == english["problems"]
+    assert spoken.keys() == english.keys()
+    assert result["untouched"]
+
+
+@pytest.mark.parametrize("code", ["fr", "en"])
+def test_a_complete_language_keeps_its_words(code: str) -> None:
+    spoken, own = run_card(f'[words({{ language: "{code}" }}), WORDS.{code}]')
+    assert spoken == own
+
+
+def test_an_empty_block_or_an_unknown_language_speaks_english() -> None:
+    """Dates included: never half in one language, half in another."""
+    result = run_card(
+        f"""(() => {{
+          WORDS.it = {{}};
+          return ["it-IT", "nl"].map((code) => {{
+            const hass = {{ language: code }};
+            return [
+              language(hass),
+              JSON.stringify(words(hass)) === JSON.stringify(WORDS.en),
+              longDay(hass, "{MORNING}"),
+            ];
+          }});
+        }})()"""
+    )
+    assert result == [["en", True, "Monday 30 Nov"]] * 2
+
+
+def test_the_day_of_the_month_is_written_with_words() -> None:
+    result = run_card(
+        """(() => {
+          WORDS.de = { dayOfMonth: "%s.", firstOfMonth: "1." };
+          const hass = { language: "de" };
+          return [
+            longDay(hass, "2026-12-01T12:00:00Z"),
+            longDay(hass, "2026-12-02T12:00:00Z"),
+          ];
+        })()"""
+    )
+    assert result == ["Dienstag 1. Dez.", "Mittwoch 2. Dez."]
 
 
 @pytest.mark.parametrize(

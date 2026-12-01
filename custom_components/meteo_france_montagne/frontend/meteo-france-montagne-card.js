@@ -108,6 +108,23 @@ const IMAGE_KINDS = {
   weather: "apercu-meteo",
 };
 
+// Météo-France's numbers of the avalanche problems, by key of `problems`: for a
+// problem the sensor gives by its number alone.
+const PROBLEM_CODES = {
+  1: "new_snow",
+  2: "wind_slab",
+  3: "persistent_weak_layers",
+  4: "wet_snow",
+  5: "gliding_snow",
+  6: "no_distinct_avalanche_problem",
+};
+
+/* Every text of the card, by language. English is the reference: a key that
+ * another language lacks takes its English value, and an empty block is a
+ * language the card does not speak yet. A block which is not empty must have
+ * every key of `en` (the tests check it). docs/translations.md tells a
+ * translator the rest. The comments around each block stay as they are: they
+ * keep translations written side by side from conflicting when merged. */
 const WORDS = {
   fr: {
     cardName: "Météo-France Montagne",
@@ -117,6 +134,9 @@ const WORDS = {
     loaded: "chargée",
     // Typography: a space before a colon in French, none in English.
     colon: " : ",
+    // The day of the month in a date: "1er" in French, "1." in German.
+    dayOfMonth: "%s",
+    firstOfMonth: "1er",
     noEntity: "Indiquez le capteur de risque d'au moins un massif dans la configuration de la carte.",
     massifs: "Massifs",
     massif: "Massif",
@@ -152,7 +172,6 @@ const WORDS = {
       gliding_snow: "Avalanches de fond",
       no_distinct_avalanche_problem: "Aucune situation prédominante",
     },
-    problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
     problem: "Situation %s",
     problemsLabel: "Situations avalancheuses typiques",
     trend: "Tendance %s",
@@ -256,6 +275,8 @@ const WORDS = {
       + "avalanche problems, snow depth, fresh snow and weather.",
     loaded: "loaded",
     colon: ": ",
+    dayOfMonth: "%s",
+    firstOfMonth: "1",
     noEntity: "Set the danger sensor of at least one massif in the card configuration.",
     massifs: "Massifs",
     massif: "Massif",
@@ -291,7 +312,6 @@ const WORDS = {
       gliding_snow: "Gliding snow",
       no_distinct_avalanche_problem: "No distinct avalanche problem",
     },
-    problemCodes: { 1: "new_snow", 2: "wind_slab", 3: "persistent_weak_layers", 4: "wet_snow", 5: "gliding_snow", 6: "no_distinct_avalanche_problem" },
     problem: "Problem %s",
     problemsLabel: "Avalanche problems",
     trend: "Outlook %s",
@@ -385,6 +405,34 @@ const WORDS = {
       footer: "Issue time and source",
     },
   },
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ it: Italiano
+   * Only the translation into Italian writes between these comments.
+   */
+  it: {
+  },
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ end of it */
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ de: Deutsch
+   * Only the translation into German writes between these comments.
+   */
+  de: {
+  },
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ end of de */
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ es: Español
+   * Only the translation into Spanish writes between these comments.
+   */
+  es: {
+  },
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ end of es */
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ca: Català
+   * Only the translation into Catalan writes between these comments.
+   */
+  ca: {
+  },
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ end of ca */
 };
 
 /** Where the language is looked for, in order: Home Assistant's, then the
@@ -402,9 +450,20 @@ const languageSources = (hass) => [
 const language = (hass) => {
   const found = languageSources(hass).find(([, value]) => value)?.[1];
   const code = String(found || "").split("-")[0].toLowerCase();
-  return Object.hasOwn(WORDS, code) ? code : "en";
+  return Object.hasOwn(WORDS, code) && Object.keys(WORDS[code]).length ? code : "en";
 };
-const words = (hass) => WORDS[language(hass)];
+
+/** The words of `reference`, each replaced by that of `own` where it has one,
+ * down to the last nested key. */
+const withFallback = (own, reference) =>
+  Object.fromEntries(
+    Object.entries(reference).map(([key, value]) => [
+      key,
+      typeof value === "object" ? withFallback(own?.[key], value) : own?.[key] ?? value,
+    ])
+  );
+
+const words = (hass) => withFallback(WORDS[language(hass)], WORDS.en);
 
 const consoleBadge = (message) =>
   console.info(
@@ -486,8 +545,11 @@ const shortDay = (hass, value) => {
   return p ? `${bare(p.weekday)} ${p.day}` : "—";
 };
 
-/** The day of the month as written in a date: "1er" in French. */
-const dayNumber = (hass, day) => (language(hass) === "fr" && day === "1" ? "1er" : day);
+/** The day of the month as written in a date. */
+const dayNumber = (hass, day) => {
+  const t = words(hass);
+  return day === "1" ? t.firstOfMonth : fill(t.dayOfMonth, day);
+};
 
 /** "mardi 1er déc." / "Tuesday 1 Dec", or "" without a date. */
 const longDay = (hass, value) => {
@@ -516,7 +578,7 @@ const moment = (hass, value) => {
     // No-break spaces: "16 h" and "21 nov." never split over two lines.
     return `${p.weekday} ${day}\u00a0${p.month} ${Number(p.hour)}\u00a0h${minutes}`;
   }
-  return `${p.weekday} ${p.day}\u00a0${p.month} ${p.hour}:${p.minute}`;
+  return `${p.weekday} ${dayNumber(hass, p.day)}\u00a0${p.month} ${p.hour}:${p.minute}`;
 };
 
 /** "sam. 21, 16 h" / "Sat 21, 15:00": when the bulletin was issued. */
@@ -529,7 +591,7 @@ const issueMoment = (hass, value) => {
     const minutes = p.minute === "00" ? "" : ` ${p.minute}`;
     return `${p.weekday} ${dayNumber(hass, p.day)}, ${Number(p.hour)}\u00a0h${minutes}`;
   }
-  return `${p.weekday} ${p.day}, ${p.hour}:${p.minute}`;
+  return `${p.weekday} ${dayNumber(hass, p.day)}, ${p.hour}:${p.minute}`;
 };
 
 /**
@@ -1556,7 +1618,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const chips = problems
       .map((problem) => {
         const code = num(problem.code);
-        const key = problem.known === false ? null : problem.key || t.problemCodes[code];
+        const key = problem.known === false ? null : problem.key || PROBLEM_CODES[code];
         const label = t.problems[key] || fill(t.problem, code ?? "?");
         return `<li class="chip">${escapeHtml(label)}</li>`;
       })
