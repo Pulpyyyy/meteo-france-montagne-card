@@ -12,9 +12,7 @@ import pytest
 
 CARD_PATH = (
     Path(__file__).parent.parent
-    / "custom_components"
-    / "meteo_france_montagne"
-    / "frontend"
+    / "dist"
     / "meteo-france-montagne-card.js"
 )
 
