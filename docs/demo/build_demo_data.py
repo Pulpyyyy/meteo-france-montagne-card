@@ -301,7 +301,9 @@ def drizzle() -> Massif:
 
 def long_labels() -> Massif:
     """The longest words and labels, on a massif with a long name."""
-    massif = Massif("mont_blanc").renamed("haut_var_haut_verdon", "Haut-Var Haut-Verdon")
+    massif = Massif("mont_blanc").renamed(
+        "fictif_long", "Massif fictif Haut-Vallon-des-Exemples"
+    )
     massif.invented("libellés les plus longs.")
     massif.danger((4, "<2500m", 5), (5, ">2500m", None))
     massif.slopes("NE", "SE", "SW", "NW")
@@ -317,8 +319,13 @@ def long_labels() -> Massif:
     )
 
 
-def couserans() -> Massif:
-    return Massif("haute_bigorre").renamed("couserans", "Couserans").invented(
+def fictitious_high() -> Massif:
+    return high_danger().renamed("fictif_a", "Massif fictif A")
+
+
+def one_more() -> Massif:
+    """A captured bulletin under an invented name, to lengthen the list."""
+    return Massif("haute_bigorre").renamed("fictif_b", "Massif fictif B").invented(
         "un massif de plus pour la liste."
     )
 
@@ -331,9 +338,11 @@ def andorra() -> Massif:
     )
 
 
-def past(slug: str) -> Massif:
-    """A bulletin whose validity ended the day before the others'."""
-    return Massif(slug).valid_until("2026-11-30T18:00:00")
+def fictitious_past() -> Massif:
+    """A bulletin whose validity ended the day before the others'. Its dates
+    are invented, so its massif is too."""
+    massif = Massif("haute_tarentaise").renamed("fictif_perime", "Massif fictif périmé")
+    return massif.invented("bulletin périmé.").valid_until("2026-11-30T18:00:00")
 
 
 # ── The page ─────────────────────────────────────────────────────────────────
@@ -416,21 +425,21 @@ def groups() -> list[dict[str, Any]]:
     """The cards of several massifs: tabs, then enough for the list."""
     tabs = [
         Massif("mont_blanc"),
-        past("haute_tarentaise"),
+        fictitious_past(),
         Massif("chartreuse"),
-        high_danger().renamed("exemple", "Massif fictif"),
+        fictitious_high(),
     ]
     many = [
         Massif("mont_blanc"),
-        high_danger().renamed("exemple", "Massif fictif"),
-        past("haute_tarentaise"),
+        fictitious_high(),
+        fictitious_past(),
         Massif("cinto_rotondo"),
         Massif("haute_bigorre"),
-        couserans(),
+        one_more(),
         andorra(),
     ]
     return [
-        demo("tabs", "Quatre massifs en onglets, dont un périmé et un fictif", *tabs),
+        demo("tabs", "Quatre massifs en onglets, dont deux fictifs, l'un périmé", *tabs),
         demo("list", "Sept massifs : liste déroulante", *many),
     ]
 

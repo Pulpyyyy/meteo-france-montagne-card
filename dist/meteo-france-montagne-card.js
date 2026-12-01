@@ -192,7 +192,7 @@ const WORDS = {
       wind_slab: "Neige ventée",
       persistent_weak_layers: "Couche fragile persistante",
       wet_snow: "Neige humide",
-      gliding_snow: "Avalanches de fond",
+      gliding_snow: "Avalanches de glissement",
       no_distinct_avalanche_problem: "Aucune situation prédominante",
     },
     problem: "Situation %s",
@@ -217,7 +217,7 @@ const WORDS = {
       S: "sud", SW: "sud-ouest", W: "ouest", NW: "nord-ouest",
     },
     aspectLetters: { N: "N", NE: "NE", E: "E", SE: "SE", S: "S", SW: "SO", W: "O", NW: "NO" },
-    slopes: "Pentes les plus exposées : %s",
+    slopes: "Pentes les plus exposées\u00a0: %s",
     allSlopes: "toutes les orientations",
     allShort: "toutes",
     noSlopes: "Pas d'orientation particulière",
@@ -3190,7 +3190,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       ? fill(t.freshSnowAt, altitude).replace(/ m$/, "\u00a0m")
       : t.freshSnow;
     // A no-break space: "h" never stands alone on a second line.
-    const title = this._subtitle(name, t.freshUnit.replace(/ h$/, " h"));
+    const title = this._subtitle(name, t.freshUnit.replace(/ h$/, "\u00a0h"));
     if (image) return `<div class="snow-part">${title}${image}</div>`;
 
     // One bar per day, up to the most expected: its label gives the range.

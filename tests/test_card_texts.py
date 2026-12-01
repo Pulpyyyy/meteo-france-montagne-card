@@ -213,6 +213,11 @@ def test_legend_of_the_rose(aspects: list, language: str, legend: str) -> None:
     assert "slopes-comment" not in html
 
 
+def test_the_colon_of_the_french_legend_never_wraps_alone() -> None:
+    html = render(bulletin(slopes={"aspects": ["N"], "comment": None}))
+    assert "Pentes les plus exposées\u00a0: <strong>N</strong>" in html
+
+
 def test_comment_of_the_slopes_is_written_under_the_rose() -> None:
     html = render(bulletin())
     assert '« <span lang="fr">Commentaire des pentes</span> »' in html

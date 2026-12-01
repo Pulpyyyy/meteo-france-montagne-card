@@ -117,7 +117,7 @@ def test_synthetic_cases_show_what_they_say() -> None:
         "few_snow_showers_overcast",
     ]
     long = read("long-labels")[0]["attributes"]
-    assert long["massif"] == "Haut-Var Haut-Verdon"
+    assert long["massif"] == "Massif fictif Haut-Vallon-des-Exemples"
     assert long["risk"]["altitude"] == 2500
     assert read("not-published")[0]["attributes"]["message"].startswith("Pour")
     assert read("off-season")[0]["attributes"]["message"] is None
@@ -129,6 +129,20 @@ def test_synthetic_cases_show_what_they_say() -> None:
 def test_every_invented_bulletin_says_so_on_the_card() -> None:
     for key in ("risk-4", "risk-5", "problems", "drizzle", "long-labels"):
         assert GENERATOR.INVENTED.replace("'", "&#39;") in draw(key), key
+
+
+@pytest.mark.parametrize("key", ["tabs", "list", "long-labels"])
+def test_an_invented_massif_never_bears_a_real_name(key: str) -> None:
+    """A real name next to an invented level would pass for a bulletin."""
+    captured = {
+        "Mont-Blanc", "Chartreuse", "Cinto Rotondo", "Haute-Bigorre", "Andorre",
+    }
+    for massif in read(key):
+        attrs = massif["attributes"]
+        if not attrs["massif"].startswith("Massif fictif"):
+            title = (attrs.get("stability") or {}).get("title") or ""
+            assert attrs["massif"] in captured, attrs["massif"]
+            assert GENERATOR.INVENTED not in title, attrs["massif"]
 
 
 def test_groups_hold_several_massifs() -> None:

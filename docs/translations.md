@@ -88,7 +88,9 @@ Sources, the EAWS avalanche problems
 [Catalan](https://www.avalanches.org/wp-content/uploads/2022/09/CAT_EAWS_avalanche_problems.pdf).
 
 The French words of the card follow Météo-France's own terms (« situations
-avalancheuses typiques »), not a translation of this table.
+avalancheuses typiques »), not a translation of this table. `gliding_snow`
+reads « Avalanches de glissement », as the PDF of the official bulletin writes
+it (read on 2026-12-01).
 
 The same documents give the vocabulary around them (avalanche bulletin, danger
 level, natural and skier-triggered avalanches, aspects): prefer their words to
