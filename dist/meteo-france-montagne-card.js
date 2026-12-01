@@ -21,14 +21,17 @@
  *     well as by altitude.
  *
  * Plain JavaScript on HTMLElement, no build step and no dependency, like the
- * Vigilance card. Served by the integration itself from
- * /meteo_france_montagne_frontend/meteo-france-montagne-card.js and declared in
- * the Lovelace resources: nothing to copy into www/.
+ * Vigilance card. Installed as a Lovelace resource, by HACS or by hand.
  */
 
 const CARD_NAME = "meteo-france-montagne-card";
 const EDITOR_NAME = "meteo-france-montagne-card-editor";
-const INTEGRATION = "meteo_france_montagne";
+
+// Where the integration the card reads is found, the oldest version of it the
+// card is made for, and the documentation of the card.
+const INTEGRATION_URL = "https://github.com/faizpuru/ha-meteofrance-montagne";
+const MIN_INTEGRATION_VERSION = "3.3.2";
+const DOCUMENTATION_URL = "https://github.com/Pulpyyyy/meteo-france-montagne-card#readme";
 
 // The bulletin's times are those of Paris: a massif is drawn in its own time,
 // whatever the time zone of the browser.
@@ -127,7 +130,7 @@ const PROBLEM_CODES = {
  * keep translations written side by side from conflicting when merged. */
 const WORDS = {
   fr: {
-    cardName: "Météo-France Montagne",
+    cardName: "Carte avalanche et neige (BERA)",
     cardDescription:
       "Bulletin d'estimation du risque d'avalanche (BERA) d'un massif : risque, "
       + "pentes, situations avalancheuses typiques, enneigement, neige fraîche et météo.",
@@ -146,15 +149,33 @@ const WORDS = {
     tabNotes: {
       missing: "entité introuvable",
       unavailable: "bulletin indisponible",
-      off_season: "hors saison",
-      not_published: "pas de bulletin publié",
+      off_season: "pas de bulletin",
+      unrecognized: "capteur non reconnu",
       expired: "bulletin périmé",
     },
-    missing: "Entité introuvable : %s",
+    missing:
+      "Entité introuvable : %s. Renommée ou désactivée ? Choisissez-la de nouveau dans "
+      + "l'éditeur de la carte.",
     unavailable: "Bulletin indisponible pour le moment.",
+    missingData:
+      "Certaines données manquent : vérifiez que les entités du massif sont activées et "
+      + "disponibles.",
+    integrationMissing:
+      "L'intégration Météo-France Montagne (faizpuru), qui fournit les données, n'est pas "
+      + "installée ou pas configurée. La carte demande la version %s ou plus récente.",
+    integrationOutdated:
+      "L'intégration Météo-France Montagne est trop ancienne : la carte demande la version "
+      + "%s ou plus récente.",
+    noRiskSensor:
+      "Aucun massif trouvé : ajoutez-en un dans l'intégration Météo-France Montagne et "
+      + "vérifiez que son capteur de risque d'avalanche est activé.",
+    wrongSensor:
+      "Choisissez le capteur de risque d'avalanche d'un massif de l'intégration Météo-France "
+      + "Montagne.",
+    integrationLink: "Voir l'intégration et son installation",
     offSeason:
-      "Pas de bulletin : Météo-France publie le BERA de début novembre à mi-juin.",
-    notPublished: "Météo-France ne publie pas de bulletin pour ce massif.",
+      "Pas de bulletin pour ce massif en ce moment. Météo-France publie le BERA de début "
+      + "novembre à mi-juin, et pas pour tous les massifs.",
     expiredSince: "Bulletin périmé depuis %s : dernières données reçues",
     expiredNoDate: "Bulletin périmé : dernières données reçues",
     amended: "Rectifié",
@@ -163,6 +184,7 @@ const WORDS = {
     levels: { 1: "Faible", 2: "Limité", 3: "Marqué", 4: "Fort", 5: "Très fort" },
     riskLabel: "Risque d'avalanche %s",
     riskMaxLabel: "Risque d'avalanche maximal %s",
+    scope: "Hors des pistes balisées et ouvertes",
     warningHigh: "Avis de fort risque d'avalanche",
     warningVeryHigh: "Avis de très fort risque d'avalanche",
     problems: {
@@ -253,7 +275,8 @@ const WORDS = {
     title: "Titre (le nom du massif par défaut)",
     officialImages: "Images officielles à la place des dessins",
     officialImagesHelper:
-      "Demande l'option « images officielles » de l'intégration ; un dessin reste là où l'image manque.",
+      "Les images du massif fournies par l'intégration ; un dessin reste là où l'image "
+      + "manque.",
     expandTexts: "Stabilité et qualité dépliées",
     sectionsLegend: "Sections affichées",
     sectionNames: {
@@ -270,7 +293,7 @@ const WORDS = {
     },
   },
   en: {
-    cardName: "Météo-France Montagne",
+    cardName: "Avalanche and snow card (BERA)",
     cardDescription:
       "Météo-France avalanche bulletin (BERA) of one massif: danger, slopes, "
       + "avalanche problems, snow depth, fresh snow and weather.",
@@ -287,15 +310,29 @@ const WORDS = {
     tabNotes: {
       missing: "entity not found",
       unavailable: "bulletin unavailable",
-      off_season: "off season",
-      not_published: "no bulletin published",
+      off_season: "no bulletin",
+      unrecognized: "sensor not recognised",
       expired: "bulletin expired",
     },
-    missing: "Entity not found: %s",
+    missing: "Entity not found: %s. Renamed or disabled? Pick it again in the card editor.",
     unavailable: "Bulletin unavailable for now.",
+    missingData:
+      "Some data is missing: check that the entities of the massif are enabled and available.",
+    integrationMissing:
+      "The Météo-France Montagne integration (faizpuru), which provides the data, is not "
+      + "installed or not set up. The card needs version %s or later.",
+    integrationOutdated:
+      "The Météo-France Montagne integration is too old: the card needs version %s or later.",
+    noRiskSensor:
+      "No massif found: add one in the Météo-France Montagne integration and check that its "
+      + "avalanche danger sensor is enabled.",
+    wrongSensor:
+      "Choose the avalanche danger sensor of a massif of the Météo-France Montagne "
+      + "integration.",
+    integrationLink: "See the integration and how to install it",
     offSeason:
-      "No bulletin: Météo-France publishes the avalanche bulletin from early November to mid-June.",
-    notPublished: "Météo-France publishes no bulletin for this massif.",
+      "No bulletin for this massif at the moment. Météo-France publishes the avalanche "
+      + "bulletin from early November to mid-June, and not for every massif.",
     expiredSince: "Bulletin expired since %s: last data received",
     expiredNoDate: "Bulletin expired: last data received",
     amended: "Amended",
@@ -304,6 +341,7 @@ const WORDS = {
     levels: { 1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Very high" },
     riskLabel: "Avalanche danger %s",
     riskMaxLabel: "Maximum avalanche danger %s",
+    scope: "Outside marked and open pistes",
     warningHigh: "High avalanche danger warning",
     warningVeryHigh: "Very high avalanche danger warning",
     problems: {
@@ -391,7 +429,8 @@ const WORDS = {
     title: "Title (the massif's name by default)",
     officialImages: "Official pictures instead of drawings",
     officialImagesHelper:
-      "Needs the integration's “official pictures” option; a drawing stays where a picture is missing.",
+      "The pictures of the massif given by the integration; a drawing stays where a picture "
+      + "is missing.",
     expandTexts: "Stability and quality unfolded",
     sectionsLegend: "Sections shown",
     sectionNames: {
@@ -412,7 +451,7 @@ const WORDS = {
    * Only the translation into Italian writes between these comments.
    */
   it: {
-    cardName: "Météo-France Montagne",
+    cardName: "Scheda valanghe e neve (BERA)",
     cardDescription:
       "Bollettino valanghe di Météo-France (BERA) di un massiccio: pericolo, pendii, "
       + "problemi valanghivi, altezza neve, neve fresca e meteo.",
@@ -429,15 +468,33 @@ const WORDS = {
     tabNotes: {
       missing: "entità non trovata",
       unavailable: "bollettino non disponibile",
-      off_season: "fuori stagione",
-      not_published: "nessun bollettino pubblicato",
+      off_season: "nessun bollettino",
+      unrecognized: "sensore non riconosciuto",
       expired: "bollettino scaduto",
     },
-    missing: "Entità non trovata: %s",
+    missing:
+      "Entità non trovata: %s. Rinominata o disattivata? Selezionala di nuovo nell'editor "
+      + "della scheda.",
     unavailable: "Bollettino non disponibile al momento.",
+    missingData:
+      "Mancano alcuni dati: verifica che le entità del massiccio siano attivate e "
+      + "disponibili.",
+    integrationMissing:
+      "L'integrazione Météo-France Montagne (faizpuru), che fornisce i dati, non è "
+      + "installata o non è configurata. La scheda richiede la versione %s o successiva.",
+    integrationOutdated:
+      "L'integrazione Météo-France Montagne è troppo vecchia: la scheda richiede la versione "
+      + "%s o successiva.",
+    noRiskSensor:
+      "Nessun massiccio trovato: aggiungine uno nell'integrazione Météo-France Montagne e "
+      + "verifica che il suo sensore di pericolo valanghe sia attivato.",
+    wrongSensor:
+      "Scegli il sensore di pericolo valanghe di un massiccio dell'integrazione Météo-France "
+      + "Montagne.",
+    integrationLink: "Vedi l'integrazione e la sua installazione",
     offSeason:
-      "Nessun bollettino: Météo-France pubblica il bollettino valanghe da inizio novembre a metà giugno.",
-    notPublished: "Météo-France non pubblica bollettini per questo massiccio.",
+      "Nessun bollettino per questo massiccio al momento. Météo-France pubblica il "
+      + "bollettino valanghe da inizio novembre a metà giugno, e non per tutti i massicci.",
     expiredSince: "Bollettino scaduto da %s: ultimi dati ricevuti",
     expiredNoDate: "Bollettino scaduto: ultimi dati ricevuti",
     amended: "Rettificato",
@@ -446,6 +503,7 @@ const WORDS = {
     levels: { 1: "Debole", 2: "Moderato", 3: "Marcato", 4: "Forte", 5: "Molto forte" },
     riskLabel: "Pericolo valanghe %s",
     riskMaxLabel: "Pericolo valanghe massimo %s",
+    scope: "Fuori dalle piste segnalate e aperte",
     warningHigh: "Avviso di forte pericolo valanghe",
     warningVeryHigh: "Avviso di pericolo valanghe molto forte",
     problems: {
@@ -533,7 +591,8 @@ const WORDS = {
     title: "Titolo (di default il nome del massiccio)",
     officialImages: "Immagini ufficiali al posto dei disegni",
     officialImagesHelper:
-      "Richiede l'opzione «immagini ufficiali» dell'integrazione; resta il disegno dove manca l'immagine.",
+      "Le immagini del massiccio fornite dall'integrazione; resta il disegno dove manca "
+      + "l'immagine.",
     expandTexts: "Stabilità e qualità espanse",
     sectionsLegend: "Sezioni mostrate",
     sectionNames: {
@@ -556,7 +615,7 @@ const WORDS = {
    */
   de: {
     // Home Assistant has a single "de": standard spelling with "ß", not the Swiss "ss".
-    cardName: "Météo-France Montagne",
+    cardName: "Karte Lawinen und Schnee (BERA)",
     cardDescription:
       "Lawinenbulletin (BERA) von Météo-France für ein Massiv: Gefahr, Hänge, "
       + "Lawinenprobleme, Schneehöhe, Neuschnee und Wetter.",
@@ -573,15 +632,31 @@ const WORDS = {
     tabNotes: {
       missing: "Entität nicht gefunden",
       unavailable: "Bulletin nicht verfügbar",
-      off_season: "außerhalb der Saison",
-      not_published: "kein Bulletin veröffentlicht",
+      off_season: "kein Bulletin",
+      unrecognized: "Sensor nicht erkannt",
       expired: "Bulletin abgelaufen",
     },
-    missing: "Entität nicht gefunden: %s",
+    missing:
+      "Entität nicht gefunden: %s. Umbenannt oder deaktiviert? Wähle sie im Karteneditor "
+      + "erneut aus.",
     unavailable: "Bulletin zurzeit nicht verfügbar.",
+    missingData:
+      "Einige Daten fehlen: Prüfe, ob die Entitäten des Massivs aktiviert und verfügbar sind.",
+    integrationMissing:
+      "Die Integration Météo-France Montagne (faizpuru), die die Daten liefert, ist nicht "
+      + "installiert oder nicht eingerichtet. Die Karte benötigt Version %s oder neuer.",
+    integrationOutdated:
+      "Die Integration Météo-France Montagne ist zu alt: Die Karte benötigt Version %s oder "
+      + "neuer.",
+    noRiskSensor:
+      "Kein Massiv gefunden: Füge eines in der Integration Météo-France Montagne hinzu und "
+      + "prüfe, ob sein Lawinengefahrensensor aktiviert ist.",
+    wrongSensor:
+      "Wähle den Lawinengefahrensensor eines Massivs der Integration Météo-France Montagne.",
+    integrationLink: "Zur Integration und ihrer Installation",
     offSeason:
-      "Kein Bulletin: Météo-France veröffentlicht das Lawinenbulletin von Anfang November bis Mitte Juni.",
-    notPublished: "Météo-France veröffentlicht für dieses Massiv kein Bulletin.",
+      "Zurzeit kein Bulletin für dieses Massiv. Météo-France veröffentlicht das "
+      + "Lawinenbulletin von Anfang November bis Mitte Juni, und nicht für jedes Massiv.",
     expiredSince: "Bulletin abgelaufen seit %s: zuletzt empfangene Daten",
     expiredNoDate: "Bulletin abgelaufen: zuletzt empfangene Daten",
     amended: "Geändert",
@@ -590,6 +665,7 @@ const WORDS = {
     levels: { 1: "Gering", 2: "Mäßig", 3: "Erheblich", 4: "Groß", 5: "Sehr groß" },
     riskLabel: "Lawinengefahr %s",
     riskMaxLabel: "Maximale Lawinengefahr %s",
+    scope: "Außerhalb markierter und geöffneter Pisten",
     warningHigh: "Warnung vor großer Lawinengefahr",
     warningVeryHigh: "Warnung vor sehr großer Lawinengefahr",
     problems: {
@@ -680,7 +756,7 @@ const WORDS = {
     title: "Titel (standardmäßig der Name des Massivs)",
     officialImages: "Offizielle Bilder statt Zeichnungen",
     officialImagesHelper:
-      "Benötigt die Option „Offizielle Bilder“ der Integration; fehlt ein Bild, bleibt die Zeichnung.",
+      "Die Bilder des Massivs aus der Integration; fehlt ein Bild, bleibt die Zeichnung.",
     expandTexts: "Stabilität und Qualität aufgeklappt",
     sectionsLegend: "Angezeigte Abschnitte",
     sectionNames: {
@@ -702,7 +778,7 @@ const WORDS = {
    * Only the translation into Spanish writes between these comments.
    */
   es: {
-    cardName: "Météo-France Montagne",
+    cardName: "Tarjeta de aludes y nieve (BERA)",
     cardDescription:
       "Boletín de peligro de aludes de Météo-France (BERA) de un macizo: peligro, laderas, "
       + "problemas de aludes, espesor de nieve, nieve reciente y tiempo.",
@@ -719,15 +795,34 @@ const WORDS = {
     tabNotes: {
       missing: "entidad no encontrada",
       unavailable: "boletín no disponible",
-      off_season: "fuera de temporada",
-      not_published: "sin boletín publicado",
+      off_season: "sin boletín",
+      unrecognized: "sensor no reconocido",
       expired: "boletín caducado",
     },
-    missing: "Entidad no encontrada: %s",
+    missing:
+      "Entidad no encontrada: %s. ¿Se ha renombrado o desactivado? Vuelve a elegirla en el "
+      + "editor de la tarjeta.",
     unavailable: "Boletín no disponible por ahora.",
+    missingData:
+      "Faltan algunos datos: comprueba que las entidades del macizo estén activadas y "
+      + "disponibles.",
+    integrationMissing:
+      "La integración Météo-France Montagne (faizpuru), que proporciona los datos, no está "
+      + "instalada o no está configurada. La tarjeta necesita la versión %s o posterior.",
+    integrationOutdated:
+      "La integración Météo-France Montagne es demasiado antigua: la tarjeta necesita la "
+      + "versión %s o posterior.",
+    noRiskSensor:
+      "No se ha encontrado ningún macizo: añade uno en la integración Météo-France Montagne "
+      + "y comprueba que su sensor de peligro de aludes esté activado.",
+    wrongSensor:
+      "Elige el sensor de peligro de aludes de un macizo de la integración Météo-France "
+      + "Montagne.",
+    integrationLink: "Ver la integración y su instalación",
     offSeason:
-      "Sin boletín: Météo-France publica el boletín de aludes desde principios de noviembre hasta mediados de junio.",
-    notPublished: "Météo-France no publica boletín para este macizo.",
+      "No hay boletín para este macizo en este momento. Météo-France publica el boletín de "
+      + "aludes desde principios de noviembre hasta mediados de junio, y no para todos los "
+      + "macizos.",
     expiredSince: "Boletín caducado desde el %s: últimos datos recibidos",
     expiredNoDate: "Boletín caducado: últimos datos recibidos",
     amended: "Corregido",
@@ -736,6 +831,7 @@ const WORDS = {
     levels: { 1: "Débil", 2: "Limitado", 3: "Notable", 4: "Fuerte", 5: "Muy fuerte" },
     riskLabel: "Peligro de aludes %s",
     riskMaxLabel: "Peligro de aludes máximo %s",
+    scope: "Fuera de las pistas balizadas y abiertas",
     warningHigh: "Aviso de peligro de aludes fuerte",
     warningVeryHigh: "Aviso de peligro de aludes muy fuerte",
     problems: {
@@ -823,7 +919,8 @@ const WORDS = {
     title: "Título (por defecto, el nombre del macizo)",
     officialImages: "Imágenes oficiales en lugar de los dibujos",
     officialImagesHelper:
-      "Requiere la opción «imágenes oficiales» de la integración; donde falte una imagen se mantiene el dibujo.",
+      "Las imágenes del macizo que ofrece la integración; donde falte una imagen, se "
+      + "mantiene el dibujo.",
     expandTexts: "Estabilidad y calidad desplegadas",
     sectionsLegend: "Secciones mostradas",
     sectionNames: {
@@ -845,7 +942,7 @@ const WORDS = {
    * Only the translation into Catalan writes between these comments.
    */
   ca: {
-    cardName: "Météo-France Montagne",
+    cardName: "Targeta d'allaus i neu (BERA)",
     cardDescription:
       "Butlletí de perill d'allaus (BERA) d'un massís, de Météo-France: perill, vessants, "
       + "problemes d'allaus, gruix de neu, neu recent i temps.",
@@ -862,15 +959,33 @@ const WORDS = {
     tabNotes: {
       missing: "entitat no trobada",
       unavailable: "butlletí no disponible",
-      off_season: "fora de temporada",
-      not_published: "cap butlletí publicat",
+      off_season: "sense butlletí",
+      unrecognized: "sensor no reconegut",
       expired: "butlletí caducat",
     },
-    missing: "Entitat no trobada: %s",
+    missing:
+      "No s'ha trobat l'entitat: %s. S'ha reanomenat o desactivat? Torna-la a triar a "
+      + "l'editor de la targeta.",
     unavailable: "Butlletí no disponible de moment.",
+    missingData:
+      "Falten algunes dades: comprova que les entitats del massís estiguin activades i "
+      + "disponibles.",
+    integrationMissing:
+      "La integració Météo-France Montagne (faizpuru), que proporciona les dades, no està "
+      + "instal·lada o no està configurada. La targeta necessita la versió %s o posterior.",
+    integrationOutdated:
+      "La integració Météo-France Montagne és massa antiga: la targeta necessita la versió "
+      + "%s o posterior.",
+    noRiskSensor:
+      "No s'ha trobat cap massís: afegeix-ne un a la integració Météo-France Montagne i "
+      + "comprova que el seu sensor de perill d'allaus estigui activat.",
+    wrongSensor:
+      "Tria el sensor de perill d'allaus d'un massís de la integració Météo-France Montagne.",
+    integrationLink: "Mostra la integració i com instal·lar-la",
     offSeason:
-      "Sense butlletí: Météo-France publica el butlletí d'allaus des de principis de novembre fins a mitjan juny.",
-    notPublished: "Météo-France no publica cap butlletí per a aquest massís.",
+      "Ara mateix no hi ha butlletí per a aquest massís. Météo-France publica el butlletí "
+      + "d'allaus des de principis de novembre fins a mitjan juny, i no per a tots els "
+      + "massissos.",
     expiredSince: "Butlletí caducat des de %s: últimes dades rebudes",
     expiredNoDate: "Butlletí caducat: últimes dades rebudes",
     amended: "Rectificat",
@@ -879,6 +994,7 @@ const WORDS = {
     levels: { 1: "Feble", 2: "Moderat", 3: "Marcat", 4: "Fort", 5: "Molt fort" },
     riskLabel: "Perill d'allaus %s",
     riskMaxLabel: "Perill d'allaus màxim %s",
+    scope: "Fora de les pistes abalisades i obertes",
     warningHigh: "Avís de fort perill d'allaus",
     warningVeryHigh: "Avís de perill d'allaus molt fort",
     problems: {
@@ -966,7 +1082,8 @@ const WORDS = {
     title: "Títol (per defecte, el nom del massís)",
     officialImages: "Imatges oficials en lloc dels dibuixos",
     officialImagesHelper:
-      "Requereix l'opció «imatges oficials» de la integració; es manté el dibuix on falta la imatge.",
+      "Les imatges del massís que ofereix la integració; on falti una imatge, es manté el "
+      + "dibuix.",
     expandTexts: "Estabilitat i qualitat desplegades",
     sectionsLegend: "Seccions mostrades",
     sectionNames: {
@@ -988,7 +1105,7 @@ const WORDS = {
    * Only the translation into Portuguese writes between these comments.
    */
   pt: {
-    cardName: "Météo-France Montagne",
+    cardName: "Cartão de avalanches e neve (BERA)",
     cardDescription:
       "Boletim de avalanches (BERA) da Météo-France de um maciço: perigo, vertentes, "
       + "problemas de avalanche, altura da neve, neve recente e meteorologia.",
@@ -1005,15 +1122,32 @@ const WORDS = {
     tabNotes: {
       missing: "entidade não encontrada",
       unavailable: "boletim indisponível",
-      off_season: "fora de época",
-      not_published: "boletim não publicado",
+      off_season: "sem boletim",
+      unrecognized: "sensor não reconhecido",
       expired: "boletim expirado",
     },
-    missing: "Entidade não encontrada: %s",
+    missing:
+      "Entidade não encontrada: %s. Foi renomeada ou desativada? Volte a escolhê-la no "
+      + "editor do cartão.",
     unavailable: "Boletim indisponível de momento.",
+    missingData:
+      "Faltam alguns dados: verifique se as entidades do maciço estão ativadas e disponíveis.",
+    integrationMissing:
+      "A integração Météo-France Montagne (faizpuru), que fornece os dados, não está "
+      + "instalada ou não está configurada. O cartão requer a versão %s ou posterior.",
+    integrationOutdated:
+      "A integração Météo-France Montagne é demasiado antiga: o cartão requer a versão %s ou "
+      + "posterior.",
+    noRiskSensor:
+      "Nenhum maciço encontrado: adicione um na integração Météo-France Montagne e verifique "
+      + "se o respetivo sensor de perigo de avalanche está ativado.",
+    wrongSensor:
+      "Escolha o sensor de perigo de avalanche de um maciço da integração Météo-France "
+      + "Montagne.",
+    integrationLink: "Ver a integração e a sua instalação",
     offSeason:
-      "Sem boletim: a Météo-France publica o boletim de avalanches do início de novembro a meados de junho.",
-    notPublished: "A Météo-France não publica boletim para este maciço.",
+      "De momento não há boletim para este maciço. A Météo-France publica o boletim de "
+      + "avalanches do início de novembro a meados de junho, e não para todos os maciços.",
     expiredSince: "Boletim expirado desde %s: últimos dados recebidos",
     expiredNoDate: "Boletim expirado: últimos dados recebidos",
     amended: "Alterado",
@@ -1022,6 +1156,7 @@ const WORDS = {
     levels: { 1: "Fraco", 2: "Moderado", 3: "Considerável", 4: "Forte", 5: "Muito forte" },
     riskLabel: "Perigo de avalanche %s",
     riskMaxLabel: "Perigo máximo de avalanche %s",
+    scope: "Fora das pistas balizadas e abertas",
     warningHigh: "Aviso de forte perigo de avalanche",
     warningVeryHigh: "Aviso de perigo muito forte de avalanche",
     problems: {
@@ -1109,7 +1244,8 @@ const WORDS = {
     title: "Título (por omissão, o nome do maciço)",
     officialImages: "Imagens oficiais em vez dos desenhos",
     officialImagesHelper:
-      "Requer a opção «imagens oficiais» da integração; onde faltar uma imagem, mantém-se o desenho.",
+      "As imagens do maciço fornecidas pela integração; onde faltar uma imagem, mantém-se o "
+      + "desenho.",
     expandTexts: "Estabilidade e qualidade expandidas",
     sectionsLegend: "Secções apresentadas",
     sectionNames: {
@@ -1356,6 +1492,16 @@ const SISTER_KEYS = [
   "neige_fraiche",
   "meteo",
 ];
+// The sections of the card each of these sensors feeds.
+const SISTER_SECTIONS = {
+  risque_prevision: ["problems"],
+  stabilite: ["problems", "stability"],
+  qualite_neige: ["quality"],
+  enneigement_nord: ["snow_cover"],
+  enneigement_sud: ["snow_cover"],
+  neige_fraiche: ["fresh_snow"],
+  meteo: ["weather"],
+};
 
 // The bulletin gives 6 values of fresh snow: 4 analyses, then the forecasts.
 // The integration's own split (`previsions`, its state) is not used: it counts
@@ -1735,8 +1881,8 @@ const readImages = (hass, sisters) =>
  *   - `images`: the official pictures, by section;
  *   - `recognized`: false when `id` is not the risk sensor of a massif of the
  *     integration; nothing is then read from it;
- *   - `missing`: the translation keys of the sensors it needs and does not
- *     find (disabled, most of the time).
+ *   - `missing`: the translation keys of the sensors it needs and cannot read:
+ *     not found (disabled, most of the time) or unavailable.
  */
 const readMassif = (hass, id) => {
   const stateObj = hass.states[id];
@@ -1757,8 +1903,28 @@ const readMassif = (hass, id) => {
     attributes: { massif, ...bulletinModel(stateObj, sensorOf) },
     images: readImages(hass, device.sisters),
     recognized: true,
-    missing: SISTER_KEYS.filter((key) => !sensorOf(key)),
+    missing: SISTER_KEYS.filter((key) => {
+      const sister = sensorOf(key);
+      return !sister || sister.state === "unavailable";
+    }),
   };
+};
+
+/**
+ * What keeps the integration from giving any massif, or null:
+ *   - "absent": not installed, or not set up;
+ *   - "outdated": its entities have no translation key (version 2), by which
+ *     alone they are told apart;
+ *   - "empty": set up, without any entity.
+ * Null as well without the registry, when nothing can be told.
+ */
+const integrationProblem = (hass) => {
+  if (!hass.entities) return null;
+  const own = Object.values(hass.entities).filter(
+    (entry) => entry.platform === SOURCE_PLATFORM
+  );
+  if (own.length) return own.some((entry) => entry.translation_key) ? null : "outdated";
+  return hass.config?.components?.includes(SOURCE_PLATFORM) ? "empty" : "absent";
 };
 
 /**
@@ -1767,19 +1933,25 @@ const readMassif = (hass, id) => {
  */
 const massifSource = { read: readMassif, watched: watchedEntities };
 
-/**
- * Whether `id` is the risk sensor of a massif, the only entity the card
- * takes. Among the sensors, it alone has the `integration` and `massif_id`
- * attributes; the registry's translation key still tells it apart while it is
- * unavailable, without attributes.
- */
-const isRiskSensor = (hass, id) => {
-  if (!id.startsWith("sensor.")) return false;
-  const attrs = hass.states[id]?.attributes;
-  if (attrs?.integration === INTEGRATION && attrs.massif_id !== undefined) return true;
-  const entry = hass.entities?.[id];
-  return entry?.platform === INTEGRATION && entry.translation_key === "risk";
+/** Whether `id` is the risk sensor of a massif, the only entity the card
+ * takes. The registry tells it, so also while it is unavailable. */
+const isRiskSensor = (hass, id) => massifDevice(hass, id) !== null;
+
+/** The risk sensors of every massif which has a state. */
+const riskSensors = (hass) => Object.keys(hass.states).filter((id) => isRiskSensor(hass, id));
+
+// The words of each reason why the integration gives no massif.
+const PROBLEM_WORDS = {
+  absent: "integrationMissing",
+  outdated: "integrationOutdated",
+  empty: "noRiskSensor",
 };
+
+/** The text of a problem of the integration, and the link to it. */
+const integrationNotice = (problem, t) =>
+  `${escapeHtml(fill(t[PROBLEM_WORDS[problem]], MIN_INTEGRATION_VERSION))}<br>` +
+  `<a href="${INTEGRATION_URL}" target="_blank" rel="noopener noreferrer">${
+    escapeHtml(t.integrationLink)}</a>`;
 
 /** The massifs of a configuration: `entity` first, then `entities`. */
 const massifIds = (config) => [
@@ -1819,9 +1991,8 @@ const summary = (hass, id) => {
   const name = attrs.massif || attrs.friendly_name || id;
   const none = (note) => ({ name, level: null, note });
   if (!massif) return none("missing");
-  if (attrs.status === "off_season" || attrs.status === "not_published") {
-    return none(attrs.status);
-  }
+  if (massif.recognized === false) return none("unrecognized");
+  if (attrs.status === "off_season") return none("off_season");
   if (isExpired(attrs)) return none("expired");
   if (massif.state === "unavailable" || !attrs.risk) return none("unavailable");
   const current = level(massif.state) ?? level(attrs.risk.max_level);
@@ -1870,6 +2041,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // The massifs of the configuration, and the one shown.
     this._massifs = [];
     this._selected = null;
+    this._configured = false;
     // For the drop-down list: a card too narrow for tabs, and the list open.
     this._narrow = false;
     this._listOpen = false;
@@ -1908,12 +2080,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   /**
    * The configuration offered when the card is added: the risk sensors of
-   * every massif followed, the one picked in the card picker first.
+   * every massif followed, the one picked in the card picker first. Empty
+   * without any, and the card then says why.
    */
   static getStubConfig(hass, entities, entitiesFallback) {
     const ours = (id) => isRiskSensor(hass, id);
     const chosen = [...(entities || []), ...(entitiesFallback || [])].find(ours);
-    const followed = Object.keys(hass.states).filter(ours);
+    const followed = riskSensors(hass);
     return {
       type: `custom:${CARD_NAME}`,
       entities: massifIds({ entity: chosen, entities: followed }),
@@ -1922,14 +2095,18 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   setConfig(config) {
     const massifs = massifIds(config);
-    if (!massifs.length) {
+    // An empty list is the card just added where no massif was found: it is
+    // drawn, to say why.
+    const emptyList = Array.isArray(config?.entities) && !config.entities.length;
+    if (!massifs.length && !emptyList) {
       throw new Error(words(this._hass).noEntity);
     }
     this._clearTimer();
     this._config = { ...DEFAULTS, ...config };
     this._massifs = massifs;
+    this._configured = true;
     const last = massifs.length > 1 ? recall(massifs) : null;
-    this._selected = massifs.includes(last) ? last : massifs[0];
+    this._selected = massifs.includes(last) ? last : massifs[0] ?? null;
     this._listOpen = false;
     this._open = new Set(this._config.expand_texts ? ["stability", "quality"] : []);
     this._images = {};
@@ -1951,6 +2128,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
     if (this._expiresAt !== null && this._expiresAt < new Date()) return true;
     // An entity added, disabled or renamed, or a device renamed.
     if (previous.entities !== next.entities || previous.devices !== next.devices) return true;
+    // Without a massif, an integration set up in the meantime changes the reason.
+    if (!this._massifs.length && previous.config !== next.config) return true;
     return this._massifs.some((massif) =>
       massifSource
         .watched(next, massif)
@@ -1995,7 +2174,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
   /** `focus`: what to focus afterwards, rather than what had the focus. */
   _render(focus = null) {
-    if (!this._hass || !this._massifs.length) return;
+    if (!this._hass || !this._configured) return;
     tellLanguage(this._hass);
     const t = words(this._hass);
     const dark = Boolean(this._hass.themes?.darkMode);
@@ -2038,10 +2217,13 @@ class MeteoFranceMontagneCard extends HTMLElement {
   /** The massif shown: its body, and whether its bulletin is past. */
   _view(t) {
     const id = this._selected;
+    if (id === null) return { body: this._setup(t), expired: false };
     const massif = massifSource.read(this._hass, id);
     if (!massif) {
+      const problem = integrationProblem(this._hass);
       return {
-        body: `<div class="notice error">${escapeHtml(fill(t.missing, id))}</div>`,
+        body: `<div class="notice error">${
+          problem ? integrationNotice(problem, t) : escapeHtml(fill(t.missing, id))}</div>`,
         expired: false,
       };
     }
@@ -2049,6 +2231,14 @@ class MeteoFranceMontagneCard extends HTMLElement {
     this._images = massif.images || {};
     const expired = isExpired(attrs);
     return { body: this._body(massif, attrs, expired, t), expired };
+  }
+
+  /** A card without any massif: why none was found, or how to choose one. */
+  _setup(t) {
+    const problem =
+      integrationProblem(this._hass) ?? (riskSensors(this._hass).length ? null : "empty");
+    return `<div class="notice setup">${
+      problem ? integrationNotice(problem, t) : escapeHtml(t.noEntity)}</div>`;
   }
 
   _bindPanel() {
@@ -2339,14 +2529,20 @@ class MeteoFranceMontagneCard extends HTMLElement {
     const status = attrs.status;
     const name = this._config.title || attrs.massif || attrs.friendly_name || "";
 
-    if (status === "off_season" || status === "not_published") {
-      // A message of Météo-France, or the card's own words.
-      const published = status === "not_published" && attrs.message;
-      const notice = published
-        ? french("div", linked(attrs.message), "notice")
-        : `<div class="notice">${escapeHtml(
-            status === "off_season" ? t.offSeason : t.notPublished)}</div>`;
-      return `${this._head(name, null, t)}${notice}${published ? this._frenchNote(t) : ""}`;
+    if (massif.recognized === false) {
+      const problem = integrationProblem(this._hass);
+      return `${this._head(name, null, t)}
+        <div class="notice">${
+          problem ? integrationNotice(problem, t) : escapeHtml(t.wrongSensor)}</div>`;
+    }
+    if (status === "off_season") {
+      // The card's own words, then those of Météo-France when it gives some.
+      const message = attrs.message
+        ? french("div", linked(attrs.message).replace(/\n/g, "<br>"), "notice") +
+          this._frenchNote(t)
+        : "";
+      return `${this._head(name, null, t)}
+        <div class="notice">${escapeHtml(t.offSeason)}</div>${message}`;
     }
     if (massif.state === "unavailable" || !attrs.risk) {
       return `${this._head(name, null, t)}
@@ -2368,6 +2564,10 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }, t),
     ];
     if (expired) blocks.push(this._expiredBanner(attrs, t));
+    // One line, whatever is missing, and only for a section asked for.
+    if ((massif.missing || []).some((key) => SISTER_SECTIONS[key].some(show))) {
+      blocks.push(`<div class="missing-data">${escapeHtml(t.missingData)}</div>`);
+    }
     // The title of the stability text is the bulletin's own summary.
     if (show("stability")) blocks.push(this._headline(attrs.stability?.title));
     const noteAt = blocks.length;
@@ -2425,6 +2625,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     return `<div class="head" role="button" tabindex="0">
         <div class="who"><div class="name">${escapeHtml(name)}</div>${
           when ? `<div class="when">${when}</div>` : ""}${
+          bulletin ? `<div class="scope">${escapeHtml(t.scope)}</div>` : ""}${
           bulletin?.warning ? this._warning(bulletin.warning, t) : ""}</div>${
           bulletin ? this._badge(bulletin.level, bulletin.maximumOnly, t) : ""}</div>`;
   }
@@ -3186,6 +3387,9 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .notice a { color: var(--primary-color); overflow-wrap: anywhere; }
       .notice + .french-note { margin-top: -8px; }
       .notice.error { color: var(--error-color); padding-top: 16px; }
+      .notice.setup { padding-top: 16px; }
+      .missing-data { margin: -4px 16px 12px; font-size: 12px; color: var(--mfm-muted); }
+      .scope { font-size: 11px; color: var(--mfm-muted); }
 
       .warning {
         display: flex; align-items: flex-start; gap: 6px;
@@ -3393,7 +3597,9 @@ class MeteoFranceMontagneCard extends HTMLElement {
         .level { min-width: 52px; padding-left: 8px; padding-right: 8px; }
         .level-label { font-size: 13px; }
         .level-5::after { margin-left: -8px; margin-right: -8px; }
-        .expired-banner, .headline, .french-note { margin-left: 12px; margin-right: 12px; }
+        .expired-banner, .headline, .french-note, .missing-data {
+          margin-left: 12px; margin-right: 12px;
+        }
         /* The comment of the outlook goes under its label. */
         .outlook { flex-direction: column; }
         .trend-comment { flex: none; align-self: stretch; }
@@ -3446,33 +3652,42 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     const previous = this._hass;
     this._hass = hass;
     // Once built, only pass `hass` on: rewriting the form's data at every
-    // state change would disturb a title being typed. A new language redraws.
-    if (this._form && language(previous) === language(hass)) {
+    // state change would disturb a title being typed. A new language redraws,
+    // and so do massifs appearing or going.
+    if (
+      this._form && language(previous) === language(hass) &&
+      this._found === this._massifsFound(hass)
+    ) {
       this._form.hass = hass;
       return;
     }
     this._render();
   }
 
+  /** What the picker of massifs and its warning depend on, to be compared. */
+  _massifsFound(hass) {
+    return `${integrationProblem(hass)}|${riskSensors(hass).join()}`;
+  }
+
   _schema(t) {
-    // A selector cannot filter on an attribute: the risk sensors are listed.
-    // With none to list, every sensor of the integration stays offered, rather
-    // than an empty picker.
-    const risks = Object.keys(this._hass.states).filter((id) => isRiskSensor(this._hass, id));
-    return [
-      {
-        name: "entities",
-        required: true,
-        selector: {
-          entity: {
-            multiple: true,
-            reorder: true,
-            integration: INTEGRATION,
-            domain: "sensor",
-            ...(risks.length ? { include_entities: risks } : {}),
-          },
+    // A selector cannot filter on a translation key: the risk sensors are
+    // listed. Without any there is no picker: the editor says why instead.
+    const risks = riskSensors(this._hass);
+    const massifs = {
+      name: "entities",
+      required: true,
+      selector: {
+        entity: {
+          multiple: true,
+          reorder: true,
+          integration: SOURCE_PLATFORM,
+          domain: "sensor",
+          include_entities: risks,
         },
       },
+    };
+    return [
+      ...(risks.length ? [massifs] : []),
       { name: "title", selector: { text: {} } },
       { name: "official_images", selector: { boolean: {} } },
       { name: "expand_texts", selector: { boolean: {} } },
@@ -3509,6 +3724,9 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     if (!this._hass || !this._config) return;
     const t = words(this._hass);
     if (!this._form) {
+      this._alert = document.createElement("ha-alert");
+      this._alert.setAttribute("alert-type", "warning");
+      this.appendChild(this._alert);
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", (event) =>
         this._changed(event.detail.value)
@@ -3530,6 +3748,12 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     };
     this._form.computeHelper = (schema) =>
       ({ entities: t.entitiesHelper, official_images: t.officialImagesHelper })[schema.name];
+    this._found = this._massifsFound(this._hass);
+    const none = !riskSensors(this._hass).length;
+    this._alert.hidden = !none;
+    this._alert.innerHTML = none
+      ? integrationNotice(integrationProblem(this._hass) ?? "empty", t)
+      : "";
     this._form.hass = this._hass;
     this._form.schema = this._schema(t);
     this._form.data = this._data();
@@ -3553,7 +3777,7 @@ if (!window.customCards.some((card) => card.type === CARD_NAME)) {
     name: loadWords.cardName,
     description: loadWords.cardDescription,
     preview: true,
-    documentationURL: "https://meteofrance.com/meteo-montagne",
+    documentationURL: DOCUMENTATION_URL,
   });
 }
 
