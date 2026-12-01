@@ -115,6 +115,13 @@ Sources, the EAWS avalanche problems
 [Spanish](https://www.avalanches.org/wp-content/uploads/2022/09/ES_EAWS_avalanche_problems.pdf),
 [Catalan](https://www.avalanches.org/wp-content/uploads/2022/09/CAT_EAWS_avalanche_problems.pdf).
 
+The French words of the card follow Météo-France's own terms (« situations
+avalancheuses typiques »), not a translation of this table.
+
+The same documents give the vocabulary around them (avalanche bulletin, danger
+level, natural and skier-triggered avalanches, aspects): prefer their words to
+a literal translation.
+
 ### Portuguese
 
 The EAWS publishes neither its danger scale nor its avalanche problems in
@@ -140,18 +147,12 @@ They follow the English scale; level 2 is « Moderado » rather than the
 | `gliding_snow` | Deslizamento basal |
 | `no_distinct_avalanche_problem` | Sem problema de avalanche distinto |
 
-These translate the English terms. For « neve recente », « neve húmida »,
-« placas », « manto de neve » and « vertentes », see the usage of a Portuguese
-mountaineering club:
+These translate the English terms. For « neve húmida », « placas »,
+« manto de neve » and « vertentes », see the usage of a Portuguese
+mountaineering club (for new snow, its article writes « neve solta ou
+recente »):
 [Clube de Montanhismo de Braga, « As avalanches (1ª parte) »](https://clubemontanhismodebraga.blogspot.com/2012/04/as-avalanches-1-parte.html).
 It is a club's article, not an official source.
-
-The French words of the card follow Météo-France's own terms (« situations
-avalancheuses typiques »), not a translation of this table.
-
-The same documents give the vocabulary around them (avalanche bulletin, danger
-level, natural and skier-triggered avalanches, aspects): prefer their words to
-a literal translation.
 
 ## 4. What is not translated
 
