@@ -158,6 +158,26 @@ recente »):
 [Clube de Montanhismo de Braga, « As avalanches (1ª parte) »](https://clubemontanhismodebraga.blogspot.com/2012/04/as-avalanches-1-parte.html).
 It is a club's article, not an official source.
 
+### Sensible weather
+
+`weatherKeys` names the 45 `TEMPSSENSIBLE` codes of Météo-France, plus
+`unknown`. Source: Météo-France, « Descriptif technique des informations du
+bulletin avalanche » (XML format), table of the `TEMPSSENSIBLE` codes,
+published on data.gouv.fr on 2026-08-05 in the dataset
+[Archive des bulletins avalanches](https://www.data.gouv.fr/datasets/archive-des-bulletins-avalanches)
+(Licence Ouverte 2.0):
+[PDF](https://static.data.gouv.fr/resources/archive-des-bulletins-avalanches/20260805-132029/donnees-expertisees-descriptif-bulletin-avalanche-format-xml-20260805.pdf)
+(read on 2026-12-01).
+
+- The French labels are those of the table, capitalized, with two exceptions:
+  code 7 reads « Mer de nuages » (the table writes « mer de nuage ») and code 30
+  « Brume / brouillard » (the spaces let it wrap in a narrow column).
+- The other languages use plain, usual weather words. They are not official
+  terms: the specification is in French only.
+- A code the table lacks takes the plainest label of its tens (« Drizzle » from
+  41 to 48, for instance); one under 30 reads « Cloudy ». A missing or negative
+  code, or one from 100 up, reads « — ».
+
 ## 4. What is not translated
 
 - **Names of massifs** (Mont-Blanc, Haute-Tarentaise, Cerdagne-Canigou…) and of

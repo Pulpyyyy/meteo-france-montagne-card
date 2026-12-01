@@ -744,8 +744,8 @@ def test_rain_snow_limit(limit: int | None, dry: bool, shown: int | None) -> Non
 @pytest.mark.parametrize(
     ("code", "key"),
     [
-        (0, "clear"), ("61", "light_snow"), (81, "snow_showers"), (5, "partly_cloudy"),
-        (49, "fog"), (99, "severe_thunderstorms"), (95, "thunderstorms"),
+        (0, "clear"), ("61", "light_snow"), (81, "few_snow_showers"), (5, "variable"),
+        (49, "freezing_drizzle"), (99, "severe_thunderstorms"), (95, "thunderstorms"),
         (100, "unknown"), (None, "unknown"), (-1, "unknown"),
     ],
 )
