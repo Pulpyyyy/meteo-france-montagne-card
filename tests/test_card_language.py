@@ -172,3 +172,66 @@ def test_card_redraws_when_the_language_changes() -> None:
         })()"""
     )
     assert touched == [True, False]
+
+
+# The first of a month, which has a form of its own, and the day after.
+FIRST = "2026-12-01T12:00:00Z"
+SECOND = "2026-12-02T12:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("code", "short", "long"),
+    [
+        (
+            "de",
+            ["Di 1.", "Mi 2."],
+            ["Dienstag, 1. Dez.", "Mittwoch, 2. Dez."],
+        ),
+        # What French and English wrote before the separator was a word; only
+        # the short form of the 1st now follows the French ordinal.
+        (
+            "fr",
+            ["mar 1er", "mer 2"],
+            ["mardi 1er déc.", "mercredi 2 déc."],
+        ),
+        ("en", ["Tue 1", "Wed 2"], ["Tuesday 1 Dec", "Wednesday 2 Dec"]),
+    ],
+)
+def test_dates(code: str, short: list[str], long: list[str]) -> None:
+    result = run_card(
+        f"""["{FIRST}", "{SECOND}"].map((day) => {{
+          const hass = {{ language: "{code}" }};
+          return [shortDay(hass, day), longDay(hass, day)];
+        }})"""
+    )
+    assert result == [list(pair) for pair in zip(short, long)]
+
+
+@pytest.mark.parametrize(
+    ("code", "weekdays", "spoken"),
+    [
+        ("de", ["Di", "Mi"], ["Di 1. 5 cm", "Mi 2. 10 cm"]),
+        ("fr", ["mar", "mer"], ["mar 1er 5 cm", "mer 2 10 cm"]),
+        ("en", ["Tue", "Wed"], ["Tue 1 5 cm", "Wed 2 10 cm"]),
+    ],
+)
+def test_days_of_fresh_snow(
+    code: str, weekdays: list[str], spoken: list[str]
+) -> None:
+    """Read aloud as a date; under the bars, the bare number."""
+    html = run_card(
+        f"""(() => {{
+          const card = new MeteoFranceMontagneCard();
+          card.setConfig({{ entity: "sensor.x_risque" }});
+          const hass = {{ language: "{code}", states: {{}} }};
+          card.hass = hass;
+          return card._freshSnow(
+            {{ days: [{{ date: "{FIRST}", max: 5 }}, {{ date: "{SECOND}", max: 10 }}] }},
+            words(hass),
+          );
+        }})()"""
+    )
+    for text in spoken:
+        assert text in html
+    for number, weekday in enumerate(weekdays, 1):
+        assert f"<span>{weekday}</span> <span>{number}</span>" in html

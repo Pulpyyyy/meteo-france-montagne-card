@@ -137,6 +137,7 @@ const WORDS = {
     // The day of the month in a date: "1er" in French, "1." in German.
     dayOfMonth: "%s",
     firstOfMonth: "1er",
+    weekdaySeparator: " ",
     noEntity: "Indiquez le capteur de risque d'au moins un massif dans la configuration de la carte.",
     massifs: "Massifs",
     massif: "Massif",
@@ -277,6 +278,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s",
     firstOfMonth: "1",
+    weekdaySeparator: " ",
     noEntity: "Set the danger sensor of at least one massif in the card configuration.",
     massifs: "Massifs",
     massif: "Massif",
@@ -418,6 +420,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s",
     firstOfMonth: "1º",
+    weekdaySeparator: " ",
     noEntity: "Imposta il sensore di pericolo di almeno un massiccio nella configurazione della scheda.",
     massifs: "Massicci",
     massif: "Massiccio",
@@ -561,6 +564,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s.",
     firstOfMonth: "1.",
+    weekdaySeparator: ", ",
     noEntity: "Gib in der Kartenkonfiguration den Gefahrensensor mindestens eines Massivs an.",
     massifs: "Massive",
     massif: "Massiv",
@@ -706,6 +710,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s",
     firstOfMonth: "1",
+    weekdaySeparator: " ",
     noEntity: "Indica el sensor de peligro de al menos un macizo en la configuración de la tarjeta.",
     massifs: "Macizos",
     massif: "Macizo",
@@ -848,6 +853,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s",
     firstOfMonth: "1",
+    weekdaySeparator: " ",
     noEntity: "Indica el sensor de perill d'almenys un massís a la configuració de la targeta.",
     massifs: "Massissos",
     massif: "Massís",
@@ -990,6 +996,7 @@ const WORDS = {
     colon: ": ",
     dayOfMonth: "%s",
     firstOfMonth: "1",
+    weekdaySeparator: " ",
     noEntity: "Indique o sensor de perigo de pelo menos um maciço na configuração do cartão.",
     massifs: "Maciços",
     massif: "Maciço",
@@ -1225,23 +1232,25 @@ const capitalize = (text) => (text ? text[0].toUpperCase() + text.slice(1) : "")
 // "lun." → "lun": the mockup's day labels carry no full stop.
 const bare = (text) => String(text || "").replace(/\.$/, "");
 
-/** "lun 16" / "Mon 16". */
-const shortDay = (hass, value) => {
-  const p = parts(hass, value, { weekday: "short", day: "numeric" });
-  return p ? `${bare(p.weekday)} ${p.day}` : "—";
-};
-
 /** The day of the month as written in a date. */
 const dayNumber = (hass, day) => {
   const t = words(hass);
   return day === "1" ? t.firstOfMonth : fill(t.dayOfMonth, day);
 };
 
+/** "lun 16" / "Mon 16". */
+const shortDay = (hass, value) => {
+  const p = parts(hass, value, { weekday: "short", day: "numeric" });
+  return p ? `${bare(p.weekday)} ${dayNumber(hass, p.day)}` : "—";
+};
+
 /** "mardi 1er déc." / "Tuesday 1 Dec", or "" without a date. */
 const longDay = (hass, value) => {
   const p = parts(hass, value, { weekday: "long", day: "numeric", month: "short" });
   // No-break space: the day never leaves its month.
-  return p ? `${p.weekday} ${dayNumber(hass, p.day)}\u00a0${p.month}` : "";
+  if (!p) return "";
+  const { weekdaySeparator } = words(hass);
+  return `${p.weekday}${weekdaySeparator}${dayNumber(hass, p.day)}\u00a0${p.month}`;
 };
 
 /** "06 h" / "06:00". */
@@ -2480,6 +2489,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
               escapeHtml(amount(day))}</div>${bar}</div>`;
       })
       .join("");
+    // The day stands alone under its weekday, as in the grid of a calendar:
+    // the bare number, without the ordinal mark of a written date ("1.", "1er").
     const labels = days
       .map((day) => {
         const p = parts(this._hass, day.date, { weekday: "short", day: "numeric" });
