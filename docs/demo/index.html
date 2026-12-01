@@ -6,17 +6,24 @@
 <title>Météo-France Montagne — démonstration de la carte</title>
 <!--
   Local demonstration of the Lovelace card, outside Home Assistant: open this
-  file in a browser. The bulletins are the real ones of tests/fixtures/, read
-  by the integration's reader (build_demo_data.py writes demo-data.js).
+  file in a browser. demo-data.js (written by build_demo_data.py) holds, for
+  each card, a small `hass` in the format of faizpuru/ha-meteofrance-montagne:
+  states captured from a real installation, and synthetic cases edited from
+  them. The card reads it with its own reader, as in Home Assistant.
 
-  Parameters: ?theme=dark  ?lang=en  ?case=<index>  ?case=massifs (the cards
-              of several massifs)  ?width=<px>  ?images=1
-              ?check=1 (layout check, see the end of this file)
+  Parameters: ?theme=dark  ?lang=en  ?case=<id, or several: id,id>
+              ?case=massifs (the cards of several massifs)  ?width=<px>
+              ?images=1  ?editor=1 (the editor of the card)
+              ?bare=1 (cards only)  ?open=1 (drop-down list open)
+              ?zoom=<n>  ?check=1 (layout check, see the end of this file)
 
-  Screenshots: light.png and dark.png at 400 px, narrow.png at 232 px (nine
-  columns of the narrowest "sections" view, the card's `min_columns`);
-  massifs-light.png and massifs-dark.png at 400 px, massifs-narrow.png at
-  300 px (?case=massifs).
+  Pictures of images/, all with ?bare=1&zoom=2:
+    card-light.png, card-dark.png  ?case=mont-blanc&width=400 (&theme=dark)
+    card-narrow.png                ?case=haute-tarentaise&width=232
+    card-massifs.png               ?case=tabs,list&width=400&open=1 (top)
+    card-editor.png                ?case=tabs&editor=1&width=400
+    card-fallback.png              ?case=not-published,missing-data&width=380
+                                   (top)
 -->
 <style>
   /* Home Assistant's default theme variables, light and dark. */
@@ -40,6 +47,7 @@
     --error-color: #ff6b6b;
     color-scheme: dark;
   }
+  html { background: var(--primary-background-color); }
   body {
     margin: 0; padding: 20px;
     background: var(--primary-background-color); color: var(--primary-text-color);
@@ -52,15 +60,46 @@
   .grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
   figure { margin: 0; width: var(--width, 400px); }
   figcaption { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 6px 4px; }
+  .stand-in { margin: 8px 4px 0; font-size: 12px; color: var(--secondary-text-color); }
+  html.shot { scrollbar-width: none; }
+  .bare { padding: 12px; }
+  .bare nav, .bare figcaption { display: none; }
+  .bare .grid { gap: 16px; flex-wrap: nowrap; }
+
+  /* The editor and the stand-ins of Home Assistant's form (see below). */
+  meteo-france-montagne-card-editor {
+    display: block; padding: 16px; border-radius: 12px; font-size: 14px;
+    background: var(--card-background-color); border: 1px solid var(--divider-color);
+  }
+  ha-form, ha-form .expandable { display: flex; flex-direction: column; gap: 12px; }
+  ha-form .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  ha-form .legend { font-weight: 700; }
+  ha-form .label { font-weight: 600; margin-bottom: 4px; }
+  ha-form small {
+    display: block; font-size: 12px; color: var(--secondary-text-color);
+    overflow-wrap: anywhere;
+  }
+  ha-form .helper { margin-top: 4px; }
+  ha-form .chosen {
+    border: 1px solid var(--divider-color); border-radius: 8px;
+    padding: 6px 10px; margin-bottom: 6px;
+  }
+  ha-form .toggle {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px;
+  }
+  ha-form .toggle span { flex: 1; min-width: 0; }
+  ha-form .toggle .helper { flex-basis: 100%; margin: 0; }
+  ha-form input[type=text] { box-sizing: border-box; width: 100%; padding: 8px; font: inherit; }
 </style>
 <script>
   const params = new URLSearchParams(location.search);
   const DARK = params.get("theme") === "dark";
   if (DARK) document.documentElement.classList.add("dark");
+  const EDITOR = params.get("editor") === "1";
 
-  // Each bulletin is drawn at its own moment (`now` of demo-data.js): the
-  // card reads the clock to tell an outdated bulletin, and the recorded ones
-  // are all past by now.
+  // Each card is drawn at its own moment (`now` of demo-data.js): the card
+  // reads the clock to tell an outdated bulletin, and the captured ones are
+  // all past by now.
   let demoNow = null;
   const RealDate = Date;
   window.Date = class extends RealDate {
@@ -82,9 +121,64 @@
         }</style><slot></slot>`;
     }
   });
+
+  // The editor needs <ha-form> and <ha-alert> of Home Assistant. These are
+  // stand-ins, enough to show what the card asks of them (fields, labels,
+  // helpers): Home Assistant draws its own, which look different.
+  if (EDITOR) {
+    const element = (tag, text, className) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+    customElements.define("ha-alert", class extends HTMLElement {});
+    customElements.define("ha-form", class extends HTMLElement {
+      set schema(schema) { this._schema = schema; }
+      set data(data) { this._data = data; this._draw(); }
+      _draw() {
+        this.replaceChildren(...this._schema.map((field) => this._field(field)));
+      }
+      _field(field) {
+        if (field.type === "grid" || field.type === "expandable") {
+          const box = element("div", "", field.type);
+          if (field.title) box.append(element("div", field.title, "legend"));
+          box.append(...field.schema.map((inner) => this._field(inner)));
+          return box;
+        }
+        const row = element("div", "", "field");
+        const label = this.computeLabel(field);
+        const value = this._data[field.name];
+        if (field.selector.boolean) {
+          row.classList.add("toggle");
+          const box = element("input");
+          box.type = "checkbox";
+          box.checked = Boolean(value);
+          row.append(element("span", label), box);
+        } else if (field.selector.entity) {
+          row.append(element("div", label, "label"));
+          for (const id of value) {
+            const chosen = element("div", "", "chosen");
+            chosen.append(
+              element("div", this.hass.states[id]?.attributes.friendly_name || id),
+              element("small", id));
+            row.append(chosen);
+          }
+        } else {
+          const input = element("input");
+          input.type = "text";
+          input.value = value || "";
+          row.append(element("div", label, "label"), input);
+        }
+        const helper = this.computeHelper?.(field);
+        if (helper) row.append(element("small", helper, "helper"));
+        return row;
+      }
+    });
+  }
 </script>
 <script src="demo-data.js"></script>
-<script src="../../custom_components/meteo_france_montagne/frontend/meteo-france-montagne-card.js"></script>
+<script src="../../dist/meteo-france-montagne-card.js"></script>
 </head>
 <body>
 <nav>
@@ -98,121 +192,181 @@
   <a href="?lang=ca">Català</a>
   <a href="?lang=pt">Português</a>
   <a href="?case=massifs">Plusieurs massifs</a>
+  <a href="?case=tabs&amp;editor=1">Éditeur</a>
 </nav>
 <div class="grid" id="grid"></div>
 <script>
   const lang = params.get("lang") || "fr";
-  const only = params.get("case");
+  const only = params.get("case")?.split(",");
   const width = params.get("width");
-  // ?images=1: image entities as the integration creates them, with a
-  // placeholder instead of Météo-France's picture (no API key here).
+  // ?images=1: a placeholder in place of Météo-France's pictures, whose
+  // addresses are not kept in demo-data.js.
   const IMAGES = params.get("images") === "1";
-  const KINDS = ["montagne-risques", "rose-pentes", "montagne-enneigement",
-    "graphe-neige-fraiche", "apercu-meteo", "sept-derniers-jours"];
-  const placeholder = (kind, w, h) =>
+  const placeholder = (name, w, h) =>
     "data:image/svg+xml," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
       `<rect width="100%" height="100%" fill="#eef" stroke="#99c"/>` +
-      `<text x="50%" y="50%" font-size="12" text-anchor="middle" fill="#336">${kind}</text></svg>`);
-  const imageStates = (attrs) => Object.fromEntries(KINDS.map((kind) => {
-    const id = `image.demo_${attrs.massif_id}_${kind.replace(/-/g, "_")}`;
-    const size = kind === "rose-pentes" ? [96, 96] : kind === "montagne-risques" ? [176, 112] : [400, 160];
-    return [id, { entity_id: id, state: "2026-11-29T16:00:00+00:00", attributes: {
-      integration: attrs.integration, entry_id: attrs.entry_id, massif_id: attrs.massif_id,
-      kind, friendly_name: kind, entity_picture: placeholder(kind, ...size) } }];
-  }));
-  if (width) document.documentElement.style.setProperty("--width", `${width}px`);
-  const grid = document.getElementById("grid");
-  // One card per bulletin, then those of several massifs, numbered after.
-  const demos = [
-    ...window.DEMO_CASES.map((demo) => ({
-      ...demo,
-      states: { [demo.entity_id]: demo.state },
-      config: { entity: demo.entity_id },
-    })),
-    ...window.DEMO_GROUPS.map((demo) => ({
-      ...demo,
-      config: { entities: demo.entity_ids },
-    })),
-  ];
-  demos.forEach((demo, index) => {
-    if (only === "massifs" ? !demo.entity_ids : only !== null && String(index) !== only) return;
-    const figure = document.createElement("figure");
-    const caption = document.createElement("figcaption");
-    caption.textContent = `${index}. ${demo.title}`;
-    const card = document.createElement("meteo-france-montagne-card");
-    const states = { ...demo.states };
-    if (IMAGES) {
-      for (const state of Object.values(demo.states)) {
-        Object.assign(states, imageStates(state.attributes));
-      }
-    }
-    // The card also draws later (its width, another massif): same clock.
-    const now = demo.now ? RealDate.parse(demo.now) : null;
-    for (const name of ["_render", "_select"]) {
-      const draw = card[name].bind(card);
-      card[name] = (...args) => {
-        demoNow = now;
-        try {
-          return draw(...args);
-        } finally {
-          demoNow = null;
-        }
+      `<text x="50%" y="50%" font-size="12" text-anchor="middle" fill="#336">${name}</text></svg>`);
+  const withPictures = (hass) => {
+    const states = { ...hass.states };
+    for (const [id, state] of Object.entries(states)) {
+      if (!id.startsWith("image.")) continue;
+      const key = hass.entities[id].translation_key;
+      const size = key === "rose_pentes" ? [96, 96]
+        : key === "montagne_risques" ? [176, 112] : [400, 160];
+      states[id] = {
+        ...state,
+        attributes: { ...state.attributes, entity_picture: placeholder(key, ...size) },
       };
     }
-    card.setConfig({ ...demo.config, official_images: IMAGES });
+    return { ...hass, states };
+  };
+  if (width) document.documentElement.style.setProperty("--width", `${width}px`);
+  if (params.get("bare") === "1") {
+    document.documentElement.classList.add("shot");
+    document.body.classList.add("bare");
+  }
+  if (params.get("zoom")) document.body.style.zoom = params.get("zoom");
+  const grid = document.getElementById("grid");
+  // One card per massif or situation, then those of several massifs.
+  const demos = [...window.DEMO_CASES, ...window.DEMO_GROUPS];
+  const wanted = !only ? demos
+    : only[0] === "massifs" ? window.DEMO_GROUPS
+    : only.map((id) => demos.find((demo) => demo.id === id)).filter(Boolean);
+  for (const demo of wanted) {
+    const figure = document.createElement("figure");
+    const caption = document.createElement("figcaption");
+    caption.textContent = `${demo.id} · ${demo.title}`;
+    const card = document.createElement(
+      EDITOR ? "meteo-france-montagne-card-editor" : "meteo-france-montagne-card");
+    // The card also draws later (its width, another massif): same clock.
+    const now = RealDate.parse(demo.now);
+    if (!EDITOR) {
+      for (const name of ["_render", "_select"]) {
+        const draw = card[name].bind(card);
+        card[name] = (...args) => {
+          demoNow = now;
+          try {
+            return draw(...args);
+          } finally {
+            demoNow = null;
+          }
+        };
+      }
+    }
+    card.setConfig(IMAGES ? { ...demo.config, official_images: true } : demo.config);
+    figure.append(caption, card);
+    if (EDITOR) {
+      // Kept on the pictures: this form is not the one of Home Assistant.
+      const note = document.createElement("p");
+      note.className = "stand-in";
+      note.textContent = "Éditeur dans la page de démonstration : champs, libellés et aides "
+        + "de la carte, formulaire simplifié. Home Assistant dessine le sien.";
+      figure.append(note);
+    }
+    grid.append(figure);
     card.hass = {
-      states,
+      ...(IMAGES ? withPictures(demo.hass) : demo.hass),
+      language: lang,
       locale: { language: lang },
       themes: { darkMode: DARK },
     };
-    figure.append(caption, card);
-    grid.append(figure);
-  });
+  }
+  // ?open=1: once the cards know their width, which may redraw them.
+  if (params.get("open") === "1") {
+    setTimeout(() => {
+      for (const card of document.querySelectorAll("meteo-france-montagne-card")) {
+        if (card.shadowRoot.querySelector(".picker")) card._toggleList(true);
+      }
+    }, 300);
+  }
 
   // ?check=1: a layout check of every card at the chosen width. It lists the
-  // words and numbers drawn over two lines and the boxes too narrow for their
-  // text, in <pre id="check"> (read with a headless browser's --dump-dom).
-  if (params.get("check") === "1") {
+  // words and numbers drawn over two lines, the boxes too narrow for their
+  // text, whatever goes past the card and the texts running into each other,
+  // in <pre id="check"> and `window.layoutProblems`.
+  const layoutCheck = () => {
     const problems = [];
-    document.querySelectorAll("meteo-france-montagne-card").forEach((card, index) => {
+    document.querySelectorAll("meteo-france-montagne-card").forEach((card, at) => {
+      const index = wanted[at].id;
       const root = card.shadowRoot;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.parentElement || node.parentElement.closest("style, svg, details:not([open])")) continue;
-        // A hyphen or a space is a place to break a line; anywhere else,
-        // a no-break space included ("2600 m"), is a cut.
-        const re = /[^ \t\n-]+/g;
+        if (!node.parentElement
+            || node.parentElement.closest("style, svg, .sr-only, details:not([open])")) continue;
+        // A space or a hyphen (soft ones too) is a place to break a line;
+        // anywhere else, a no-break space included ("2600 m"), is a cut.
+        // "/" and the apostrophe of "d'avalanche" may break as well.
+        const re = /[^ \t\n­/-]+/g;
         for (let m = re.exec(node.data); m; m = re.exec(node.data)) {
-          const range = document.createRange();
-          range.setStart(node, m.index);
-          range.setEnd(node, m.index + m[0].length);
-          const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+          // One character at a time, its last box: just after a soft hyphen,
+          // the first one also reports the hyphen drawn on the line above.
+          const tops = new Set();
+          for (let i = m.index; i < m.index + m[0].length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const box = [...range.getClientRects()].at(-1);
+            if (box) tops.add(Math.round(box.top));
+          }
           if (tops.size > 1) problems.push(`${index}: "${m[0]}" split over ${tops.size} lines`);
         }
       }
-      const selectors = ".weather-wrap, .fresh-day, .fresh-label, .chip, .level, footer, .trend, .rose, .alt, "
-        + ".dot, .picker, .option";
+      const selectors = ".weather-wrap, .weather th, .weather td, .fresh-day, .fresh-label, .chip, "
+        + ".level, footer, .trend, .rose, .alt, .dot, .picker, .option";
       root.querySelectorAll(selectors).forEach((el) => {
         if (el.scrollWidth > el.clientWidth + 1) {
           problems.push(`${index}: ${el.className || el.tagName} overflows (${el.scrollWidth} > ${el.clientWidth}): ${el.textContent.trim().slice(0, 40)}`);
         }
       });
-      const days = [...root.querySelectorAll(".fresh-day > span, .fresh-label")];
-      for (let i = 0; i < days.length; i++) {
-        for (let j = i + 1; j < days.length; j++) {
-          const a = days[i].getBoundingClientRect();
-          const b = days[j].getBoundingClientRect();
-          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) {
-            problems.push(`${index}: "${days[i].textContent}" and "${days[j].textContent}" overlap`);
-          }
+      // Nothing, text included, goes past the sides of the card. The row of
+      // tabs scrolls on purpose.
+      const frame = root.querySelector("ha-card").getBoundingClientRect();
+      const outside = (box) =>
+        box.width && (box.right > frame.right + 1 || box.left < frame.left - 1);
+      for (const el of root.querySelectorAll("ha-card *")) {
+        if (el.closest(".tabs, .sr-only, details:not([open]) > .fold")) continue;
+        if (el.ownerSVGElement && el.tagName !== "text") continue;
+        const boxes = [el.getBoundingClientRect()];
+        for (const node of el.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE || !node.data.trim() || el.closest("svg")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          boxes.push(...range.getClientRects());
+        }
+        if (boxes.some(outside)) {
+          problems.push(`${index}: ${el.getAttribute("class") || el.tagName} goes past the card: ${el.textContent.trim().slice(0, 40)}`);
         }
       }
+      // Neighbouring texts do not run into each other: those of the drawings,
+      // the days of fresh snow.
+      const apart = (elements) => {
+        for (let i = 0; i < elements.length; i++) {
+          for (let j = i + 1; j < elements.length; j++) {
+            const a = elements[i].getBoundingClientRect();
+            const b = elements[j].getBoundingClientRect();
+            if (a.left < b.right - 0.5 && b.left < a.right - 0.5
+                && a.top < b.bottom - 2 && b.top < a.bottom - 2) {
+              problems.push(`${index}: "${elements[i].textContent}" and "${elements[j].textContent}" overlap`);
+            }
+          }
+        }
+      };
+      for (const svg of root.querySelectorAll("svg")) apart([...svg.querySelectorAll("text")]);
+      apart([...root.querySelectorAll(".fresh-day > span, .fresh-label")]);
     });
-    const pre = document.createElement("pre");
-    pre.id = "check";
-    pre.textContent = `CHECK width=${width || 400}: ${problems.length} problem(s)\n${problems.join("\n")}`;
-    document.body.prepend(pre);
+    return problems;
+  };
+  if (params.get("check") === "1") {
+    // After the resize observer of the cards, which may redraw them.
+    setTimeout(() => {
+      window.layoutProblems = layoutCheck();
+      const pre = document.createElement("pre");
+      pre.id = "check";
+      pre.textContent = `CHECK width=${width || 400}: ${window.layoutProblems.length} problem(s)\n${
+        window.layoutProblems.join("\n")}`;
+      document.body.prepend(pre);
+    }, 500);
   }
 </script>
 </body>

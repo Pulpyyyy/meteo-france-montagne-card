@@ -3189,7 +3189,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
       // A no-break space: "1800 m" never splits over two lines.
       ? fill(t.freshSnowAt, altitude).replace(/ m$/, "\u00a0m")
       : t.freshSnow;
-    const title = this._subtitle(name, t.freshUnit);
+    // A no-break space: "h" never stands alone on a second line.
+    const title = this._subtitle(name, t.freshUnit.replace(/ h$/, " h"));
     if (image) return `<div class="snow-part">${title}${image}</div>`;
 
     // One bar per day, up to the most expected: its label gives the range.
@@ -3685,6 +3686,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .weather td { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .weather td.sky { white-space: normal; overflow-wrap: normal; hyphens: manual; }
       .wind { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      /* "variable" over its speed where they do not fit side by side. */
+      .wind.variable { flex-wrap: wrap; justify-content: center; row-gap: 0; }
 
       .texts { border-top: 1px solid var(--mfm-line); display: flex; flex-direction: column; }
       details + details { border-top: 1px solid var(--mfm-line); }
@@ -3752,13 +3755,20 @@ class MeteoFranceMontagneCard extends HTMLElement {
         .weather td { padding: 4px 3px; }
         .weather tbody tr:nth-child(odd) > td:nth-child(2) { border-radius: 6px 0 0 6px; }
         .weather td.sky { font-size: 11px; }
-        /* "variable" over its speed where they do not fit side by side. */
         .no-slopes { font-size: 12px; }
-        .wind.variable { flex-wrap: wrap; justify-content: center; row-gap: 0; font-size: 11px; }
+        .wind.variable { font-size: 11px; }
 
         .fresh, .fresh-days { gap: 4px; }
         .fresh-label { font-size: 10px; }
         .fresh-day span { display: block; }
+      }
+
+      /* The narrowest cards: four columns of the weather only fit with less
+       * room around the cells and smaller words, for the longest ones
+       * ("wechselnd" over its speed, "cubierto", "encoberto"). */
+      @container mfm (max-width: 259px) {
+        .weather td { padding-left: 1px; padding-right: 1px; }
+        .weather td.sky, .wind.variable { font-size: 10px; }
       }
     `;
   }
