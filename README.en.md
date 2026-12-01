@@ -30,7 +30,10 @@ snow, mountain weather and wind. This is the short version; the
 
 With HACS or the Marketplace, add
 `https://github.com/Pulpyyyy/meteo-france-montagne-card` as a custom repository
-of type **Dashboard**, install it and reload the browser.
+of type **Dashboard**, install it and reload the browser. In the
+[Marketplace](https://www.home-assistant.io/integrations/marketplace/), adding a
+custom repository requires an **administrator** and a **connected GitHub
+account**.
 
 | How | Where | Resource (JavaScript module) |
 |---|---|---|
@@ -39,8 +42,10 @@ of type **Dashboard**, install it and reload the browser.
 | Manual | Copy [`dist/meteo-france-montagne-card.js`](dist/meteo-france-montagne-card.js) to `config/www/`, then add the resource | `/local/meteo-france-montagne-card.js` |
 
 HACS and the Marketplace add the resource themselves, unless resources are
-managed in YAML: then add it under `resources:` in the `lovelace:` section
-(`url`, and `type: module`).
+managed in YAML (`resource_mode: yaml`): then add it under `resources:` in the
+`lovelace:` section of `configuration.yaml` (`url`, and `type: module`),
+completing an existing `lovelace:` section and listing all your other resources
+there too, then restart Home Assistant.
 
 ## Configuration
 

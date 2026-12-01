@@ -79,8 +79,9 @@ Ressource déclarée, de type **module JavaScript** :
 ### Home Assistant 2026.11 et plus récent : Marketplace
 
 À partir de cette version, HACS est intégré à Home Assistant sous le nom de
-[Marketplace](https://next.home-assistant.io/integrations/marketplace/). Elle est
-réservée aux administrateurs et peut demander de relier un compte GitHub.
+[Marketplace](https://www.home-assistant.io/integrations/marketplace/). Pour y
+ajouter un dépôt personnalisé, il faut être **administrateur** et avoir **relié un
+compte GitHub** ; sinon, la Marketplace le demande au moment de l'ajout.
 
 1. **Paramètres → Marketplace**, puis, en haut à droite, **Add from link**
    (ajouter à partir d'un lien).
@@ -117,25 +118,31 @@ l'ancienne version.
 ### Mode YAML
 
 Si les ressources sont gérées en YAML, ni HACS ni la Marketplace ne peuvent les
-ajouter. Déclarez la ressource dans la section `lovelace:` de
-`configuration.yaml`, avec **une seule** des adresses ci-dessous, puis
-redémarrez Home Assistant :
+ajouter. Déclarez-la dans `configuration.yaml`, avec **une seule** des adresses
+ci-dessous (laissez les autres en commentaire), puis redémarrez Home Assistant :
 
 ```yaml
-resources:
-  # HACS (avant 2026.11)
-  - url: /hacsfiles/meteo-france-montagne-card/meteo-france-montagne-card.js
-    type: module
-  # Marketplace (2026.11 et plus récent) : copiez de préférence l'entrée que
-  # propose sa fenêtre d'installation.
-  # - url: /local/community/meteo-france-montagne-card/meteo-france-montagne-card.js
-  #   type: module
-  # Installation manuelle
-  # - url: /local/meteo-france-montagne-card.js
-  #   type: module
+lovelace:
+  resource_mode: yaml
+  resources:
+    # HACS (avant 2026.11)
+    - url: /hacsfiles/meteo-france-montagne-card/meteo-france-montagne-card.js
+      type: module
+    # Marketplace (2026.11 et plus récent) : copiez de préférence l'entrée que
+    # propose sa fenêtre d'installation.
+    # - url: /local/community/meteo-france-montagne-card/meteo-france-montagne-card.js
+    #   type: module
+    # Installation manuelle
+    # - url: /local/meteo-france-montagne-card.js
+    #   type: module
 ```
 
-Si vous désinstallez la carte, retirez aussi cette entrée.
+- Si `configuration.yaml` contient déjà une section `lovelace:`, **complétez-la** :
+  n'en créez pas une seconde.
+- Avec `resource_mode: yaml`, déclarez aussi sous `resources:` **toutes vos autres
+  ressources**, y compris celles ajoutées jusque-là par l'interface.
+
+Si vous désinstallez la carte, retirez son entrée.
 
 ---
 
