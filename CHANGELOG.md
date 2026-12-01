@@ -37,7 +37,8 @@ Première version, non publiée.
   une ligne d'explication sur la carte.
 - **Action `refresh`**, mises à jour de rattrapage, diagnostics avec clé masquée
   et réparations pour les valeurs de bulletin inconnues.
-- **Français et anglais**.
+- **Traductions** : français, anglais, italien, allemand, espagnol, catalan et
+  portugais (européen et brésilien).
 
 Nécessite Home Assistant 2026.6 ou plus récent. Les limites connues sont listées
 dans le [README](README.md#-limites-connues).

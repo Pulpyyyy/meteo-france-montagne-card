@@ -52,8 +52,9 @@ Météo-France.</sub>
 - **Action `refresh`**, mises à jour de rattrapage autour de l'heure de parution,
   diagnostics téléchargeables (clé masquée) et signalement dans **Paramètres →
   Réparations** des valeurs de bulletin inconnues.
-- **Français et anglais** : la carte et son éditeur suivent la langue du profil
-  de l'utilisateur, les noms d'entités celle du serveur Home Assistant
+- **Sept langues** : français, anglais, italien, allemand, espagnol, catalan,
+  portugais (européen et brésilien). La carte et son éditeur suivent la langue du
+  profil de l'utilisateur, les noms d'entités celle du serveur Home Assistant
   ([détail](#langue)). Les textes rédigés par les prévisionnistes restent en
   français.
 
@@ -295,8 +296,11 @@ choisi. Au clavier : flèches, Début et Fin ; dans la liste, Entrée choisit et
   du massif, ou de la journée, n'est pas au niveau affiché. Un clic sur
   l'en-tête ouvre la fiche du capteur.
 - **Bulletin périmé** : dès la fin de sa validité, sans attendre la mise à jour
-  suivante, un bandeau « Bulletin périmé depuis… » le dit, le niveau et les
-  dessins passent en gris et la tendance est masquée.
+  suivante, un bandeau « Bulletin périmé depuis… » le dit et la tendance est
+  masquée. Le badge du niveau, les niveaux écrits en pastille et les
+  pictogrammes (risque et rose des pentes, ou les images officielles qui les
+  remplacent) passent en gris, et l'avis de fort risque perd son rouge. Les
+  graphiques de neige restent en couleur.
 - **Résumé du bulletin** : le titre que Météo-France donne à son texte de
   stabilité, sous l'en-tête.
 - **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
@@ -353,10 +357,12 @@ sa hauteur suit son contenu.
 ### Langue
 
 La carte et son éditeur suivent la langue du **profil** de l'utilisateur dans
-Home Assistant : français ou anglais, et anglais pour toute autre langue. Les
-noms d'entités suivent la langue du **serveur** Home Assistant : les deux peuvent
-donc différer. Dans le sélecteur de cartes, le nom et la description de la carte
-suivent la langue du navigateur. Pour ajouter une langue :
+Home Assistant : français, anglais, italien, allemand, espagnol, catalan,
+portugais, et anglais pour toute autre langue. Pour le portugais, la carte n'a
+qu'un jeu de textes, en portugais européen ; l'intégration en a deux (`pt` et
+`pt-BR`). Les noms d'entités suivent la langue du **serveur** Home Assistant :
+les deux peuvent donc différer. Dans le sélecteur de cartes, le nom et la
+description de la carte suivent la langue du navigateur. Pour ajouter une langue :
 [note aux traducteurs](docs/translations.md) *(en anglais)*.
 
 ### Chargement de la carte
