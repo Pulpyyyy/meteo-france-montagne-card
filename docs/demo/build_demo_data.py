@@ -1,333 +1,457 @@
-"""Build the states of the card's demonstration page from real bulletins.
+"""Build the data of the card's demonstration page.
 
     python docs/demo/build_demo_data.py
 
-Reads the recorded bulletins of `tests/fixtures/` with the integration's own
-reader (`bra.py`), without Home Assistant, and writes `demo-data.js`: one fake
-`hass.states` entry per bulletin, shaped like the attributes of the risk
-sensor (`sensor.<massif>_risque`), so that the card is drawn from the same
-data it will get in Home Assistant.
+Starts from the states captured from faizpuru/ha-meteofrance-montagne
+(`tests/fixtures/faizpuru_3.3.2/`) and writes `demo-data.js`. Each demo is a
+small `hass`, with its states, entity registry and devices, which the card
+reads as it does in Home Assistant. Only Python's standard library is needed.
 
-Cases no published bulletin covers yet (geographic split, level 5, amended,
-expired, off season, a zone outside the specification) are built by editing a
-real bulletin, and their title says so.
+What the capture does not show (high danger, several avalanche problems, no
+bulletin, unavailable entities, other weather codes, a long massif name...) is
+made by editing a captured massif. Those demos are synthetic: their title says
+so, and so does the summary of every bulletin drawn with invented values.
 
-A card of several massifs (`window.DEMO_GROUPS`) is drawn at one moment, with
-bulletins of different massifs, one of them past by then.
+No picture address is kept: the page draws its own placeholders.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict
-from datetime import date, datetime, timedelta, timezone
-import importlib.util
+import copy
 import json
 from pathlib import Path
-import sys
-import types
 from typing import Any
-import zoneinfo
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPONENT = ROOT / "custom_components" / "meteo_france_montagne"
-FIXTURES = ROOT / "tests" / "fixtures"
+CAPTURE = ROOT / "tests" / "fixtures" / "faizpuru_3.3.2"
 OUTPUT = Path(__file__).with_name("demo-data.js")
-INTEGRATION = "meteo_france_montagne"
+PLATFORM = "meteofrance_montagne"
+RISK = "avalanche_risk"
 
-# The component's `__init__` imports Home Assistant: load `const` and `bra`
-# alone, under a bare package, so the demo needs nothing but Python.
-_package = types.ModuleType("mfm")
-_package.__path__ = [str(COMPONENT)]
-sys.modules["mfm"] = _package
+# The captured bulletins hold until 18:00 in Paris on 2026-12-01.
+MORNING = "2026-12-01T09:00:00+01:00"
+# Two days later, the same bulletins are past.
+LATER = "2026-12-03T09:00:00+01:00"
+SUMMER = "2027-07-15T09:00:00+02:00"
 
-# Windows ships no time zone database: without the `tzdata` package, Paris
-# falls back on winter time, which is right for the November bulletins of the
-# fixtures.
-try:
-    zoneinfo.ZoneInfo("Europe/Paris")
-except zoneinfo.ZoneInfoNotFoundError:
-    zoneinfo.ZoneInfo = lambda key: timezone(timedelta(hours=1), "CET")
+SYNTHETIC = "Synthétique : "
+# Shown on the card itself, so that no picture of it passes for a real bulletin.
+INVENTED = "Exemple fictif de démonstration, pas un bulletin réel"
 
-
-def _load(name: str) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location(f"mfm.{name}", COMPONENT / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+# The message of Météo-France for a massif without a bulletin
+# (tests/fixtures/bra_71_andorre_message.xml, Licence Ouverte 2.0).
+ANDORRA_MESSAGE = (
+    "Pour connaître les conditions neige et avalanche sur l'Andorre, consultez "
+    "le service météorologique d'Andorre : https://www.meteo.ad/fr/etatneige ."
+)
+LEVELS = {1: "Faible", 2: "Limité", 3: "Marqué", 4: "Fort", 5: "Très fort"}
 
 
-const = _load("const")
-bra = _load("bra")
-
-LEVEL_NAMES = {1: "Faible", 2: "Limité", 3: "Marqué", 4: "Fort", 5: "Très fort"}
+def _load(name: str) -> Any:
+    return json.loads((CAPTURE / name).read_text(encoding="utf-8"))
 
 
-def bulletin_attributes(bulletin: Any) -> dict[str, Any]:
-    """The detail of the bulletin, as the risk sensor publishes it."""
-    return {
-        "issued": bulletin.issued,
-        "published": bulletin.published,
-        "valid_until": bulletin.valid_until,
-        "amended": bulletin.amended,
-        "warning": bulletin.risk.warning,
-        "risk": {
-            "max_level": bulletin.risk.max_level,
-            "split": bulletin.risk.split,
-            "altitude": bulletin.risk.altitude,
-            "bands": [asdict(band) for band in bulletin.risk.bands],
-            "comment": bulletin.risk.comment,
-        },
-        "outlook": asdict(bulletin.outlook),
-        "slopes": asdict(bulletin.slopes),
-        "problems": [asdict(problem) for problem in bulletin.problems],
-        "activity": asdict(bulletin.activity),
-        "stability": asdict(bulletin.stability),
-        "quality": bulletin.quality,
-        "snow_cover": asdict(bulletin.snow_cover) if bulletin.snow_cover else None,
-        "fresh_snow": asdict(bulletin.fresh_snow) if bulletin.fresh_snow else None,
-        "weather": asdict(bulletin.weather) if bulletin.weather else None,
-    }
+class Massif:
+    """The entities of one massif, free to be edited: a copy of a capture."""
 
+    def __init__(self, slug: str) -> None:
+        states = {state["entity_id"]: state for state in _load("states.json")}
+        self.slug = slug
+        self.entities = {
+            entry["entity_id"]: dict(entry)
+            for entry in _load("entity_registry.json")
+            if entry["entity_id"] in states
+            and entry["entity_id"].split(".")[1].startswith(f"{slug}_")
+        }
+        self.states = {key: copy.deepcopy(states[key]) for key in self.entities}
+        for state in self.states.values():
+            state["attributes"].pop("entity_picture", None)
+        device_id = self.entities[self.entity_id(RISK)]["device_id"]
+        device = next(d for d in _load("device_registry.json") if d["id"] == device_id)
+        self.device = {
+            key: device[key] for key in ("id", "name", "name_by_user")
+        }
 
-def state(
-    title: str,
-    raw: bytes,
-    massif_id: int,
-    *,
-    status: str = "valid",
-    level_known: bool = True,
-) -> dict[str, Any]:
-    """One entry of `hass.states`, with a title for the demo page."""
-    result = bra.parse_bulletin(raw, massif_id)
-    # Andorra is not offered by the integration, so not in its table.
-    name = const.MASSIFS.get(massif_id, {}).get(
-        "name", "Andorre" if massif_id == 71 else str(massif_id)
-    )
-    attributes: dict[str, Any] = {
-        "integration": INTEGRATION,
-        "entry_id": "demo",
-        "massif_id": massif_id,
-        "massif": name,
-        "status": status,
-        "friendly_name": f"{name} Risque d'avalanche",
-    }
-    value: Any = "unknown"
-    # The page's clock, per bulletin: the card marks a bulletin outdated by
-    # itself once `valid_until` is past, so each one is drawn at a moment it
-    # was current (an hour after its release), or past it when expired.
-    now: datetime | None = None
-    if isinstance(result, bra.NoBulletin):
-        attributes["status"] = result.reason
-        attributes["last_bulletin"] = None
-        if result.message:
-            attributes["message"] = result.message
-    else:
-        level = result.risk.max_level
-        if level_known and status in ("valid", "expired"):
-            value = str(level) if level else "unknown"
-            attributes["level_name"] = LEVEL_NAMES.get(level)
-        attributes["last_bulletin"] = result.issued
-        attributes |= bulletin_attributes(result)
-        now = (
-            result.valid_until + timedelta(hours=12)
-            if status == "expired"
-            else (result.published or result.issued) + timedelta(hours=1)
+    def entity_id(self, name: str, domain: str = "sensor") -> str:
+        return f"{domain}.{self.slug}_{name}"
+
+    def state(self, name: str) -> dict[str, Any]:
+        return self.states[self.entity_id(name)]
+
+    def attrs(self, name: str = RISK) -> dict[str, Any]:
+        return self.state(name)["attributes"]
+
+    def renamed(self, slug: str, name: str) -> Massif:
+        """The same data as another massif, with its own device and entities."""
+        old = self.slug
+        move = lambda key: key.replace(f".{old}_", f".{slug}_", 1)  # noqa: E731
+        previous = self.device["name"]
+        self.slug = slug
+        self.device = {"id": f"demo_{slug}", "name": name, "name_by_user": None}
+        self.entities = {
+            move(key): {**entry, "entity_id": move(key), "device_id": self.device["id"]}
+            for key, entry in self.entities.items()
+        }
+        self.states = {
+            move(key): {**state, "entity_id": move(key)}
+            for key, state in self.states.items()
+        }
+        for state in self.states.values():
+            attributes = state["attributes"]
+            if "friendly_name" in attributes:
+                attributes["friendly_name"] = attributes["friendly_name"].replace(
+                    previous, name, 1
+                )
+        return self
+
+    def invented(self, text: str) -> Massif:
+        """Mark the bulletin as invented, and say what it shows."""
+        self.attrs("snowpack_stability")["titre"] = f"{INVENTED} : {text}"
+        return self
+
+    def danger(self, *zones: tuple, maximum: int | None = None) -> Massif:
+        """Zones as `(level, altitude, evolution)`; the first two keys of the
+        integration's `zones`, and `evolution` only when there is one."""
+        top = maximum or max(
+            max(level, evolution or 0) for level, _, evolution in zones
         )
-    entity_id = f"sensor.{massif_id}_{name.lower()}_risque".replace("-", "_")
+        attributes = self.attrs()
+        attributes["zones"] = [
+            {"valeur": str(level), "texte": LEVELS[level]}
+            | ({"altitude": where} if where else {})
+            | ({"evolution": str(evolution)} if evolution else {})
+            for level, where, evolution in zones
+        ]
+        # The limit goes with the zones: none for the captured one to linger.
+        limits = [
+            int(where.strip("<>m")) for _, where, _ in zones if where[:1] in ("<", ">")
+        ]
+        if limits:
+            attributes["altitude_limite_m"] = limits[0]
+        else:
+            attributes.pop("altitude_limite_m", None)
+        attributes["risque_max_valeur"] = str(top)
+        attributes["risque_max_texte"] = LEVELS[top]
+        self.state(RISK)["state"] = str(top)
+        return self
+
+    def outlook(self, level: int, comment: str) -> Massif:
+        state = self.state("avalanche_risk_forecast")
+        state["state"] = str(level)
+        state["attributes"] |= {
+            "risque_max_valeur": str(level),
+            "risque_max_texte": LEVELS[level],
+            "commentaire": comment,
+        }
+        return self
+
+    def slopes(self, *aspects: str) -> Massif:
+        for aspect in ("N", "NE", "E", "SE", "S", "SW", "W", "NW"):
+            self.attrs()[f"pentes_dangereuses_{aspect}"] = aspect in aspects
+        return self
+
+    def problems(self, *codes: int) -> Massif:
+        self.attrs("snowpack_stability")["situations"] = [
+            {"code": str(code), "type": ""} for code in codes
+        ]
+        return self
+
+    def weather(self, *forecasts: tuple) -> Massif:
+        """Forecasts as `(code, iso_0, pluie_neige, wind, wind)`, a wind being
+        `(speed, direction)`; the captured times are kept."""
+        for item, (code, iso, limit, low, high) in zip(
+            self.attrs("weather")["echeances"], forecasts, strict=True
+        ):
+            item |= {
+                "temps_sensible": code,
+                "temps_sensible_texte": "",
+                "iso_0": iso,
+                "pluie_neige": limit,
+                "vent": {
+                    "force_1": low[0], "direction_1": low[1],
+                    "force_2": high[0], "direction_2": high[1],
+                },
+            }
+        return self
+
+    def fresh_snow(self, *amounts: tuple[int, int]) -> Massif:
+        for item, (low, high) in zip(
+            self.attrs("fresh_snow")["mesures"], amounts, strict=True
+        ):
+            item |= {"min_cm": low, "max_cm": high}
+        return self
+
+    def no_bulletin(self, message: str = "") -> Massif:
+        """What the integration publishes out of season, and for a massif
+        without a bulletin: it does not tell them apart."""
+        for key, state in self.states.items():
+            if key.startswith("sensor."):
+                state["state"] = "unknown"
+                state["attributes"] = {
+                    "friendly_name": state["attributes"]["friendly_name"],
+                    "hors_saison": True,
+                    "message": message,
+                }
+            else:
+                state["state"] = "unknown"
+        return self
+
+    def unavailable(self) -> Massif:
+        """After a failed update: no state and no attributes are left."""
+        for state in self.states.values():
+            state["state"] = "unavailable"
+            state["attributes"] = {
+                "friendly_name": state["attributes"]["friendly_name"]
+            }
+        return self
+
+    def disabled(self, *names: str) -> Massif:
+        """A disabled entity is neither in the registry nor in the states."""
+        for name in names:
+            del self.states[self.entity_id(name)]
+            del self.entities[self.entity_id(name)]
+        return self
+
+    def valid_until(self, moment: str) -> Massif:
+        self.attrs()["date_validite"] = moment
+        return self
+
+
+def hass_of(*massifs: Massif, loaded: bool = True) -> dict[str, Any]:
+    hass: dict[str, Any] = {"states": {}, "entities": {}, "devices": {}}
+    for massif in massifs:
+        hass["states"] |= massif.states
+        hass["entities"] |= massif.entities
+        hass["devices"][massif.device["id"]] = massif.device
+    hass["config"] = {"components": [PLATFORM] if loaded else []}
+    return hass
+
+
+def demo(
+    key: str,
+    title: str,
+    *massifs: Massif,
+    now: str = MORNING,
+    config: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One card of the page: `key` is its name in `?case=`."""
+    ids = [massif.entity_id(RISK) for massif in massifs]
     return {
+        "id": key,
         "title": title,
         "now": now,
-        "entity_id": entity_id,
-        "state": {"entity_id": entity_id, "state": value, "attributes": attributes},
+        "config": config
+        or ({"entity": ids[0]} if len(ids) == 1 else {"entities": ids}),
+        "hass": hass_of(*massifs),
     }
 
 
-def with_zones(case: dict[str, Any], *zones: str) -> dict[str, Any]:
-    """A geographic split whose zones are written as published.
-
-    The specification lists E / O and S / N only; a reader that keeps any other
-    position as it is (rather than refusing the bulletin) hands the card the
-    raw text, which it must show without placing it on a map.
-    """
-    bands = case["state"]["attributes"]["risk"]["bands"]
-    for band, zone in zip(bands, zones, strict=True):
-        band["zone"] = zone
-    return case
+# ── Synthetic massifs ────────────────────────────────────────────────────────
 
 
-def fixture(name: str) -> bytes:
-    return (FIXTURES / name).read_bytes()
+def high_danger() -> Massif:
+    massif = Massif("mont_blanc").invented("neige ventée sur une couche fragile.")
+    massif.danger((3, "<2200m", None), (4, ">2200m", None))
+    massif.slopes("N", "NE", "E", "SE", "NW")
+    massif.attrs().update({
+        "avis": "AVIS DE FORT RISQUE D'AVALANCHE",
+        "amendement": True,
+        "departs_spontanes": "Nombreuses coulées et plaques en cours de journée.",
+        "declenchements_skieurs": "Déclenchements faciles au passage d'un seul skieur.",
+        "commentaire": "Au-dessus de 2200 m risque fort, plus bas risque marqué.",
+    })
+    massif.problems(1, 2, 3)
+    massif.outlook(3, "Le vent faiblit et la neige fraîche se tasse lentement.")
+    massif.fresh_snow((0, 2), (5, 10), (25, 35), (40, 60), (15, 20), (0, 5))
+    return massif.weather(
+        (63, 1500, 900, (40, "SO"), (90, "O")),
+        (62, 1700, 1100, (35, "SO"), (80, "O")),
+        (82, 1400, 800, (20, "O"), (70, "NO")),
+        (3, 1200, None, (15, "NO"), (60, "NO")),
+    )
 
 
-def edited(name: str, *changes: tuple[str, str]) -> bytes:
-    """A real bulletin with a few attributes rewritten."""
-    text = fixture(name).decode("utf-8")
-    for old, new in changes:
-        if old not in text:
-            raise ValueError(f"{old!r} not in {name}")
-        text = text.replace(old, new, 1)
-    return text.encode("utf-8")
+def very_high_danger() -> Massif:
+    massif = Massif("haute_tarentaise").invented("ouest et est du massif.")
+    massif.danger((3, "O", None), (5, "E", 4))
+    massif.slopes("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    massif.attrs()["avis"] = "AVIS DE TRÈS FORT RISQUE D'AVALANCHE"
+    massif.outlook(4, "La situation reste très instable.")
+    return massif.problems(1, 3)
 
 
-TARENTAISE_21 = "c2corg_bra_6_haute_tarentaise_2026-11-21.xml"
-MONT_BLANC_21 = "c2corg_bra_3_mont_blanc_2026-11-21.xml"
-TARENTAISE_RISK = (
-    'RISQUE1="3" EVOLURISQUE1="" LOC1="&lt;2500" ALTITUDE="2500" RISQUE2="3" '
-    'EVOLURISQUE2="4" LOC2="&gt;2500"'
-)
+def all_problems() -> Massif:
+    """Every avalanche problem of the bulletin, one twice, one unknown."""
+    massif = Massif("cinto_rotondo").invented("toutes les situations.")
+    massif.danger((2, "<1900m", None), (3, ">1900m", None))
+    return massif.problems(1, 2, 3, 4, 5, 6, 6, 7)
+
+
+def drizzle() -> Massif:
+    """The weather codes the 2026 specification added: drizzle, freezing
+    drizzle and few snow showers."""
+    massif = Massif("chartreuse").invented("bruine et rares averses de neige.")
+    return massif.weather(
+        (40, 1900, 1500, (10, "Vrb"), (30, "SO")),
+        (49, 1700, 1300, (10, "Vrb"), (35, "O")),
+        (81, 1400, 900, (15, "NO"), (45, "NO")),
+        (82, 1200, 700, (100, "Vrb"), (120, "N")),
+    )
+
+
+def long_labels() -> Massif:
+    """The longest words and labels, on a massif with a long name."""
+    massif = Massif("mont_blanc").renamed("haut_var_haut_verdon", "Haut-Var Haut-Verdon")
+    massif.invented("libellés les plus longs.")
+    massif.danger((4, "<2500m", 5), (5, ">2500m", None))
+    massif.slopes("NE", "SE", "SW", "NW")
+    massif.problems(3, 6)
+    massif.fresh_snow(
+        (100, 120), (40, 60), (80, 100), (110, 150), (20, 30), (100, 100)
+    )
+    return massif.weather(
+        (78, 2600, 2100, (110, "Vrb"), (130, "SO")),
+        (39, 2500, 2000, (100, "Vrb"), (120, "NO")),
+        (82, 2300, 1800, (45, "SE"), (100, "Vrb")),
+        (72, 2100, -1, (20, "NE"), (80, "Vrb")),
+    )
+
+
+def couserans() -> Massif:
+    return Massif("haute_bigorre").renamed("couserans", "Couserans").invented(
+        "un massif de plus pour la liste."
+    )
+
+
+def andorra() -> Massif:
+    return (
+        Massif("haute_bigorre")
+        .renamed("andorre", "Andorre")
+        .no_bulletin(ANDORRA_MESSAGE)
+    )
+
+
+def past(slug: str) -> Massif:
+    """A bulletin whose validity ended the day before the others'."""
+    return Massif(slug).valid_until("2026-11-30T18:00:00")
+
+
+# ── The page ─────────────────────────────────────────────────────────────────
 
 
 def cases() -> list[dict[str, Any]]:
-    """The bulletins shown, real ones first."""
+    """One card per massif or situation, captured ones first."""
+    captured = [
+        demo(key, f"{title} — états capturés le 01/12", Massif(key.replace("-", "_")))
+        for key, title in (
+            ("mont-blanc", "Mont-Blanc"),
+            ("haute-tarentaise", "Haute-Tarentaise"),
+            ("chartreuse", "Chartreuse"),
+            ("cinto-rotondo", "Cinto Rotondo"),
+            ("haute-bigorre", "Haute-Bigorre"),
+        )
+    ]
+    wrong = Massif("mont_blanc")
+    absent = demo(
+        "absent",
+        SYNTHETIC + "intégration absente",
+        Massif("mont_blanc"),
+    )
+    absent["hass"] = {
+        "states": {}, "entities": {}, "devices": {}, "config": {"components": []},
+    }
     return [
-        state("Mont-Blanc, 21/11 — avis de fort risque, 3/4 à 2200 m", fixture(MONT_BLANC_21), 3),
-        state(
-            "Haute-Tarentaise, 21/11 — 3 évoluant en 4 au-dessus de 2500 m",
-            fixture(TARENTAISE_21),
-            6,
+        *captured,
+        demo("risk-4", SYNTHETIC + "risque 4, avis, rectifié", high_danger()),
+        demo(
+            "risk-5",
+            SYNTHETIC + "risque 5, découpage ouest/est, évolution",
+            very_high_danger(),
         ),
-        state("Mont-Blanc, 29/11 — vent à 2000/4000 m", fixture("bra_3_mont_blanc.xml"), 3),
-        state("Haute-Tarentaise, 29/11 — SAT 2 + 3", fixture("bra_6_haute_tarentaise.xml"), 6),
-        state("Chartreuse, 29/11 — risque unique 1", fixture("bra_7_chartreuse.xml"), 7),
-        state("Cinto-Rotondo, 29/11 — Corse", fixture("bra_40_cinto_rotondo.xml"), 40),
-        state("Pays-Basque, 29/11 — SAT 4 + 5", fixture("bra_64_pays_basque.xml"), 64),
-        state("Couserans, 29/11 — SAT 6", fixture("bra_69_couserans.xml"), 69),
-        state(
-            "Synthétique : découpage Ouest/Est (Haute-Tarentaise 21/11 modifié)",
-            edited(
-                TARENTAISE_21,
-                (
-                    TARENTAISE_RISK,
-                    'RISQUE1="2" EVOLURISQUE1="" LOC1="O" ALTITUDE="" RISQUE2="3" '
-                    'EVOLURISQUE2="4" LOC2="E"',
-                ),
-            ),
-            6,
+        demo(
+            "problems",
+            SYNTHETIC + "toutes les situations, un doublon et un code inconnu",
+            all_problems(),
         ),
-        state(
-            "Synthétique : découpage Sud/Nord, bulletin modifié",
-            edited(
-                TARENTAISE_21,
-                (
-                    TARENTAISE_RISK,
-                    'RISQUE1="2" EVOLURISQUE1="" LOC1="S" ALTITUDE="" RISQUE2="3" '
-                    'EVOLURISQUE2="" LOC2="N"',
-                ),
-                ('AMENDEMENT="false"', 'AMENDEMENT="true"'),
-            ),
-            6,
+        demo(
+            "drizzle",
+            SYNTHETIC + "bruine, bruine verglaçante, rares averses de neige",
+            drizzle(),
         ),
-        state(
-            "Synthétique : Ouest 3, Est 5 évoluant en 4 (Haute-Tarentaise 21/11 modifié)",
-            edited(
-                TARENTAISE_21,
-                (
-                    TARENTAISE_RISK,
-                    'RISQUE1="3" EVOLURISQUE1="" LOC1="O" ALTITUDE="" RISQUE2="5" '
-                    'EVOLURISQUE2="4" LOC2="E"',
-                ),
-                ('RISQUEMAXI="4"', 'RISQUEMAXI="5"'),
-                ("<AVIS>FORT RISQUE", "<AVIS>TRES FORT RISQUE"),
-            ),
-            6,
+        demo("long-labels", SYNTHETIC + "libellés les plus longs", long_labels()),
+        demo(
+            "expired",
+            "Haute-Bigorre — états capturés, lus deux jours plus tard : périmé",
+            Massif("haute_bigorre"),
+            now=LATER,
         ),
-        with_zones(
-            state(
-                "Synthétique : zones « SO » et « NE », hors spécification",
-                edited(
-                    TARENTAISE_21,
-                    (
-                        TARENTAISE_RISK,
-                        'RISQUE1="2" EVOLURISQUE1="" LOC1="O" ALTITUDE="" RISQUE2="3" '
-                        'EVOLURISQUE2="4" LOC2="E"',
-                    ),
-                ),
-                6,
-            ),
-            "SO",
-            "NE",
+        demo(
+            "off-season",
+            SYNTHETIC + "hors saison",
+            Massif("chartreuse").no_bulletin(),
+            now=SUMMER,
         ),
-        state(
-            "Synthétique : risque 5, très fort risque",
-            edited(
-                MONT_BLANC_21,
-                ('RISQUE2="4"', 'RISQUE2="5"'),
-                ('RISQUEMAXI="4"', 'RISQUEMAXI="5"'),
-                ("<AVIS>FORT RISQUE", "<AVIS>TRES FORT RISQUE"),
-            ),
-            3,
+        demo("not-published", SYNTHETIC + "bulletin non publié", andorra()),
+        demo(
+            "unavailable",
+            SYNTHETIC + "entités indisponibles",
+            Massif("mont_blanc").unavailable(),
         ),
-        state(
-            "Périmé : le dernier bulletin reçu",
-            fixture("bra_64_pays_basque.xml"),
-            64,
-            status="expired",
+        demo(
+            "missing-data",
+            SYNTHETIC + "météo et neige fraîche désactivées",
+            Massif("mont_blanc").disabled("weather", "fresh_snow"),
         ),
-        state(
-            "Hors saison (l'API répond 404)",
-            fixture("bra_7_chartreuse.xml"),
-            7,
-            status="off_season",
+        demo(
+            "wrong-sensor",
+            SYNTHETIC + "la carte désigne un autre capteur",
+            wrong,
+            config={"entity": wrong.entity_id("fresh_snow")},
         ),
-        state("Andorre : pas de bulletin", fixture("bra_71_andorre_message.xml"), 71),
+        absent,
     ]
 
 
 def groups() -> list[dict[str, Any]]:
     """The cards of several massifs: tabs, then enough for the list."""
-    current = [
-        state("", fixture("bra_3_mont_blanc.xml"), 3),
-        state("", fixture("bra_7_chartreuse.xml"), 7),
-        state("", fixture("bra_64_pays_basque.xml"), 64),
+    tabs = [
+        Massif("mont_blanc"),
+        past("haute_tarentaise"),
+        Massif("chartreuse"),
+        high_danger().renamed("exemple", "Massif fictif"),
     ]
-    # The last bulletin received for this massif is eight days older.
-    expired = state("", fixture(TARENTAISE_21), 6, status="expired")
     many = [
-        *current,
-        expired,
-        state("", fixture("bra_40_cinto_rotondo.xml"), 40),
-        state("", fixture("bra_69_couserans.xml"), 69),
-        state("", fixture("bra_71_andorre_message.xml"), 71),
+        Massif("mont_blanc"),
+        high_danger().renamed("exemple", "Massif fictif"),
+        past("haute_tarentaise"),
+        Massif("cinto_rotondo"),
+        Massif("haute_bigorre"),
+        couserans(),
+        andorra(),
     ]
-    now = max(case["now"] for case in current)
     return [
-        {
-            "title": title,
-            "now": now,
-            "entity_ids": [case["entity_id"] for case in shown],
-            "states": {case["entity_id"]: case["state"] for case in shown},
-        }
-        for title, shown in (
-            (
-                "Quatre massifs en onglets, dont un périmé",
-                [current[0], expired, *current[1:]],
-            ),
-            ("Sept massifs : liste déroulante", many),
-        )
+        demo("tabs", "Quatre massifs en onglets, dont un périmé et un fictif", *tabs),
+        demo("list", "Sept massifs : liste déroulante", *many),
     ]
 
 
-def _json(value: Any) -> str:
-    """As Home Assistant sends dates to the frontend: ISO 8601."""
-    if isinstance(value, (date, datetime)):
-        return value.isoformat()
-    raise TypeError(type(value))
+def render() -> str:
+    """The content of `demo-data.js`."""
+    data, several = (
+        json.dumps(part, ensure_ascii=False, indent=1) for part in (cases(), groups())
+    )
+    return (
+        "// Generated by build_demo_data.py from the states captured from "
+        "faizpuru/ha-meteofrance-montagne 3.3.2.\n"
+        "// Bulletin data: Météo-France, Licence Ouverte 2.0. Do not edit.\n"
+        f"window.DEMO_CASES = {data};\n"
+        f"window.DEMO_GROUPS = {several};\n"
+    )
 
 
 def main() -> None:
-    data, several = (
-        json.dumps(part, default=_json, ensure_ascii=False, indent=1)
-        for part in (cases(), groups())
-    )
-    OUTPUT.write_text(
-        "// Generated by build_demo_data.py from tests/fixtures/ "
-        "(Météo-France, Licence Ouverte 2.0). Do not edit.\n"
-        f"window.DEMO_CASES = {data};\n"
-        f"window.DEMO_GROUPS = {several};\n",
-        encoding="utf-8",
-    )
-    print(f"{OUTPUT.name}: {len(cases())} bulletins, {len(groups())} groups")
+    OUTPUT.write_text(render(), encoding="utf-8", newline="\n")
+    print(f"{OUTPUT.name}: {len(cases())} cards, {len(groups())} of several massifs")
 
 
 if __name__ == "__main__":
