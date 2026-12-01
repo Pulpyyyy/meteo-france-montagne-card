@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 — DATE-DE-PUBLICATION
+## 0.1.1 — 2026-12-01
 
 ### Corrigé
 
