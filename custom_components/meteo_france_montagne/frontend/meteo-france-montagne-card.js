@@ -490,7 +490,7 @@ const WORDS = {
     frenchText: "Texto do boletim em francês (Météo-France)",
     quote: "«%s»",
     duringDay: "ao longo do dia",
-    evolvingTo: "evoluindo para %s",
+    evolvingTo: "a evoluir para %s",
     above: "acima de %s m",
     below: "abaixo de %s m",
     zones: { east: "a este", west: "a oeste", north: "a norte", south: "a sul", all: "" },

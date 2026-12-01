@@ -120,9 +120,9 @@ Sources, the EAWS avalanche problems
 The EAWS publishes neither its danger scale nor its avalanche problems in
 Portuguese: the
 [page of the danger scale](https://www.avalanches.org/standards/avalanche-danger-scale/)
-lists 13 languages without it (read on 2026-12-01), and no Portuguese or
-Brazilian avalanche warning service was found. **The words below are therefore
-not official.**
+offers 13 PDFs in 12 languages, none of them Portuguese (read on 2026-12-01),
+and no Portuguese or Brazilian avalanche warning service was found. **The words
+below are therefore not official.**
 
 | Level | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
