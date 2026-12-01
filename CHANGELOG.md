@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 — DATE-DE-PUBLICATION
+
+### Corrigé
+
+- **Mer de nuages** : le tableau météo indique désormais l'altitude du
+  sommet de la mer de nuages, échéance par échéance (par exemple « 1300 m »
+  sous le temps « Mer de nuages » de midi), comme le bulletin officiel. La valeur
+  vient de l'attribut `echeances` du capteur météo du massif, que la carte lisait
+  déjà : aucune entité à ajouter. Une altitude absente, nulle ou négative (−1) ne
+  montre rien. Une altitude donnée pour une échéance dont le temps n'est pas
+  « Mer de nuages » est affichée aussi, repérée par un petit nuage.
+
 ## 0.1.0 — 2026-12-01
 
 Première version de la carte « avalanche et neige (BERA) », alimentée par
