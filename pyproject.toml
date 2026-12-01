@@ -1,2 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The contract bench needs the network and runs the code of the latest release
+# of the integration: only on demand, with `pytest -m contract`.
+markers = ["contract: runs the latest upstream release, downloaded"]
+addopts = ["-m", "not contract"]
