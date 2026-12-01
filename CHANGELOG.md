@@ -1,44 +1,35 @@
 # Changelog
 
-## 0.1.0 — 2026-11-30
+## 0.1.0 — non publiée
 
-Première version, non publiée.
+Première version de la carte « avalanche et neige (BERA) », alimentée par
+l'intégration
+[faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne)
+(3.3.2 ou plus récente). La carte ne demande aucune clé d'API.
 
-### Nouveautés
+### Fonctionnalités
 
-- **Le bulletin d'estimation du risque d'avalanche (BERA)** de 35 massifs des
-  Alpes, des Pyrénées et de la Corse, lu dans l'API `DonneesPubliquesBRA` de
-  Météo-France avec une clé gratuite.
-- **Configuration graphique** : clé vérifiée à la saisie, choix des massifs,
-  images officielles en option, intervalle réglable ; reconfiguration et
-  réauthentification de la clé.
-- **Un appareil par massif** : risque de 1 à 5 et tendance, avis de fort
-  risque, état et date d'émission du bulletin, enneigement par altitude et
-  versant, limites d'enneigement, neige fraîche, isotherme 0 °C, limite
-  pluie-neige et vent à deux altitudes.
-- **Carte Lovelace embarquée** avec son éditeur graphique, en thème clair ou
-  sombre, chargée par l'intégration en mode « storage » comme en mode YAML.
-- **Le danger sans ambiguïté sur la carte** : jour de validité, mention « max. »
-  quand une partie du massif ou de la journée n'est pas au niveau affiché,
-  évolution en cours de journée, bulletin périmé signalé et grisé dès la fin de
-  sa validité, pastille « Rectifié », niveau 5 lisible.
-- **Les textes du bulletin et des chiffres lisibles** : résumé sous l'en-tête,
-  avis de fort risque en ligne d'alerte, tendance et pentes commentées en clair,
-  commentaire météo (même sans tableau), neige et météo avec leurs légendes et
-  leurs unités. Les textes de Météo-France sont marqués comme français, ce que
-  la carte signale quand l'interface est dans une autre langue.
-- **Plusieurs massifs dans une carte** (`entities`) : un onglet par massif avec
-  la pastille de son niveau, ou une liste déroulante au-delà de six massifs et
-  sur une carte de moins de 300 px ; le dernier massif choisi est retenu sur
-  chaque appareil.
-- **Six images officielles** par massif en entités `image`, désactivées par
-  défaut.
-- **Hors saison** : l'état `off_season`, le dernier bulletin gardé en mémoire et
-  une ligne d'explication sur la carte.
-- **Action `refresh`**, mises à jour de rattrapage, diagnostics avec clé masquée
-  et réparations pour les valeurs de bulletin inconnues.
-- **Traductions** : français, anglais, italien, allemand, espagnol, catalan et
-  portugais (européen et brésilien).
+- **Le bulletin d'un massif** des Alpes, des Pyrénées ou de la Corse : niveau de
+  risque et zones, rose des pentes, situations avalancheuses typiques, tendance,
+  activité avalancheuse, enneigement par altitude et versant, neige fraîche
+  observée et prévue, météo et vent, stabilité et qualité de la neige.
+- **Le danger sans ambiguïté** : jour de validité, mention « Hors des pistes
+  balisées et ouvertes », mention « max. » quand une partie du massif ou de la
+  journée n'est pas au niveau affiché, évolution en cours de journée, bulletin
+  périmé signalé et grisé dès la fin de sa validité, pastille « Rectifié »,
+  dates et heures de Paris quel que soit le fuseau du navigateur.
+- **Lecture prudente des données** : entités retrouvées par l'appareil du massif,
+  même renommées ; une valeur inconnue n'est jamais devinée ; la carte découpe
+  elle-même la neige fraîche entre jours observés et prévus.
+- **États expliqués** : pas de bulletin, bulletin indisponible, données
+  manquantes, mauvaise entité, intégration absente ou trop ancienne.
+- **Plusieurs massifs dans une carte** : un onglet par massif avec la pastille de
+  son niveau, ou une liste déroulante au-delà de six massifs et sur une carte de
+  moins de 300 px ; le dernier massif choisi est retenu sur chaque appareil.
+- **Éditeur graphique**, thèmes clair et sombre, sections à afficher au choix,
+  images officielles du bulletin en option.
+- **Sept langues** : français, anglais, italien, allemand, espagnol, catalan et
+  portugais.
 
 Nécessite Home Assistant 2026.6 ou plus récent. Les limites connues sont listées
-dans le [README](README.md#-limites-connues).
+dans le [README](README.md#limites-connues).

@@ -1,328 +1,182 @@
-<p align="center">
-  <img src="images/logo.svg" width="128" alt="Logo provisoire de Météo-France Montagne : deux sommets, le premier coupé en deux niveaux de risque">
-</p>
+# Carte avalanche et neige (BERA)
 
-# Météo-France Montagne
+**Français** · [English](README.en.md)
 
-Le bulletin d'estimation du risque d'avalanche (BERA) de Météo-France dans Home
-Assistant, **massif par massif** (Alpes, Pyrénées, Corse), avec sa carte
-Lovelace livrée dans le composant.
+Une carte pour les tableaux de bord de Home Assistant. Elle dessine le bulletin
+d'estimation du risque d'avalanche (BERA) de Météo-France, massif par massif
+(Alpes, Pyrénées, Corse) : niveau de risque et zones concernées, rose des pentes,
+situations avalancheuses typiques, tendance, enneigement, neige fraîche, météo
+de montagne et vent.
 
-Construite sur le même principe que
-[Vigilance Météo France](https://github.com/hacf-fr/meteo_france_vigilance) :
-configuration graphique, un appareil par massif, carte servie par
-l'intégration. Les données viennent de l'API officielle de Météo-France
-(`DonneesPubliquesBRA`), avec une clé gratuite.
+> ⚠️ **Cette carte ne remplace pas la lecture du bulletin officiel.** Avant une
+> sortie, lisez-le sur
+> [meteofrance.com](https://meteofrance.com/meteo-montagne). Un affichage peut
+> être en retard, incomplet ou erroné. Le risque donné par le bulletin vaut hors
+> des pistes balisées et ouvertes : le hors-piste se pratique sous la
+> responsabilité de chacun.
 
-| Thème clair | Thème sombre |
-|:---:|:---:|
-| <img src="images/hero-light.png" alt="La carte du massif du Mont-Blanc, thème clair : risque maximal 4 pour le dimanche 22 novembre, 4 au-dessus de 2200 m et 3 en dessous, résumé du bulletin, tendance, neige et météo" width="380"> | <img src="images/hero-dark.png" alt="La même carte du massif du Mont-Blanc, thème sombre" width="380"> |
+---
+
+## Prérequis : l'intégration qui fournit les données
+
+**Installez d'abord
+[faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne),
+version 3.3.2 ou plus récente.** C'est elle qui interroge Météo-France et crée
+les entités que la carte affiche. Merci à son auteur,
+[faizpuru](https://github.com/faizpuru), et à ses contributeurs.
+
+1. Installez l'intégration en suivant
+   [son README](https://github.com/faizpuru/ha-meteofrance-montagne#readme),
+   puis redémarrez Home Assistant.
+2. Configurez-la et ajoutez au moins un massif. Elle a besoin d'une clé d'API
+   Météo-France gratuite ; son README explique comment l'obtenir.
+
+**La carte, elle, ne demande aucune clé.** Elle n'interroge pas l'API de
+Météo-France : elle lit les entités de l'intégration dans votre Home Assistant.
+Sans l'intégration, elle n'affiche aucun bulletin.
+
+Il faut aussi Home Assistant **2026.6** ou plus récent. HACS et la Marketplace
+ne gèrent pas la dépendance d'une carte envers une intégration : ils ne
+l'installeront pas à votre place.
+
+---
+
+## Aperçu
+
+<!-- Captures : images/card-light.png, images/card-dark.png,
+     images/card-narrow.png et images/card-massifs.png. -->
+
+| Thème clair | Thème sombre | Carte étroite |
+|:---:|:---:|:---:|
+| <img src="images/card-light.png" alt="La carte d'un massif, thème clair" width="300"> | <img src="images/card-dark.png" alt="La carte d'un massif, thème sombre" width="300"> | <img src="images/card-narrow.png" alt="La carte d'un massif dans une colonne étroite" width="200"> |
 
 | Plusieurs massifs dans une carte |
 |:---:|
-| <img src="images/massifs.png" alt="Le haut de deux cartes à plusieurs massifs : à gauche, des onglets portant chacun la pastille de son niveau, dont une grise pour un bulletin périmé ; à droite, la liste déroulante d'une carte de sept massifs" width="780"> |
+| <img src="images/card-massifs.png" alt="Une carte de plusieurs massifs" width="780"> |
 
-<sub>Captures de la [page de démonstration](docs/demo/index.html), hors Home
-Assistant, à partir de bulletins réels de novembre 2026. Source :
-Météo-France.</sub>
-
-> ⚠️ Cette intégration n'est ni éditée ni approuvée par Météo-France. Avant une
-> sortie, lisez le bulletin officiel sur
-> [meteofrance.com](https://meteofrance.com/meteo-montagne) : ni la carte ni les
-> capteurs ne le remplacent.
+<sub>Source des bulletins : Météo-France.</sub>
 
 ---
 
-## ✨ Fonctionnalités
+## Installation
 
-- **Configuration entièrement graphique** : clé d'API, massifs, images
-  officielles et intervalle de mise à jour, sans rien écrire en YAML.
-- **35 massifs**, chacun avec son appareil.
-- **Le risque en capteur numérique** de 1 à 5, comparable dans une
-  automatisation, avec le niveau en toutes lettres en attribut, et la tendance
-  dans son propre capteur.
-- **L'avis de fort risque d'avalanche** en capteur binaire.
-- **L'enneigement, la neige fraîche et la météo de montagne** en capteurs
-  numériques, avec historique et statistiques.
-- **Carte Lovelace embarquée**, pour un ou plusieurs massifs, avec son éditeur
-  graphique : servie et chargée par le composant, sans dépendance ni étape de
-  compilation.
-- **Images officielles du bulletin** en entités `image`, en option, gardées en
-  mémoire : rien n'est écrit dans `www/`.
-- **Action `refresh`**, mises à jour de rattrapage autour de l'heure de parution,
-  diagnostics téléchargeables (clé masquée) et signalement dans **Paramètres →
-  Réparations** des valeurs de bulletin inconnues.
-- **Sept langues** : français, anglais, italien, allemand, espagnol, catalan,
-  portugais (européen et brésilien). La carte et son éditeur suivent la langue du
-  profil de l'utilisateur, les noms d'entités celle du serveur Home Assistant
-  ([détail](#langue)). Les textes rédigés par les prévisionnistes restent en
-  français.
+[![Ouvrir le dépôt dans Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Pulpyyyy&repository=meteo-france-montagne-card&category=plugin)
 
----
+La carte s'installe comme **dépôt personnalisé**. Le bouton ci-dessus ouvre le
+dépôt dans Home Assistant.
 
-## 📦 Installation
-
-Nécessite Home Assistant **2026.6** ou plus récent.
-
-### Via HACS
-
-> Le dépôt n'est pas encore publié : l'adresse ci-dessous est celle que déclare
-> le composant. En attendant sa publication, utilisez l'installation manuelle.
+### Home Assistant avant 2026.11 : HACS
 
 1. HACS → menu **⋮** → **Dépôts personnalisés**.
-2. Dépôt : `https://github.com/hacf-fr/meteo_france_montagne`, type
-   **Intégration**.
-3. Rechercher **Météo-France Montagne**, télécharger, puis redémarrer Home
-   Assistant.
+2. Dépôt : `https://github.com/Pulpyyyy/meteo-france-montagne-card`, type
+   **Tableau de bord** (*Dashboard*).
+3. Cherchez **Carte avalanche et neige (BERA)**, puis téléchargez-la.
+4. Rechargez la page du navigateur.
 
-### Manuelle
+Ressource déclarée, de type **module JavaScript** :
+`/hacsfiles/meteo-france-montagne-card/meteo-france-montagne-card.js`.
 
-1. Copier `custom_components/meteo_france_montagne/` dans le dossier
-   `custom_components/` de votre configuration.
-2. Redémarrer Home Assistant.
+### Home Assistant 2026.11 et plus récent : Marketplace
 
----
+À partir de cette version, HACS est intégré à Home Assistant sous le nom de
+[Marketplace](https://next.home-assistant.io/integrations/marketplace/). Elle est
+réservée aux administrateurs et peut demander de relier un compte GitHub.
 
-## 🔑 Obtenir la clé d'API (gratuite)
+1. **Paramètres → Marketplace**, puis, en haut à droite, **Add from link**
+   (ajouter à partir d'un lien).
+2. Collez `https://github.com/Pulpyyyy/meteo-france-montagne-card` et validez. Si
+   un type est demandé, choisissez **Dashboard** (tableau de bord).
+3. Ouvrez le dépôt dans la liste et installez-le.
+4. Rechargez la page du navigateur. Si le dossier `www` n'existait pas au
+   démarrage de Home Assistant, une réparation demande d'abord un redémarrage.
 
-La procédure suit la
-[FAQ du portail](https://portail-api.meteofrance.fr/web/fr/faq).
+Ressource déclarée, de type **module JavaScript** :
+`/local/community/meteo-france-montagne-card/meteo-france-montagne-card.js`,
+suivie d'un paramètre de version (`?v=…`). Les anciennes adresses `/hacsfiles/…`
+continuent de fonctionner.
 
-1. **Créer un compte** : sur
-   [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr/web/),
-   cliquer l'icône de connexion en haut à droite, puis **« Créer un compte »**.
-   Une adresse e-mail valide est nécessaire, et le nom d'utilisateur ne doit
-   contenir ni caractère spécial ni adresse e-mail (`prenom.nom` convient).
-2. **Activer le compte** avec le lien reçu par e-mail, puis se connecter.
-3. **S'abonner** : ouvrir l'API
-   [**DonneesPubliquesBRA**](https://portail-api.meteofrance.fr/web/fr/api/DonneesPubliquesBRA)
-   (« L'API Bulletin Avalanche de Météo France ») et cliquer
-   **« Souscrire à l'API gratuitement »**.
-4. **Générer la clé** : sur la page de l'API, cliquer **« Configurer l'api »**,
-   choisir le type **API Key**, indiquer la durée de validité souhaitée (en
-   secondes), puis cliquer **« Générer Token »**.
-5. **Copier la clé** et la garder en lieu sûr. Elle est strictement
-   personnelle : ne la publiez pas.
+Dans les deux cas, le fichier est placé dans
+`config/www/community/meteo-france-montagne-card/`, et la ressource est ajoutée
+pour vous quand les ressources sont gérées par l'interface.
 
-> **Abonnez-vous avant de générer la clé** : une clé générée avant un abonnement
-> ne couvre pas cette API. Il faut alors en générer une nouvelle.
+### Installation manuelle
 
-> **API Key, pas OAuth2** : le jeton OAuth2 expire au bout d'une heure.
-> L'intégration envoie la clé dans l'en-tête `apikey` ; les exemples de la
-> [page de l'API bulletin avalanche](https://confluence-meteofrance.atlassian.net/wiki/spaces/OpenDataMeteoFrance/pages/854196230/API+Bulletin+Avalanche)
-> ne montrent que la forme OAuth2. Si la clé est collée avec son préfixe
-> `Bearer`, l'intégration le retire.
+1. Téléchargez
+   [`dist/meteo-france-montagne-card.js`](dist/meteo-france-montagne-card.js).
+2. Copiez-le dans le dossier `www/` de votre configuration. Si vous venez de
+   créer ce dossier, redémarrez Home Assistant.
+3. **Paramètres → Tableaux de bord** → menu **⋮** → **Ressources** → ajoutez
+   `/local/meteo-france-montagne-card.js`, de type **module JavaScript**. Si le
+   menu « Ressources » n'apparaît pas, activez le mode avancé dans votre profil.
+4. Rechargez la page du navigateur.
 
----
+À chaque mise à jour du fichier, changez l'adresse de la ressource (par exemple
+`/local/meteo-france-montagne-card.js?v=2`) pour que le navigateur ne garde pas
+l'ancienne version.
 
-## ⚙️ Configuration
+### Mode YAML
 
-1. **Paramètres → Appareils et services → Ajouter une intégration →
-   « Météo-France Montagne »**.
-2. Saisir la clé d'API et choisir au moins un massif. La clé est vérifiée tout de
-   suite auprès de Météo-France, y compris hors saison.
-
-Une seule entrée de configuration existe : les massifs suivis s'ajoutent et se
-retirent dans ses options.
-
-Aucune ressource Lovelace à déclarer : le composant charge lui-même sa carte, à
-partir de la première entrée configurée
-([détail](#chargement-de-la-carte)).
-
-### Options
-
-Modifiables via **Configurer** sur l'entrée.
-
-| Option | Défaut | Rôle |
-|---|---|---|
-| Massifs | — | Un ou plusieurs massifs. Retirer un massif supprime son appareil et ses entités |
-| Télécharger les images officielles | désactivé | Les six images du bulletin en entités `image`. Elles n'existent qu'en version claire ; la carte dessine elle-même les mêmes données. Décocher l'option supprime ces entités |
-| Intervalle de mise à jour | 60 min | De 15 à 720 min. Le bulletin est rédigé une fois par jour et rarement modifié ensuite |
-
-La clé se change via **Reconfigurer**. Si Météo-France la refuse (clé expirée),
-Home Assistant propose de se réauthentifier.
-
-### Massifs
-
-| Montagne | Massifs |
-|---|---|
-| Alpes du Nord | Chablais, Aravis, Mont-Blanc, Bauges, Beaufortain, Haute-Tarentaise, Chartreuse, Belledonne, Maurienne, Vanoise, Haute-Maurienne, Grandes-Rousses, Vercors, Oisans |
-| Alpes du Sud | Thabor, Pelvoux, Queyras, Dévoluy, Champsaur, Embrunais-Parpaillon, Ubaye, Haut-Var-Haut-Verdon, Mercantour |
-| Corse | Cinto-Rotondo, Renoso-Incudine |
-| Pyrénées | Pays-Basque, Aspe-Ossau, Haute-Bigorre, Aure-Louron, Luchonnais, Couserans, Haute-Ariège, Orlu-St-Barthélemy, Capcir-Puymorens, Cerdagne-Canigou |
-
-L'Andorre n'est pas proposée : pour elle, l'API ne renvoie pas de bulletin mais
-un message qui renvoie vers le service météorologique andorran.
-
----
-
-## 🧰 Entités
-
-Un appareil par massif, rattaché à l'appareil de l'intégration. Les identifiants
-sont les mêmes dans toutes les langues (`mont_blanc` pour le Mont-Blanc) ; les
-noms affichés sont traduits.
-
-### Risque et bulletin
-
-| Entité | Nom affiché | État | Attributs principaux |
-|---|---|---|---|
-| `sensor.<massif>_risque` | Risque d'avalanche | Niveau de 1 à 5 | `level_name`, `status`, `massif`, `last_bulletin`, et le détail du bulletin (ci-dessous) |
-| `sensor.<massif>_risque_j2` | Risque d'avalanche à J+2 | Niveau de 1 à 5 | `date`, `level_name`, `label`, `comment` |
-| `binary_sensor.<massif>_avis_fort_risque` | Avis de fort risque d'avalanche | Actif tant que le bulletin en vigueur porte un avis | `warning` : le texte de Météo-France (fort ou très fort risque) |
-| `sensor.<massif>_bulletin` *(diagnostic)* | Bulletin | `valid` (en vigueur), `expired` (périmé), `off_season` (hors saison), `not_published` (non publié) | `issued`, `valid_until`, `amended`, `anomalies`, `last_success`, `last_error` |
-| `sensor.<massif>_emission` *(diagnostic)* | Émission | Date de publication du dernier bulletin | — |
-
-Les cinq niveaux : 1 Faible, 2 Limité, 3 Marqué, 4 Fort, 5 Très fort. Un niveau
-que le bulletin ne donne pas, ou donne hors de l'échelle, est `unknown` : jamais
-un chiffre deviné.
-
-Le capteur de risque porte tout ce que la carte dessine : `issued`, `published`,
-`valid_until`, `amended`, `warning`, `risk` (niveaux, découpage, altitude),
-`outlook`, `slopes` (pentes dangereuses), `problems` (situations avalancheuses
-typiques), `activity`, `stability`, `quality`, `snow_cover`, `fresh_snow`,
-`weather`. Les attributs volumineux, de `risk` à `weather` dans cette liste, ne
-sont pas enregistrés dans l'historique. Quand Météo-France répond par un message
-au lieu d'un bulletin, il est dans `message`.
-
-### Neige et météo de montagne
-
-| Entité | État | Attributs |
-|---|---|---|
-| `sensor.<massif>_enneigement_nord_<altitude>`, `…_sud_<altitude>` | Épaisseur de neige (cm) sur les versants nord / sud, une paire par altitude du bulletin | `altitude`, `aspect`, `date` |
-| `sensor.<massif>_limite_enneigement_nord`, `…_sud` | Altitude (m) de l'enneigement continu | `date` |
-| `sensor.<massif>_neige_fraiche_24h` | Neige fraîche (cm) des dernières 24 h analysées, borne haute de la fourchette | `date`, `min`, `max`, `precipitation` (mm), `altitude` |
-| `sensor.<massif>_neige_fraiche_j1`, `…_j2` | Neige fraîche prévue (cm) les deux jours suivants, borne haute | idem |
-| `sensor.<massif>_isotherme_0` | Altitude (m) de l'isotherme 0 °C | `forecast_time`, `forecasts` |
-| `sensor.<massif>_limite_pluie_neige` | Limite pluie-neige (m) ; `unknown` par temps sec | `dry`, `forecast_time`, `forecasts` |
-| `sensor.<massif>_vent_basse_altitude` | Vitesse du vent (km/h) à la première altitude du bulletin | `altitude`, `direction`, `bearing` (°), `forecast_time`, `forecasts` |
-| `sensor.<massif>_vent_haute_altitude` | Idem à la seconde altitude. **Désactivé par défaut** | idem |
-
-- Le nombre d'altitudes d'enneigement et leurs valeurs dépendent du massif
-  (1000/1500/2000 m en Chartreuse, 1500/2000/2500 m au Mont-Blanc). Une nouvelle
-  altitude dans un bulletin ajoute ses capteurs.
-- Les capteurs météo montrent la prévision qui couvre l'heure courante, parmi
-  celles de 6 h, 12 h, 18 h et minuit, et passent à la suivante à l'heure
-  voulue. Le soir de la parution, les valeurs de 18 h et de minuit de
-  l'historique du bulletin couvrent les heures qui précèdent la première
-  prévision : `forecast_time` ne figure alors pas dans `forecasts`.
-- Une valeur laissée vide, ou le -1 du temps sec, donne `unknown`, jamais 0
-  ni -1.
-- `direction` (`n` à `nw`, ou `variable`) s'affiche traduite : `sw` se lit
-  « SO » en français.
-
-### Images officielles
-
-Seulement si l'option est cochée : six entités `image` par massif,
-`image.<massif>_montagne_risques`, `…_rose_pentes`,
-`…_montagne_enneigement`, `…_graphe_neige_fraiche`, `…_apercu_meteo` et
-`…_sept_derniers_jours`. Elles ne sont retéléchargées que lorsqu'un nouveau
-bulletin paraît.
-
-### Mises à jour et action `refresh`
-
-Un nouveau bulletin est reconnu à sa date de publication. Autour de 16 h, heure
-à laquelle le suivant est attendu, et à l'expiration d'un bulletin, une mise à
-jour supplémentaire est tirée au hasard dans la demi-heure, pour que toutes les
-installations n'appellent pas l'API à la même seconde. Un massif dont la requête
-échoue garde son dernier bulletin.
-
-L'action `meteo_france_montagne.refresh` récupère tous les bulletins
-immédiatement :
+Si les ressources sont gérées en YAML, ni HACS ni la Marketplace ne peuvent les
+ajouter. Déclarez la ressource dans la section `lovelace:` de
+`configuration.yaml`, avec **une seule** des adresses ci-dessous, puis
+redémarrez Home Assistant :
 
 ```yaml
-actions:
-  - action: meteo_france_montagne.refresh
+resources:
+  # HACS (avant 2026.11)
+  - url: /hacsfiles/meteo-france-montagne-card/meteo-france-montagne-card.js
+    type: module
+  # Marketplace (2026.11 et plus récent) : copiez de préférence l'entrée que
+  # propose sa fenêtre d'installation.
+  # - url: /local/community/meteo-france-montagne-card/meteo-france-montagne-card.js
+  #   type: module
+  # Installation manuelle
+  # - url: /local/meteo-france-montagne-card.js
+  #   type: module
 ```
 
-### Exemple d'automatisation
-
-```yaml
-triggers:
-  - trigger: numeric_state
-    entity_id: sensor.mont_blanc_risque
-    above: 2
-actions:
-  - action: notify.persistent_notification
-    data:
-      title: >-
-        Avalanche : {{ state_attr(trigger.entity_id, 'massif') }}
-      message: >-
-        Risque {{ states(trigger.entity_id) }}
-        ({{ state_attr(trigger.entity_id, 'level_name') }}).
-```
+Si vous désinstallez la carte, retirez aussi cette entrée.
 
 ---
 
-## 🃏 La carte Lovelace
+## Configuration
+
+Dans un tableau de bord, choisissez **Ajouter une carte**, puis cherchez
+**Carte avalanche et neige (BERA)**. La carte propose d'emblée les massifs que
+suit l'intégration.
+
+La carte ne demande que le **capteur de risque d'avalanche** de chaque massif.
+Elle retrouve elle-même les autres entités du même appareil, même renommées.
+L'identifiant d'une entité dépend de la langue du serveur au moment de sa
+création, par exemple `sensor.mont_blanc_risque_avalanche` en français et
+`sensor.mont_blanc_avalanche_risk` en anglais. Reprenez ceux de votre
+installation.
 
 Un massif :
 
 ```yaml
 type: custom:meteo-france-montagne-card
-entity: sensor.mont_blanc_risque
+entity: sensor.mont_blanc_risque_avalanche
 ```
 
-Plusieurs massifs, dans l'ordre des onglets :
+Plusieurs massifs, dans l'ordre des onglets, avec quelques options :
 
 ```yaml
 type: custom:meteo-france-montagne-card
 entities:
-  - sensor.mont_blanc_risque
-  - sensor.chartreuse_risque
-  - sensor.haute_tarentaise_risque
+  - sensor.mont_blanc_risque_avalanche
+  - sensor.chartreuse_risque_avalanche
+  - sensor.haute_tarentaise_risque_avalanche
+show_quality: false
+expand_texts: true
 ```
 
-La carte n'a besoin que du capteur de risque de chaque massif. Elle se règle
-aussi dans l'éditeur graphique, qui propose les capteurs de risque et les écrit
-dans `entities`. `entity` reste accepté.
+### Éditeur graphique
 
-### Plusieurs massifs
-
-À partir de deux massifs, une rangée d'onglets surmonte la carte. Chaque onglet
-porte le nom du massif et une pastille de son niveau, pour les comparer sans
-toucher à rien. La pastille est grise (« — ») quand il n'y a pas de niveau à
-comparer : bulletin périmé, hors saison, non publié ou indisponible, entité
-introuvable. La rangée défile quand elle est trop longue. Au-delà de six
-massifs, ou sur une carte de moins de 300 px, une liste déroulante la remplace,
-avec les mêmes pastilles. La carte retient sur chaque appareil le dernier massif
-choisi. Au clavier : flèches, Début et Fin ; dans la liste, Entrée choisit et
-Échap referme.
-
-### Ce que montre la carte
-
-- **En-tête** : le massif, le jour pour lequel vaut le risque (« Risque pour
-  dimanche 22 nov. »), la pastille « Rectifié » si le bulletin a été modifié,
-  l'avis de fort risque et le niveau. La mention « max. » signale qu'une partie
-  du massif, ou de la journée, n'est pas au niveau affiché. Un clic sur
-  l'en-tête ouvre la fiche du capteur.
-- **Bulletin périmé** : dès la fin de sa validité, sans attendre la mise à jour
-  suivante, un bandeau « Bulletin périmé depuis… » le dit et la tendance est
-  masquée. Le badge du niveau, les niveaux écrits en pastille et les
-  pictogrammes (risque et rose des pentes, ou les images officielles qui les
-  remplacent) passent en gris, et l'avis de fort risque perd son rouge. Les
-  graphiques de neige restent en couleur.
-- **Résumé du bulletin** : le titre que Météo-France donne à son texte de
-  stabilité, sous l'en-tête.
-- **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
-  évolution « en cours de journée », et les pentes les plus exposées.
-- **Situations avalancheuses typiques**, puis **tendance** : le niveau du
-  lendemain du jour de validité et le commentaire de Météo-France, replié quand
-  il est long.
-- **Activité avalancheuse** : départs spontanés et déclenchements par skieur.
-- **Neige** : l'enneigement des versants nord et sud par altitude, la limite de
-  la neige continue, puis la neige fraîche sur six jours, observée et prévue.
-- **Météo** : le commentaire de Météo-France et le tableau des échéances (temps,
-  isotherme 0 °C, limite pluie-neige sauf journée entièrement sèche, vents).
-- **Stabilité du manteau neigeux** et **qualité de la neige**, repliées.
-- **Pied** : la date d'émission du bulletin et la source.
-
-Une section sans donnée n'est pas dessinée. Quand l'interface n'est pas en
-français, une mention « FR » prévient que les textes du bulletin le sont.
-
-La carte suit le thème clair ou sombre de Home Assistant ; les couleurs des
-niveaux sont celles de
-[l'échelle européenne](https://www.avalanches.org/standards/avalanche-danger-scale/)
-et ne changent pas, sauf le gris d'un bulletin périmé.
+Tout se règle sans YAML : le choix et l'ordre des massifs (la liste ne propose
+que les capteurs de risque), le titre, les images officielles, les textes
+dépliés et les sections affichées. Quand aucun massif n'est trouvé, l'éditeur
+dit pourquoi et donne le lien de l'intégration.
 
 ### Options
 
@@ -331,7 +185,7 @@ et ne changent pas, sauf le gris d'un bulletin périmé.
 | `entities` | — | Les capteurs de risque des massifs, dans l'ordre des onglets. **Obligatoire**, sauf avec `entity` |
 | `entity` | — | Le capteur de risque d'un seul massif. Avec `entities`, il vient en premier, sans doublon |
 | `title` | nom du massif | Titre de la carte, le même pour tous les massifs ; les onglets gardent leurs noms |
-| `official_images` | `false` | Remplace les dessins par les images officielles là où elles existent (risque, pentes, enneigement, neige fraîche, météo). Demande l'option « images officielles » de l'intégration |
+| `official_images` | `false` | Remplace les dessins par les images du bulletin que fournit l'intégration (risque, pentes, enneigement, neige fraîche, météo). Un dessin reste là où une image manque. Elles n'existent qu'en version claire |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
 | `show_warning` | `true` | Avis de fort risque, dans l'en-tête |
 | `show_risk` | `true` | Pictogramme du risque, son évolution et les pentes |
@@ -345,177 +199,191 @@ et ne changent pas, sauf le gris d'un bulletin périmé.
 | `show_footer` | `true` | Date d'émission et source |
 
 La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
-valent tous deux `false`. Les options d'affichage valent pour tous les massifs ;
-les images officielles sont celles de chaque massif. Dans une vue « sections »,
-la carte prend toute la largeur par défaut, accepte au minimum neuf colonnes, et
-sa hauteur suit son contenu.
+valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
+Dans une vue « sections », la carte prend toute la largeur par défaut, demande au
+moins neuf colonnes, et sa hauteur suit son contenu.
 
-> Si vous réutilisez ou republiez les données, la licence demande d'en indiquer
-> la source **et** la date de dernière mise à jour. Le pied de carte porte les
+> Si vous republiez les données, la Licence Ouverte demande d'en indiquer la
+> source **et** la date de dernière mise à jour. Le pied de carte porte les
 > deux : gardez-le (`show_footer`) sur un affichage partagé.
 
-### Langue
+### Plusieurs massifs
 
-La carte et son éditeur suivent la langue du **profil** de l'utilisateur dans
-Home Assistant : français, anglais, italien, allemand, espagnol, catalan,
-portugais, et anglais pour toute autre langue. Pour le portugais, la carte n'a
-qu'un jeu de textes, en portugais européen ; l'intégration en a deux (`pt` et
-`pt-BR`). Les noms d'entités suivent la langue du **serveur** Home Assistant :
-les deux peuvent donc différer. Dans le sélecteur de cartes, le nom et la
-description de la carte suivent la langue du navigateur. Pour ajouter une langue :
+À partir de deux massifs, une rangée d'onglets surmonte la carte. Chaque onglet
+porte le nom du massif et une pastille de son niveau, pour les comparer d'un coup
+d'œil. La pastille est grise (« — ») quand il n'y a pas de niveau à comparer :
+bulletin périmé, absent ou indisponible, entité introuvable ou non reconnue.
+Au-delà de six massifs, ou sur une carte de moins de 300 px, une liste
+déroulante remplace les onglets, avec les mêmes pastilles. La carte retient sur
+chaque appareil le dernier massif choisi. Au clavier : flèches, Début et Fin ;
+dans la liste, Entrée choisit et Échap referme.
+
+---
+
+## Ce que montre la carte
+
+- **En-tête** : le massif, le jour pour lequel vaut le risque, la mention « Hors
+  des pistes balisées et ouvertes », la pastille « Rectifié » si le bulletin a
+  été modifié, l'avis de fort risque et le niveau. La mention « max. » signale
+  qu'une partie du massif, ou de la journée, n'est pas au niveau affiché. Un clic
+  sur l'en-tête ouvre la fiche du capteur.
+- **Bulletin périmé** : dès la fin de sa validité, un bandeau le dit, le niveau
+  et les pictogrammes passent en gris et la tendance est masquée.
+- **Résumé du bulletin**, sous l'en-tête.
+- **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
+  évolution en cours de journée, et la rose des pentes les plus exposées.
+- **Situations avalancheuses typiques**, puis **tendance**.
+- **Activité avalancheuse** : départs spontanés et déclenchements par skieur.
+- **Neige** : l'enneigement des versants nord et sud par altitude, la limite de
+  la neige continue, puis la neige fraîche sur six jours, observée et prévue.
+- **Météo** : le commentaire de Météo-France et le tableau des échéances (temps,
+  isotherme 0 °C, limite pluie-neige, vents). Les dates et les heures sont
+  celles de Paris, quel que soit le fuseau du navigateur.
+- **Stabilité du manteau neigeux** et **qualité de la neige**, repliées.
+- **Pied** : la date d'émission du bulletin et la source.
+
+Une section sans donnée n'est pas dessinée, et une valeur inconnue n'est jamais
+devinée. La carte suit le thème clair ou sombre ; les couleurs des niveaux sont
+celles de
+[l'échelle européenne](https://www.avalanches.org/standards/avalanche-danger-scale/)
+et ne changent pas avec lui. Seul un bulletin périmé passe en gris.
+
+---
+
+## Langues
+
+La carte et son éditeur parlent **sept langues** : français, anglais, italien,
+allemand, espagnol, catalan et portugais (une seule version, en portugais
+européen, pour toutes les variantes). Ils suivent la langue du **profil** de
+l'utilisateur ; toute autre langue donne l'anglais. Dans le sélecteur de cartes,
+le nom et la description suivent la langue du navigateur.
+
+**Les textes du bulletin restent en français** : Météo-France ne les publie que
+dans cette langue. Quand l'interface est dans une autre langue, la carte le
+signale par une mention « FR ». Les noms des entités et les écrans de
+l'intégration dépendent de l'intégration, pas de la carte.
+
+Pour corriger ou ajouter une traduction :
 [note aux traducteurs](docs/translations.md) *(en anglais)*.
 
-### Chargement de la carte
+---
 
-L'intégration sert la carte à
-`/meteo_france_montagne_frontend/meteo-france-montagne-card.js` et la charge
-elle-même, que Lovelace soit en mode « storage » ou en mode YAML. En mode
-« storage », elle la déclare aussi dans les ressources Lovelace.
+## Limites connues
 
-- **Il faut une entrée configurée** : une intégration seulement copiée ou
-  téléchargée ne sert rien.
-- Une page déjà ouverte doit être rechargée. **Après une mise à jour**,
-  redémarrer Home Assistant, puis recharger la page avec **Ctrl+F5** (dans
-  l'application mobile, la fermer et la rouvrir).
+Les trois premières viennent des données que publie l'intégration (version
+3.3.2). Elles demandent des changements chez elle, et resteront tant que ces
+changements n'y sont pas acceptés et publiés.
 
-Si Home Assistant affiche « Custom element doesn't exist:
-meteo-france-montagne-card », ou si la carte semble ancienne :
+- **Une partie des retours à la ligne est perdue** dans le texte de stabilité,
+  les textes d'activité avalancheuse et les commentaires du risque et de la
+  tendance. La carte rétablit les puces et les intertitres qu'elle reconnaît ;
+  d'autres paragraphes restent collés.
+- **« Hors saison » et « non publié » se confondent** : l'intégration les signale
+  de la même façon. La carte affiche une phrase qui couvre les deux cas, suivie
+  du message de Météo-France quand il y en a un.
+- **Après un échec de mise à jour, le dernier bulletin disparaît** : les entités
+  deviennent indisponibles et la carte affiche « Bulletin indisponible pour le
+  moment ». Elle ne garde pas de copie dans le navigateur, qui pourrait passer
+  pour le bulletin du jour.
 
-1. Ouvrir
-   `http://<adresse-de-home-assistant>:8123/meteo_france_montagne_frontend/meteo-france-montagne-card.js` :
+**Neige fraîche : la carte corrige elle-même le découpage entre jours observés et
+jours prévus.** Des six valeurs du bulletin, les quatre premières sont
+observées ; l'intégration 3.3.2 compte la quatrième parmi les prévisions. La
+carte lit la liste brute des mesures et la découpe elle-même. L'état et
+l'attribut `previsions` du capteur de neige fraîche peuvent donc différer de ce
+que montre la carte ; vos automatisations lisent, elles, ceux de l'intégration.
+
+Autres limites :
+
+- Le découpage géographique du risque, son évolution en cours de journée, un
+  bulletin rectifié, les niveaux 3 à 5 et l'absence de bulletin hors saison ne
+  figuraient pas dans les données enregistrées de l'intégration. Les tests les
+  couvrent avec des cas construits.
+- Les situations avalancheuses typiques sont écrites en toutes lettres, sans
+  pictogramme.
+- Les images officielles sont des images toutes faites, en version claire
+  seulement : les corrections et les traductions de la carte ne s'y appliquent
+  pas.
+- Une version de l'intégration plus récente que 3.3.2 peut changer la forme de
+  ses données. Un bloc de la carte peut alors disparaître ou afficher « — » :
+  signalez-le.
+
+---
+
+## Dépannage
+
+### La carte demande l'intégration, ou ne trouve aucun massif
+
+- Vérifiez que l'intégration est installée en version **3.3.2 ou plus récente**,
+  configurée, et qu'au moins un massif est ajouté.
+- « Choisissez le capteur de risque d'avalanche… » : la configuration désigne une
+  autre entité. Choisissez le massif dans l'éditeur.
+- « Entité introuvable » : le capteur de risque a été renommé, désactivé ou
+  supprimé. Réactivez-le ou choisissez-le de nouveau dans l'éditeur.
+
+### « Certaines données manquent » : une entité est désactivée
+
+En plus du capteur de risque, la carte lit sept capteurs par massif : prévision
+du risque, stabilité, qualité de la neige, enneigement nord, enneigement sud,
+neige fraîche et météo. Si l'un d'eux est désactivé ou indisponible, ses données
+manquent et une ligne le signale, quand la section concernée est affichée. Dans
+**Paramètres → Appareils et services**, ouvrez l'appareil du massif, réactivez
+les entités désactivées, puis attendez leur retour. Les images ne servent
+qu'avec `official_images`.
+
+### « Custom element doesn't exist » : la ressource
+
+1. Dans **Paramètres → Tableaux de bord** → **⋮** → **Ressources** (ou dans votre
+   YAML), vérifiez qu'une ressource de type **module JavaScript** désigne la
+   carte, et qu'il n'y en a qu'une.
+2. Ouvrez son adresse dans le navigateur, précédée de celle de Home Assistant :
    le code JavaScript doit s'afficher, et non une erreur 404.
-2. Dans la console du navigateur (F12), chercher le bandeau
-   `MÉTÉO-FRANCE-MONTAGNE-CARD`. La ligne « chargée, lang … » (ou « loaded,
-   lang … ») donne la langue du navigateur. Au premier affichage de la carte, une
-   ligne « lang … (hass.locale.language=…, …) » donne la langue retenue et ce que
-   la carte a reçu.
-3. Chercher `meteo_france_montagne` dans les journaux de Home Assistant : un
-   échec du chargement y laisse un avertissement avec l'adresse à déclarer.
-4. **En dernier recours**, déclarer à la main une ressource de type « module
-   JavaScript », avec l'adresse donnée par l'avertissement ou, à défaut, le
-   chemin ci-dessus.
+
+### La carte semble ancienne : le cache du navigateur
+
+- Rechargez la page sans le cache (**Ctrl+F5**, ou **Cmd+Maj+R** sur Mac). Dans
+  l'application mobile, fermez-la et rouvrez-la ; au besoin, videz son cache.
+- Dans la console du navigateur (F12), le bandeau
+  `MÉTÉO-FRANCE-MONTAGNE-CARD` confirme que le fichier est chargé et indique la
+  langue retenue.
 
 ---
 
-## 🗓️ Saison et hors saison
+## Où signaler un problème
 
-Météo-France publie le BERA **chaque jour vers 16 h, de début novembre à
-mi-juin**
-([dossier de presse « Hiver 2025-2026 »](https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/dp-hiver-2025-2026_web.pdf)).
-Les dates exactes dépendent de Météo-France.
+- **Les données** (valeur absente ou fausse dans les attributs des entités, clé
+  d'API, ajout d'un massif, entités indisponibles) : le dépôt de
+  [l'intégration](https://github.com/faizpuru/ha-meteofrance-montagne/issues).
+- **L'affichage** (mise en page, traduction, éditeur, ou valeur juste dans les
+  entités mais fausse à l'écran) : le dépôt de
+  [la carte](https://github.com/Pulpyyyy/meteo-france-montagne-card/issues).
 
-Hors saison, l'API répond qu'il n'y a pas de bulletin (erreur 404). Ce n'est pas
-une panne :
-
-- les capteurs de niveau, de neige et de météo, ainsi que le capteur binaire,
-  sont `unknown` ;
-- `status` et le capteur « Bulletin » valent `off_season` ;
-- les attributs du capteur de risque et le capteur « Émission » gardent le
-  dernier bulletin lu ;
-- les capteurs d'enneigement déjà créés restent en place, avec leur historique ;
-- la carte affiche le nom du massif et une ligne d'explication.
-
-Les mises à jour continuent : les valeurs reviennent avec le premier bulletin de
-la saison.
+Pour trancher, comparez avec les attributs de l'entité dans **Outils de
+développement → États** (la neige fraîche fait exception, voir
+[plus haut](#limites-connues)). N'envoyez jamais votre clé d'API.
 
 ---
 
-## 🚧 Limites connues
+## Développement
 
-- **Contenu des attributs** : Home Assistant ne traduit pas le contenu d'une
-  liste ou d'un dictionnaire en attribut. La direction de chaque élément de
-  `forecasts` reste un code (`sw`, `nw`, `variable`…), alors que l'attribut
-  `direction` d'un capteur de vent est traduit ; il en va de même des codes de
-  `problems`, `slopes` et `anomalies`. La carte traduit elle-même ce qu'elle
-  affiche.
-- **Codes de `last_error`** : seul l'affichage de l'attribut par Home Assistant
-  est traduit. Les modèles et les automatisations lisent le code (`timeout`,
-  `connection`, `http`, `malformed`, `unexpected_document`, `too_large`,
-  `unknown`). Le détail technique, en anglais, n'est que dans les diagnostics.
-- **Erreur de mise à jour** : quand aucun massif ne peut être mis à jour, la
-  liste des massifs et de leurs échecs (le `{errors}` du message) est écrite dans
-  la langue du serveur, Home Assistant ne traduisant pas les valeurs insérées
-  dans un message. L'attribut `level_name` est lui aussi dans la langue du
-  serveur.
-- **Premier démarrage sous Home Assistant 2026.6** : l'écran d'erreur de
-  l'intégration n'a pas été vérifié sur cette version. D'après la lecture de son
-  code, il pourrait ne pas afficher le message traduit.
-- **Dernier bulletin en mémoire seulement** : c'est un choix. Hors saison, aucun
-  niveau n'est affiché et le dernier bulletin n'est pas conservé au redémarrage de
-  Home Assistant : les attributs du bulletin et le capteur « Émission » restent
-  alors vides jusqu'au prochain bulletin.
-- **Pas d'altitude avant le premier bulletin** : un massif ajouté hors saison n'a
-  pas encore de capteurs d'enneigement par altitude ; ils apparaissent avec le
-  premier bulletin.
-- **Toute réponse 404** à la demande d'un bulletin est présentée comme « hors
-  saison ».
-- **Textes du bulletin en français** : le résumé, les commentaires, l'activité
-  avalancheuse, la stabilité, la qualité de la neige et le texte de l'avis de
-  risque sont ceux des prévisionnistes, quelle que soit la langue de Home
-  Assistant. La carte traduit seulement l'intitulé des avis de fort et de très
-  fort risque.
-- **Pictogrammes** : les pictogrammes EAWS des situations avalancheuses typiques
-  ne sont pas encore intégrés ; la carte les nomme en toutes lettres.
-- **Safari et iOS** : le correctif de la liste déroulante des massifs (la
-  refermer en touchant son bouton) n'a pas été essayé sur un vrai appareil.
-- **Cas rares** : le découpage géographique (est/ouest, nord/sud) et un bulletin
-  modifié ne figuraient dans aucun bulletin réel enregistré pour les tests ; ils
-  ne sont couverts que par des variantes construites à partir de bulletins réels,
-  tout comme le niveau 5.
-- **Codes météo** : certains codes présents dans les bulletins courants (81 par
-  exemple) manquent dans la spécification de Météo-France ; ils sont affichés
-  avec le temps le plus proche, sans réparation. Les autres valeurs inconnues
-  sont signalées une fois dans **Paramètres → Réparations**.
-- **Images officielles** en version claire uniquement. La carte n'utilise pas
-  l'image des sept derniers jours.
-- **Pas d'archives** : l'intégration lit le bulletin en cours.
-- **Logo provisoire**.
+La carte tient dans un seul fichier JavaScript, sans étape de compilation ni
+dépendance. Les tests, les traductions et les règles de commit sont décrits dans
+[docs/contributing.md](docs/contributing.md) *(en anglais)*. Les changements sont
+notés dans le [CHANGELOG](CHANGELOG.md).
 
 ---
 
-## 🧪 Tests
+## Mentions, données et licence
 
-```sh
-pip install -r requirements_test.txt
-python -m pytest
-```
-
-- `requirements_test.txt` installe la version de Home Assistant déclarée dans
-  `hacs.json` ; la CI utilise Python 3.14.
-- **pytest ne démarre pas tel quel sous Windows** (Home Assistant importe
-  `fcntl`, un module propre à Unix) : utilisez Linux, WSL ou la CI.
-- Les tests qui exécutent la carte demandent Node.js ; sans lui, ils sont
-  ignorés.
-- Les bulletins enregistrés de `tests/fixtures/` sont décrits dans son
-  [README](tests/fixtures/README.md).
-
-La [page de démonstration](docs/demo/index.html) dessine la carte dans un
-navigateur, sans Home Assistant. Ses données se régénèrent avec
-`python docs/demo/build_demo_data.py`. La maquette de départ est
-`docs/maquette/Main.dc.html`.
-
----
-
-## 📄 Données et attribution
-
-Données : **Météo-France**, réutilisées sous
-[Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf)
-(Etalab), complétée par la
-[licence de l'API Bulletin Avalanche](https://portail-api.meteofrance.fr/web/DonneesPubliquesBRA/licence).
-La source à indiquer est « Météo-France », avec la date de dernière mise à jour
-des données.
-
-Sources du format et des codes :
-
-- [Description du bulletin au format XML](https://donneespubliques.meteofrance.fr/client/document/descriptif_bulletinrisqueavalanche_formatxml_20231026_309.pdf)
-  (Météo-France, 26/10/2023) ;
-- [Guide avalanche 2025](https://meteofrance.fr/sites/default/files/files/editorial/guide-avalanche-2025-meteo-france.pdf)
-  (Météo-France).
-
----
-
-## ⚖️ Licence
-
-[MIT](LICENSE) pour le code de l'intégration et de sa carte. Les données restent
-celles de [Météo-France](https://meteofrance.com) et suivent les licences citées
-ci-dessus.
+- Cette carte n'est **ni éditée ni approuvée par Météo-France**, ni **par
+  l'auteur de l'intégration** faizpuru/ha-meteofrance-montagne. C'est un projet
+  indépendant.
+- Données : **Météo-France**, sous
+  [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf)
+  (Etalab).
+- Code de la carte : [MIT](LICENSE), © 2026 Pulpyyyy. La licence ne couvre pas
+  les données, qui restent celles de Météo-France.
+- **Aucun code de l'intégration n'est repris** dans la carte, et **ses
+  pictogrammes ne sont pas utilisés** : la carte dessine les siens. Avec
+  `official_images`, elle affiche les images du bulletin que l'intégration expose
+  en entités `image`.

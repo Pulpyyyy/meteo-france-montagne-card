@@ -1,50 +1,26 @@
-# Translating Météo-France Montagne
+# Translating the card
 
-English is the reference, French is the other complete language. A new language
-is **two things delivered together**: a translation file for the integration and
-a block of words in the card. The tests refuse one without the other.
+English is the reference. The card and its editor take their own words from
+`WORDS`, in `dist/meteo-france-montagne-card.js`, one block per language. This
+note is about the card only: entity names and the screens of the integration
+belong to
+[faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne).
 
-A translation only adds its file and fills its block: no test, constant or
-other code has to change.
+## 1. The blocks: `WORDS.<code>`
 
-## 1. The integration: `translations/<code>.json`
+The card speaks `fr`, `en`, `it`, `de`, `es`, `ca` and `pt`. It takes the
+language of the user's profile without its region (`pt-BR` and `pt-PT` read
+`WORDS.pt`), and English for a language it does not speak.
 
-`custom_components/meteo_france_montagne/translations/<code>.json`: copy
-`en.json` (the same content as `strings.json`) and translate the values.
+**To add a language**, add a block after the last one, framed by comment lines
+the same way: copy the content of `WORDS.en` and translate it. Add its code to
+`LANGUAGES` in `tests/test_card_reader.py`, and name it in the READMEs.
 
-- Keep every key, **in the same order**: the tests compare the lists of states.
-- Keep the `{placeholders}` as they are (`{altitude}`, `{massif}`, `{value}`…),
-  and what is between backticks (`` `{field}` ``, `` `<{root}>` ``).
-- Every key is required: a file with a missing key fails the tests, which name it.
-
-A **regional file** (`pt-BR.json`, next to `pt.json`) is a copy of the file of
-its language where only the wording that really differs is changed. It has no
-block of its own in the card, which drops the region (`pt-BR` and `pt-PT` read
-`WORDS.pt`), so its level names and its word for `expired` must match that
-block. Home Assistant does not lay `pt` under `pt-BR`: each file is complete.
-
-**Without a file, Home Assistant shows English.** It loads `en.json` first and
-lays the user's language over it, key by key
-([`homeassistant/helpers/translation.py`](https://github.com/home-assistant/core/blob/2026.6.0/homeassistant/helpers/translation.py),
-`_TranslationCache._async_load`): this covers the setup form, entity names,
-states, errors and repairs, as well as the `level_name` attribute, which the
-integration reads from the same translations. A test checks it with a language
-that has no file. Entity ids (`sensor.mont_blanc_risque`) never change with the
-language.
-
-## 2. The card: `WORDS.<code>`
-
-In `custom_components/meteo_france_montagne/frontend/meteo-france-montagne-card.js`,
-`WORDS` already has an empty block for `it`, `de`, `es` and `ca`. Copy the
-content of `WORDS.en` into yours and translate it.
-
-- **Write only inside your block.** Leave the comment lines around it as they
-  are: they let several translations be merged without conflicts. Another
-  language gets a block of its own, framed the same way, after the last one.
-- An empty block means the card does not speak the language yet: texts and
-  dates are in English. In use, a key that a block lacks takes its English
-  value, but the tests require **every key** of `en` as soon as the block has
-  one, and list those missing.
+- **Write only inside your block.** Leave the comment lines around the blocks as
+  they are: they let several translations be merged without conflicts.
+- Every block needs **every key** of `en`, with no empty value (`zones.all`
+  excepted): the tests list what is missing. In use, a key that a block lacks
+  takes its English value.
 - `%s` marks a value put in by the card. Keep as many as in English, **in the
   same order**: they are filled from left to right and cannot be swapped, so
   word the sentence around that order. In `snowAt` it is altitude, north, south;
@@ -63,17 +39,9 @@ content of `WORDS.en` into yours and translate it.
   language (west is `O` in Spanish, while `O` is east in German). The keys stay
   in English.
 - Texts are short on purpose: the card must fit a phone. Check long words in the
-  tabs, the weather table and the six days of fresh snow, with
-  [`docs/demo/index.html`](demo/index.html)`?lang=<code>`.
+  tabs, the weather table and the six days of fresh snow, on a narrow card.
 
-The two parts must agree, and the tests check it:
-
-- the five level names: `levels` in the card, `level_name` of `risk` and
-  `risk_j2` in the JSON file;
-- `expiredSince` and `expiredNoDate` contain the word of the `expired` state of
-  the `bulletin` sensor, in any case of letters.
-
-## 3. Official terms (EAWS)
+## 2. Official terms (EAWS)
 
 Danger levels and avalanche problems are not free wording: use the terms of the
 European Avalanche Warning Services in your language. Capitalize them as the
@@ -158,22 +126,22 @@ recente »):
 [Clube de Montanhismo de Braga, « As avalanches (1ª parte) »](https://clubemontanhismodebraga.blogspot.com/2012/04/as-avalanches-1-parte.html).
 It is a club's article, not an official source.
 
-## 4. What is not translated
+## 3. What is not translated
 
-- **Names of massifs** (Mont-Blanc, Haute-Tarentaise, Cerdagne-Canigou…) and of
-  their ranges: they are place names, kept in French in every language.
-- `Météo-France`, `Météo-France Montagne`, `BERA`, `DonneesPubliquesBRA`, and
-  the labels of Météo-France's portal such as « API Key ».
+- **Names of massifs** (Mont-Blanc, Haute-Tarentaise, Cerdagne-Canigou…): they
+  are place names, which the card shows as Home Assistant names their devices.
+- `Météo-France`, `Météo-France Montagne` (the name of the integration) and
+  `BERA`.
 - **The text of the bulletins stays in French**: Météo-France publishes it in
-  French only. Headline, comments, snowpack stability, snow quality and warnings
-  are shown as written, and the card says so once to a reader of another
-  language (`frenchText`: translate that sentence).
+  French only. Headline, comments, snowpack stability and snow quality are shown
+  as the integration gives them, tidied, and the card says so once to a reader of
+  another language (`frenchText`: translate that sentence).
 
-## 5. Check
+## 4. Check
 
 ```sh
-python -m pytest tests/test_translations.py tests/test_card_language.py
+python -m pytest
 ```
 
-Then run the whole suite (see « Tests » in the [README](../README.md)); Node.js
-is needed for the tests of the card.
+See [contributing](contributing.md); Node.js is needed for the tests of the
+card.
