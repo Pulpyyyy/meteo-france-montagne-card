@@ -360,7 +360,10 @@ def test_sister_without_data_hides_its_block(sister: dict) -> None:
         else:
             entity["attributes"] = sister
     result = read(hass)
-    assert result["missing"] == []
+    # Unavailable is missing data; out of season is not.
+    assert result["missing"] == (
+        ["risque_prevision", "stabilite", "neige_fraiche"] if "state" in sister else []
+    )
     attrs = result["attributes"]
     assert attrs["outlook"] is None and attrs["fresh_snow"] is None
     assert attrs["problems"] == []
@@ -384,7 +387,7 @@ def test_only_a_risk_sensor_is_read(entry: dict | None) -> None:
     result = read(hass)
     assert result["recognized"] is False
     assert "risk" not in result["attributes"]
-    assert run_card("WORDS.fr.unavailable").replace("'", "&#39;") in render(hass)
+    assert run_card("WORDS.fr.wrongSensor").replace("'", "&#39;") in render(hass)
 
 
 def test_missing_entity() -> None:
