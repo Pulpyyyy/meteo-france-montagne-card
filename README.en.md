@@ -14,6 +14,13 @@ snow, mountain weather and wind. This is the short version; the
 > applies outside marked and open pistes: going off-piste is your own
 > responsibility.
 
+## The visual editor
+
+<img src="images/card-editor.png" alt="The visual editor of the card in Home Assistant: the massifs to put in order, the options and the preview" width="780">
+
+<sub>Taken in Home Assistant 2026.12 (beta), with a French profile. Bulletin
+data: Météo-France.</sub>
+
 ## Requirements
 
 1. **First install
@@ -85,6 +92,11 @@ observed values, then the forecasts), so the integration's own fresh snow state
 and `previsions` attribute may differ from what the card shows.
 
 ## Troubleshooting and reports
+
+When the configuration names the wrong sensor, or an entity that no longer
+exists, the card says so (here in French):
+
+<img src="images/card-fallback.png" alt="Two messages of the card: choose the avalanche danger sensor, and entity not found" width="560">
 
 - "Some data is missing": check that the entities of the massif are enabled.
 - "Custom element doesn't exist": check the resource.

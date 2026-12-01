@@ -31,5 +31,17 @@ l'intégration
 - **Sept langues** : français, anglais, italien, allemand, espagnol, catalan et
   portugais.
 
+### Corrections
+
+Faites pendant la mise au point de cette première version :
+
+- en carte étroite, le tableau météo ne déborde plus en allemand, en espagnol et
+  en portugais ;
+- le « h » de « cm en 24 h » ne reste plus seul sur une ligne ;
+- la situation avalancheuse 5 s'appelle en français « Avalanches de
+  glissement », comme dans le bulletin officiel (et non « Avalanches de fond ») ;
+- en français, les deux-points de « Pentes les plus exposées » ne passent plus
+  seuls à la ligne.
+
 Nécessite Home Assistant 2026.6 ou plus récent. Les limites connues sont listées
 dans le [README](README.md#limites-connues).

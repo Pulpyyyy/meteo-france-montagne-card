@@ -43,9 +43,6 @@ l'installeront pas à votre place.
 
 ## Aperçu
 
-<!-- Captures : images/card-light.png, images/card-dark.png,
-     images/card-narrow.png et images/card-massifs.png. -->
-
 | Thème clair | Thème sombre | Carte étroite |
 |:---:|:---:|:---:|
 | <img src="images/card-light.png" alt="La carte d'un massif, thème clair" width="300"> | <img src="images/card-dark.png" alt="La carte d'un massif, thème sombre" width="300"> | <img src="images/card-narrow.png" alt="La carte d'un massif dans une colonne étroite" width="200"> |
@@ -54,7 +51,10 @@ l'installeront pas à votre place.
 |:---:|
 | <img src="images/card-massifs.png" alt="Une carte de plusieurs massifs" width="780"> |
 
-<sub>Source des bulletins : Météo-France.</sub>
+<sub>Ces quatre vues viennent de la page de démonstration
+([docs/demo](docs/demo/index.html)), qui dessine la carte à partir d'états
+enregistrés et d'exemples construits : les « massifs fictifs » sont inventés.
+Source des bulletins : Météo-France.</sub>
 
 ---
 
@@ -83,8 +83,9 @@ Ressource déclarée, de type **module JavaScript** :
 ajouter un dépôt personnalisé, il faut être **administrateur** et avoir **relié un
 compte GitHub** ; sinon, la Marketplace le demande au moment de l'ajout.
 
-1. **Paramètres → Marketplace**, puis, en haut à droite, **Add from link**
-   (ajouter à partir d'un lien).
+1. **Paramètres → Marketplace**, puis, en haut à droite, **Ajouter grâce à un
+   lien** (*Add from link*). À la première visite, la Marketplace demande
+   d'abord d'accepter son avertissement sur les risques.
 2. Collez `https://github.com/Pulpyyyy/meteo-france-montagne-card` et validez. Si
    un type est demandé, choisissez **Dashboard** (tableau de bord).
 3. Ouvrez le dépôt dans la liste et installez-le.
@@ -107,8 +108,10 @@ pour vous quand les ressources sont gérées par l'interface.
 2. Copiez-le dans le dossier `www/` de votre configuration. Si vous venez de
    créer ce dossier, redémarrez Home Assistant.
 3. **Paramètres → Tableaux de bord** → menu **⋮** → **Ressources** → ajoutez
-   `/local/meteo-france-montagne-card.js`, de type **module JavaScript**. Si le
-   menu « Ressources » n'apparaît pas, activez le mode avancé dans votre profil.
+   `/local/meteo-france-montagne-card.js`, de type **module JavaScript**. Il
+   faut être administrateur. Sur une version ancienne, si le menu « Ressources »
+   n'apparaît pas, activez le mode avancé dans votre profil, lorsque ce réglage
+   existe (la 2026.12 affiche le menu sans lui).
 4. Rechargez la page du navigateur.
 
 À chaque mise à jour du fichier, changez l'adresse de la ressource (par exemple
@@ -184,6 +187,12 @@ Tout se règle sans YAML : le choix et l'ordre des massifs (la liste ne propose
 que les capteurs de risque), le titre, les images officielles, les textes
 dépliés et les sections affichées. Quand aucun massif n'est trouvé, l'éditeur
 dit pourquoi et donne le lien de l'intégration.
+
+<img src="images/card-editor.png" alt="L'éditeur graphique de la carte dans Home Assistant : les massifs à ordonner, les options et l'aperçu" width="780">
+
+<sub>Capture prise dans Home Assistant 2026.12 (version bêta). Les noms des
+entités sont ceux d'un serveur en anglais. Source des bulletins :
+Météo-France.</sub>
 
 ### Options
 
@@ -308,6 +317,8 @@ Autres limites :
   couvrent avec des cas construits.
 - Les situations avalancheuses typiques sont écrites en toutes lettres, sans
   pictogramme.
+- Quand le temps prévu est « Mer de nuages », le tableau météo ne donne pas son
+  altitude, que le bulletin officiel indique.
 - Les images officielles sont des images toutes faites, en version claire
   seulement : les corrections et les traductions de la carte ne s'y appliquent
   pas.
@@ -318,6 +329,11 @@ Autres limites :
 ---
 
 ## Dépannage
+
+Quand la configuration désigne un mauvais capteur, ou une entité qui n'existe
+plus, la carte le dit :
+
+<img src="images/card-fallback.png" alt="Deux messages de la carte : choisir le capteur de risque d'avalanche, et entité introuvable" width="560">
 
 ### La carte demande l'intégration, ou ne trouve aucun massif
 
