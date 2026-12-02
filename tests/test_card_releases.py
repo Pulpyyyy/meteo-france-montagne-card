@@ -174,6 +174,86 @@ def test_expired_massif_in_the_tabs_and_the_editor() -> None:
     assert sorted(result["stub"]) == expected
 
 
+WARNING = "FORT RISQUE D'AVALANCHE"
+SHOWN_WARNING = "Avis de fort risque d&#39;avalanche"
+
+
+def warned(hass: dict, massif: str = "mont_blanc") -> dict:
+    """The massif with a high danger warning on its risk sensor (synthetic)."""
+    hass = copy.deepcopy(hass)
+    attrs_of(hass, massif)["avis"] = WARNING
+    return hass
+
+
+def test_warning_of_a_current_bulletin() -> None:
+    hass = warned(captured_hass())
+    html = draw(hass)
+    assert 'class="warning"' in html and SHOWN_WARNING in html
+    assert 'class="expired-banner"' not in html
+    assert 'class="warning"' not in draw(hass, show_warning=False)
+
+
+@pytest.mark.parametrize(
+    ("flagged", "now"),
+    [(False, AFTER), (True, EVENING), (True, AFTER)],
+    ids=["past_validity", "bulletin_expire", "both"],
+)
+def test_no_warning_on_an_expired_bulletin(flagged: bool, now: str) -> None:
+    hass = warned(captured_hass())
+    if flagged:
+        # The warning left on the sensor, so that only the card can drop it.
+        hass = expired(hass, "mont_blanc")
+    for options in ({}, {"show_warning": True}):
+        html = draw(hass, now=now, **options)
+        assert 'class="expired-banner"' in html
+        assert re.search(r'class="level-number">2<', html)
+        assert 'class="warning"' not in html and SHOWN_WARNING not in html
+        assert WARNING.lower() not in html.lower()
+
+
+def test_no_warning_of_an_expired_massif_among_the_tabs() -> None:
+    """Neither on the card, nor in a tab, nor in what a screen reader hears."""
+    hass = expired(warned(captured_hass(), "chartreuse"), "chartreuse")
+    ids = [risk_sensor("chartreuse"), risk_sensor("mont_blanc")]
+    html = run_card(
+        f"""(() => {{
+          const card = new MeteoFranceMontagneCard();
+          card.setConfig({{ entities: {json.dumps(ids)} }});
+          card.hass = {json.dumps(hass)};
+          return card.shadowRoot.innerHTML.split("</style>")[1];
+        }})()""",
+        real_reader=True,
+        now=EVENING,
+    )
+    assert 'class="expired-banner"' in html
+    assert 'class="warning"' not in html
+    assert "avalanche&#39;" not in html and "fort risque" not in html.lower()
+
+
+def test_the_warning_goes_when_the_bulletin_expires_on_screen() -> None:
+    """No state changes at the end of validity: the timer draws again."""
+    hass = warned(captured_hass())
+    before, after = run_card(
+        f"""(() => {{
+          const card = new MeteoFranceMontagneCard();
+          card.setConfig({json.dumps({"entity": risk_sensor("mont_blanc")})});
+          card.hass = {json.dumps(hass)};
+          const before = card.shadowRoot.innerHTML.split("</style>")[1];
+          const later = Date.parse({json.dumps(AFTER)});
+          globalThis.Date = class extends Date {{
+            constructor(...args) {{ super(...(args.length ? args : [later])); }}
+            static now() {{ return later; }}
+          }};
+          [...timers.values()].pop().run();
+          return [before, card.shadowRoot.innerHTML.split("</style>")[1]];
+        }})()""",
+        real_reader=True,
+        now=EVENING,
+    )
+    assert 'class="warning"' in before
+    assert 'class="expired-banner"' in after and 'class="warning"' not in after
+
+
 def test_a_false_flag_does_not_hide_the_end_of_validity() -> None:
     assert model(captured_hass(), now=AFTER)["status"] == "expired"
 

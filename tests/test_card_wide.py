@@ -16,7 +16,7 @@ import pytest
 
 from .card_js import run_card
 from .test_card_demo import CASES, GROUPS, LANGUAGES
-from .test_card_order import BLOCKS, MARKS, balanced, draw, found
+from .test_card_sections import BLOCKS, MARKS, balanced, draw, found
 
 COLUMNS = re.compile(r'<div class="columns groups-(\d) first-(\d)">')
 
@@ -52,8 +52,9 @@ def test_what_is_above_and_below_the_blocks_stays_out_of_the_columns() -> None:
         "risk-4", [{}], language="en", now="2026-12-03T09:00:00+01:00"
     )
     start = COLUMNS.search(html).start()
+    assert 'class="warning"' not in html
     for mark in (
-        'class="head"', 'class="warning"', 'class="expired-banner"',
+        'class="head"', 'class="expired-banner"',
         'class="headline', 'class="french-note"',
     ):
         assert -1 < html.find(mark) < start, mark
@@ -68,7 +69,7 @@ def test_missing_data_line_stays_above_the_columns() -> None:
 
 def test_every_order_reads_group_after_group() -> None:
     orders = [BLOCKS[i:] + BLOCKS[:i] for i in range(len(BLOCKS))] + [BLOCKS[::-1]]
-    drawn = draw("risk-4", [{"sections_order": order} for order in orders])
+    drawn = draw("risk-4", [{"sections": order} for order in orders])
     for order, html in zip(orders, drawn):
         assert [block for group in groups(html) for block in group] == order
         assert all(groups(html)), order
@@ -76,7 +77,8 @@ def test_every_order_reads_group_after_group() -> None:
 
 
 def test_hidden_blocks_never_leave_an_empty_column() -> None:
-    """Every set of hidden sections: as many groups as there is room for."""
+    """Every set of hidden blocks and snow parts: as many groups as there is
+    room for."""
     sections = [
         "risk", "problems", "activity", "snow_cover", "fresh_snow", "weather",
         "stability", "quality",
@@ -87,7 +89,12 @@ def test_hidden_blocks_never_leave_an_empty_column() -> None:
         for names in combinations(sections, size)
     ]
     drawn = draw(
-        "risk-4", [{f"show_{name}": False for name in names} for names in hidden]
+        "risk-4",
+        [
+            {"sections": [block for block in BLOCKS if block not in names]}
+            | {f"show_{name}": False for name in names if name not in BLOCKS}
+            for names in hidden
+        ],
     )
     for names, html in zip(hidden, drawn):
         # Neighbours of one frame are one block of a column.
@@ -132,7 +139,7 @@ def test_an_unfolded_text_moves_no_block() -> None:
 def test_texts_unfolded_by_the_configuration_weigh_their_length() -> None:
     folded, unfolded = draw(
         "risk-4",
-        [{"sections_order": ["stability", "quality"]} | extra
+        [{"sections": ["stability", "quality"] + BLOCKS[:5]} | extra
          for extra in ({}, {"expand_texts": True})],
     )
     assert len(groups(unfolded)[0]) < len(groups(folded)[0])
@@ -234,9 +241,9 @@ def columns_at(html: str, css: str, width: int) -> int:
     "options",
     [
         {},
-        {"sections_order": BLOCKS[::-1]},
-        {"show_weather": False, "show_activity": False},
-        {"sections_order": ["weather", "snow"], "show_risk": False},
+        {"sections": BLOCKS[::-1]},
+        {"sections": ["risk", "problems", "snow", "stability", "quality"]},
+        {"sections": ["weather", "snow", "activity"], "show_fresh_snow": False},
     ],
 )
 @pytest.mark.parametrize(

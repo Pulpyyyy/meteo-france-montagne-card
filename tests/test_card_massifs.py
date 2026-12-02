@@ -704,6 +704,10 @@ def test_editor_picks_several_massifs() -> None:
         "entities": ["sensor.vercors", "sensor.queyras"],
         # The switch shows its default, which is not written back.
         "multi_columns": True,
+        # So is the list of blocks, filled with those shown.
+        "sections": [
+            "risk", "problems", "activity", "snow", "weather", "stability", "quality",
+        ],
     }
     # A massif removed does not come back through `entity`.
     assert changed == {"type": "custom:x", "entities": ["sensor.queyras"]}

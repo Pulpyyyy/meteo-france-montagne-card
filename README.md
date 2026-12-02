@@ -180,7 +180,7 @@ entities:
   - sensor.mont_blanc_risque_avalanche
   - sensor.chartreuse_risque_avalanche
   - sensor.haute_tarentaise_risque_avalanche
-show_quality: false
+sections: [risk, problems, activity, snow, weather]
 expand_texts: true
 ```
 
@@ -188,7 +188,7 @@ expand_texts: true
 
 Tout se règle sans YAML : le choix et l'ordre des massifs (la liste ne propose
 que les capteurs de risque), le titre, les images officielles, les textes
-dépliés, les colonnes d'une carte large, les sections affichées et les blocs à placer en premier. Quand aucun massif n'est trouvé, l'éditeur
+dépliés, les colonnes d'une carte large, les blocs affichés et leur ordre. Quand aucun massif n'est trouvé, l'éditeur
 dit pourquoi et donne le lien de l'intégration.
 
 <img src="images/card-editor.png" alt="L'éditeur graphique de la carte dans Home Assistant : les massifs à ordonner, les options et l'aperçu" width="780">
@@ -207,19 +207,13 @@ Météo-France.</sub>
 | `official_images` | `false` | Remplace les dessins par les images du bulletin que fournit l'intégration (risque, pentes, enneigement, neige fraîche, météo). Un dessin reste là où une image manque. Elles n'existent qu'en version claire |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
 | `multi_columns` | `true` | Blocs en colonnes quand la carte est large (voir ci-dessous). `false` : toujours une seule colonne |
-| `show_warning` | `true` | Avis de fort risque, dans l'en-tête |
-| `show_risk` | `true` | Pictogramme du risque, son évolution et les pentes |
-| `show_problems` | `true` | Situations avalancheuses typiques **et tendance** |
-| `show_activity` | `true` | Activité avalancheuse |
-| `show_snow_cover` | `true` | Enneigement, dans la section « Neige » |
-| `show_fresh_snow` | `true` | Neige fraîche, dans la section « Neige » |
-| `show_weather` | `true` | Météo |
-| `show_stability` | `true` | Stabilité du manteau neigeux **et résumé du bulletin** sous l'en-tête |
-| `show_quality` | `true` | Qualité de la neige |
+| `sections` | tous les blocs | Les blocs affichés, dans l'ordre voulu : ce qui n'est pas listé est masqué (voir ci-dessous) |
+| `show_warning` | `true` | Avis de fort risque, dans l'en-tête (jamais sur un bulletin périmé) |
+| `show_snow_cover` | `true` | Enneigement, dans le bloc « Neige » |
+| `show_fresh_snow` | `true` | Neige fraîche, dans le bloc « Neige » |
 | `show_footer` | `true` | Date d'émission et source |
-| `sections_order` | ordre de la carte | Les blocs à placer en premier, dans l'ordre voulu (voir ci-dessous) |
 
-La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
+Le bloc « Neige » disparaît aussi quand `show_snow_cover` et `show_fresh_snow`
 valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
 Dans une vue « sections », la carte prend toute la largeur de sa section par
 défaut, demande au moins neuf colonnes de la grille de Home Assistant (une
@@ -231,7 +225,7 @@ Quand la carte est large, ses blocs se rangent en colonnes et elle est nettement
 moins haute : **deux colonnes à partir de 640 px, trois à partir de 1000 px**.
 C'est la largeur de la carte qui compte, pas celle de la fenêtre, et c'est
 automatique (`multi_columns`, activé par défaut). On lit **colonne après
-colonne**, de haut en bas, dans l'ordre habituel ou celui de `sections_order` ;
+colonne**, de haut en bas, dans l'ordre habituel ou celui de `sections` ;
 les blocs sont répartis pour égaliser les hauteurs. L'en-tête, les bandeaux et le résumé restent en haut sur
 toute la largeur, la date d'émission et la source en bas.
 
@@ -269,14 +263,15 @@ entity: sensor.mont_blanc_risque_avalanche
 multi_columns: false
 ```
 
-### Ordre des blocs
+### Blocs affichés et leur ordre
 
-Pour voir d'abord la neige et la météo, sans rien masquer :
+Une seule liste, `sections`, dit quels blocs montrer et dans quel ordre. Pour ne
+voir que la neige, la météo et le risque, dans cet ordre :
 
 ```yaml
 type: custom:meteo-france-montagne-card
 entity: sensor.mont_blanc_risque_avalanche
-sections_order: [snow, weather]
+sections: [snow, weather, risk]
 ```
 
 | Clé | Bloc |
@@ -286,22 +281,33 @@ sections_order: [snow, weather]
 | `activity` | Activité avalancheuse |
 | `snow` | Neige : enneigement et neige fraîche, qui restent ensemble |
 | `weather` | Météo |
-| `stability` | Stabilité du manteau neigeux (le texte replié) |
+| `stability` | Stabilité du manteau neigeux (le texte replié) **et résumé du bulletin** sous l'en-tête |
 | `quality` | Qualité de la neige |
 
-Les blocs cités viennent en premier, dans l'ordre donné ; les autres suivent
-dans l'ordre habituel, celui du tableau. Une clé inconnue ou répétée est
-ignorée, tout comme une valeur qui n'est pas une liste. `sections_order` ne
-masque rien : seules les options `show_…` le font.
+- **Sans l'option**, tous les blocs sont affichés, dans l'ordre du tableau.
+- **Avec elle**, un bloc non listé est masqué. Retirer `stability` masque aussi
+  le résumé du bulletin.
+- Une liste vide (`sections: []`) ne montre aucun bloc : il reste l'en-tête, les
+  bandeaux et le pied.
+- Une clé inconnue ou répétée est ignorée ; une valeur qui n'est pas une liste
+  l'est aussi, et tous les blocs sont alors affichés.
 
-**Le niveau et les alertes ne se déplacent pas.** L'en-tête (massif, jour,
-mention « Hors des pistes balisées et ouvertes », niveau, « max. », pastille
-« Rectifié », avis de fort risque), le bandeau « Bulletin périmé », la ligne
-« Certaines données manquent » et le résumé du bulletin restent en haut ; la
-date d'émission et la source, en bas.
+**Le niveau et les alertes ne se déplacent pas** et la liste ne les masque pas.
+L'en-tête (massif, jour, mention « Hors des pistes balisées et ouvertes »,
+niveau, « max. », pastille « Rectifié », avis de fort risque d'un bulletin
+valable), le bandeau
+« Bulletin périmé » et la ligne « Certaines données manquent » restent en haut,
+suivis du résumé du bulletin ; la date d'émission et la source, en bas.
 
-Dans l'éditeur graphique, ajoutez les blocs à placer en premier et faites-les
-glisser pour les ordonner.
+Dans l'éditeur graphique, le champ « Blocs affichés » est rempli d'avance :
+faites glisser un bloc pour le ranger, retirez-le avec **×** pour le masquer,
+remettez-le avec **Ajouter**. Tant que la liste contient tous les blocs dans
+l'ordre habituel, l'éditeur n'écrit rien dans le YAML.
+
+> **Depuis la 0.1.x** : `show_risk`, `show_problems`, `show_activity`,
+> `show_weather`, `show_stability` et `show_quality` n'existent plus et ne sont
+> plus lues. Un bloc que vous masquiez ainsi **réapparaît** : retirez-le de la
+> liste des blocs affichés.
 
 > Si vous republiez les données, la Licence Ouverte demande d'en indiquer la
 > source **et** la date de dernière mise à jour. Le pied de carte porte les
@@ -324,12 +330,13 @@ dans la liste, Entrée choisit et Échap referme.
 
 - **En-tête** : le massif, le jour pour lequel vaut le risque, la mention « Hors
   des pistes balisées et ouvertes », la pastille « Rectifié » si le bulletin a
-  été modifié, l'avis de fort risque et le niveau. La mention « max. » signale
+  été modifié, l'avis de fort risque (tant que le bulletin est valable) et le niveau. La mention « max. » signale
   qu'une partie du massif, ou de la journée, n'est pas au niveau affiché. Un clic
   sur l'en-tête ouvre la fiche du capteur.
 - **Bulletin périmé** : dès la fin de sa validité, ou quand l'intégration le
   signale (`bulletin_expire`, 4.0.1), un bandeau le dit, le niveau et les
-  pictogrammes passent en gris et la tendance est masquée.
+  pictogrammes passent en gris, et la tendance comme l'avis de fort risque sont
+  masqués.
 - **Résumé du bulletin**, sous l'en-tête.
 - **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
   évolution en cours de journée, et la rose des pentes les plus exposées.

@@ -1,4 +1,5 @@
-"""Tests of `sections_order`: the blocks move, the level and the alerts do not.
+"""Tests of `sections`: the blocks listed are shown in their order, the others
+hidden; the level and the alerts never move.
 
 On the cards of the demonstration page, read with the card's own reader.
 """
@@ -85,53 +86,85 @@ def test_default_order() -> None:
 
 @pytest.mark.parametrize(
     "key",
-    [k for k, d in (CASES | GROUPS).items() if "sections_order" not in d["config"]],
+    [k for k, d in (CASES | GROUPS).items() if "sections" not in d["config"]],
 )
-def test_nothing_changes_without_an_order(key: str) -> None:
-    """No option, the default order spelled out, or a value that is not one."""
-    values = [
-        [], BLOCKS, ["risk"], "snow", "snow,weather", {"snow": 1}, 3, True, None,
-        ["unknown", 4, None, ["snow"]], ["head", "warning", "footer"],
-    ]
-    plain, *others = draw(key, [{}, *({"sections_order": v} for v in values)])
+def test_every_block_without_a_list(key: str) -> None:
+    """No option, every block spelled out, or a value which is not a list."""
+    values = [BLOCKS, "snow", "snow,weather", "", {"snow": 1}, 3, 0, True, False, None]
+    plain, *others = draw(key, [{}, *({"sections": v} for v in values)])
     for value, html in zip(values, others):
         assert html == plain, value
 
 
 def test_complete_order() -> None:
     order = BLOCKS[::-1]
-    [html] = draw("risk-4", [{"sections_order": order}])
+    [html] = draw("risk-4", [{"sections": order}])
     assert found(html) == order
     assert found(html, TOP) == ["head", "warning", "headline"]
     assert html.index("<footer>") > max(html.index(mark) for mark in MARKS.values())
     assert balanced(html)
 
 
-def test_partial_order_keeps_the_others_in_the_default_one() -> None:
-    [html] = draw("risk-4", [{"sections_order": ["snow", "weather"]}])
-    assert found(html) == [
-        "snow", "weather", "risk", "problems", "activity", "stability", "quality",
-    ]
+@pytest.mark.parametrize("block", BLOCKS)
+def test_a_block_left_out_is_hidden(block: str) -> None:
+    others = [name for name in BLOCKS if name != block]
+    [html] = draw("risk-4", [{"sections": others}])
+    assert found(html) == others
+    assert balanced(html)
+
+
+def test_only_the_listed_blocks_in_their_order() -> None:
+    [html] = draw("risk-4", [{"sections": ["snow", "weather"]}])
+    assert found(html) == ["snow", "weather"]
+    assert found(html, TOP) == ["head", "warning"]
+    assert 'class="level' in html and "<footer>" in html
+
+
+@pytest.mark.parametrize("sections", [[], ["nope"], ["head", "warning", "footer", 4]])
+def test_a_list_naming_no_block_shows_none(sections: list) -> None:
+    [html] = draw("risk-4", [{"sections": sections}])
+    assert found(html) == []
+    assert found(html, TOP) == ["head", "warning"]
+    assert 'class="level' in html and "<footer>" in html
+    assert 'class="column' not in html
+    assert balanced(html)
 
 
 def test_unknown_and_repeated_keys_are_ignored() -> None:
     clean, dirty = draw(
         "risk-4",
         [
-            {"sections_order": ["weather", "risk"]},
-            {"sections_order": [
-                "weather", "nope", "weather", 7, "snow_cover", "risk", "weather",
+            {"sections": ["weather", "risk"]},
+            {"sections": [
+                "weather", "nope", "weather", 7, None, ["snow"], "snow_cover", "risk",
+                "weather",
             ]},
         ],
     )
     assert dirty == clean
 
 
+def test_removed_options_are_not_read() -> None:
+    options = {
+        f"show_{name}": False
+        for name in ("risk", "problems", "activity", "weather", "stability", "quality")
+    } | {"sections_order": BLOCKS[::-1]}
+    plain, old = draw("risk-4", [{}, options])
+    assert old == plain
+
+
+def test_the_summary_of_the_bulletin_goes_with_the_stability() -> None:
+    others = [name for name in BLOCKS if name != "stability"]
+    with_it, without = draw("risk-4", [{}, {"sections": others}])
+    assert TOP["headline"] in with_it
+    assert TOP["headline"] not in without
+
+
 def test_every_order_moves_the_blocks_and_nothing_else() -> None:
     # One order in thirteen of the 5040: every block in every place, with
     # varied neighbours, in a few seconds.
     orders = [list(order) for order in permutations(BLOCKS)][::13]
-    plain, *drawn = draw("risk-4", [{}, *({"sections_order": o} for o in orders)])
+    plain, *drawn = draw("risk-4", [{}, *({"sections": o} for o in orders)])
 
     def pieces(html: str) -> list[str]:
         """The tags and texts of a card, frames and columns left out."""
@@ -151,72 +184,76 @@ def test_every_order_moves_the_blocks_and_nothing_else() -> None:
 @pytest.mark.parametrize(
     ("order", "where", "texts"),
     [
-        (["problems", "risk"], 1, 1),
-        (["risk", "snow", "problems"], 2, 1),
-        (["stability", "snow", "quality"], 1, 2),
-        (["quality", "stability"], 1, 1),
+        (["problems", "risk"], 1, 0),
+        (["risk", "snow", "problems"], 2, 0),
+        (["stability", "snow", "quality"], 0, 2),
+        (["quality", "stability"], 0, 1),
         (["risk", "stability", "problems", "quality"], 2, 2),
+        (["risk", "problems"], 1, 0),
     ],
 )
 def test_only_neighbours_share_a_frame(order: list, where: int, texts: int) -> None:
-    [html] = draw("risk-4", [{"sections_order": order}])
+    [html] = draw("risk-4", [{"sections": order}])
     assert html.count('<div class="where">') == where
     assert html.count('<div class="texts">') == texts
     assert balanced(html)
 
 
-def test_a_hidden_block_leaves_its_neighbours_in_one_frame() -> None:
-    [html] = draw(
-        "risk-4",
-        [{"sections_order": ["risk", "activity", "problems"], "show_activity": False}],
-    )
-    assert html.count('<div class="where">') == 1
+@pytest.mark.parametrize("part", ["warning", "footer"])
+def test_a_part_in_place_has_its_own_option(part: str) -> None:
+    order = {"sections": BLOCKS[::-1]}
+    [html] = draw("risk-4", [order | {f"show_{part}": False}])
+    assert found(html) == BLOCKS[::-1]
+    assert ('class="warning"' in html) is (part != "warning")
+    assert ("<footer>" in html) is (part != "footer")
+    assert balanced(html)
 
 
-@pytest.mark.parametrize(
-    ("hidden", "gone"),
-    [
-        ("warning", []), ("risk", ["risk"]), ("problems", ["problems"]),
-        ("activity", ["activity"]), ("snow_cover", []), ("fresh_snow", []),
-        ("weather", ["weather"]), ("stability", ["stability"]),
-        ("quality", ["quality"]), ("footer", []),
-    ],
-)
-def test_the_order_hides_nothing_and_shows_nothing(hidden: str, gone: list) -> None:
-    order = BLOCKS[::-1]
-    options = {f"show_{hidden}": False}
-    default, moved = draw("risk-4", [options, options | {"sections_order": order}])
-    expected = [block for block in order if block not in gone]
-    assert found(moved) == expected
-    assert sorted(found(default)) == sorted(expected)
-    assert ('class="warning"' in moved) is (hidden != "warning")
-    assert ("<footer>" in moved) is (hidden != "footer")
-    assert balanced(moved)
-
-
-def test_snow_stays_one_block_and_goes_when_both_parts_are_hidden() -> None:
-    order = {"sections_order": ["snow"]}
-    both, cover, fresh, none = draw(
+def test_snow_is_one_block_and_goes_when_both_parts_are_hidden() -> None:
+    order = {"sections": ["snow", "risk"]}
+    both, cover, fresh, none, unlisted = draw(
         "risk-4",
         [
             order,
             order | {"show_fresh_snow": False},
             order | {"show_snow_cover": False},
             order | {"show_fresh_snow": False, "show_snow_cover": False},
+            {"sections": ["risk"], "show_fresh_snow": True, "show_snow_cover": True},
         ],
     )
     assert both.count('<div class="snow-part">') == 2
     for html in (cover, fresh):
-        assert found(html)[0] == "snow"
+        assert found(html) == ["snow", "risk"]
         assert html.count('<div class="snow-part">') == 1
-    assert "snow" not in found(none)
+    assert found(none) == ["risk"]
+    assert found(unlisted) == ["risk"]
 
 
-def test_expired_banner_and_warning_stay_on_top() -> None:
+@pytest.mark.parametrize(
+    ("options", "size"),
+    [
+        ({}, 21),
+        ({"sections": []}, 3),
+        ({"sections": ["snow"]}, 9),
+        ({"sections": ["snow"], "show_fresh_snow": False}, 6),
+        ({"sections": ["weather"], "show_warning": False, "show_footer": False}, 5),
+    ],
+)
+def test_the_size_counts_what_is_shown(options: dict, size: int) -> None:
+    assert run_card(
+        f"""(() => {{
+          const card = new MeteoFranceMontagneCard();
+          card.setConfig({json.dumps({"entity": "sensor.x"} | options)});
+          return card.getCardSize();
+        }})()"""
+    ) == size
+
+
+def test_expired_banner_stays_on_top_without_the_warning() -> None:
     [html] = draw(
-        "risk-4", [{"sections_order": BLOCKS[::-1]}], now="2026-12-03T09:00:00+01:00"
+        "risk-4", [{"sections": BLOCKS[::-1]}], now="2026-12-03T09:00:00+01:00"
     )
-    assert found(html, TOP) == ["head", "warning", "expired", "headline"]
+    assert found(html, TOP) == ["head", "expired", "headline"]
     first = min(html.index(MARKS[block]) for block in found(html))
     assert all(html.index(TOP[name]) < first for name in found(html, TOP))
     # An expired bulletin has no outlook, wherever the problems are.
@@ -224,11 +261,13 @@ def test_expired_banner_and_warning_stay_on_top() -> None:
 
 
 def test_missing_data_and_french_note_stay_on_top() -> None:
-    [html] = draw("missing-data", [{"sections_order": ["quality", "snow"]}])
+    [html] = draw("missing-data", [{"sections": ["quality", "snow"]}])
+    assert found(html, TOP) == ["head", "missing"]
+    [html] = draw("missing-data", [{"sections": ["stability", "snow"]}])
     assert found(html, TOP) == ["head", "missing", "headline"]
-    assert html.index(TOP["headline"]) < html.index(MARKS["quality"])
-    [html] = draw("risk-4", [{"sections_order": ["quality"]}], language="en")
-    assert found(html, TOP) == ["head", "warning", "headline", "french-note"]
+    assert html.index(TOP["headline"]) < html.index(MARKS["stability"])
+    [html] = draw("risk-4", [{"sections": ["quality"]}], language="en")
+    assert found(html, TOP) == ["head", "warning", "french-note"]
     assert html.index(TOP["french-note"]) < html.index('<details data-key="quality"')
 
 
@@ -237,7 +276,7 @@ def test_missing_data_and_french_note_stay_on_top() -> None:
     ["expired", "off-season", "not-published", "unavailable", "wrong-sensor", "absent"],
 )
 def test_without_a_current_bulletin(key: str) -> None:
-    plain, moved = draw(key, [{}, {"sections_order": BLOCKS[::-1]}])
+    plain, moved = draw(key, [{}, {"sections": BLOCKS[::-1]}])
     assert balanced(moved)
     if key == "expired":
         assert found(moved) == [b for b in BLOCKS[::-1] if b in found(plain)]
@@ -248,7 +287,7 @@ def test_without_a_current_bulletin(key: str) -> None:
 
 def test_one_order_for_every_massif() -> None:
     demo = GROUPS["tabs"]
-    config = demo["config"] | {"sections_order": ["weather", "snow"]}
+    config = demo["config"] | {"sections": ["weather", "snow"]}
     drawn = run_card(
         f"""(() => {{
           const card = new MeteoFranceMontagneCard();
@@ -264,7 +303,7 @@ def test_one_order_for_every_massif() -> None:
     )
     assert len(drawn) == 4
     for body in drawn:
-        assert found(body)[:3] == ["weather", "snow", "risk"]
+        assert found(body) == ["weather", "snow"]
         assert body.lstrip().startswith('<div class="head"')
 
 
@@ -277,6 +316,8 @@ def edit(expression: str) -> Any:
           const editor = new MeteoFranceMontagneCardEditor();
           editor._hass = {{ states: {{}}, entities: {{}} }};
           const events = [];
+          editor.appendChild = () => {{}};
+          editor._render = () => {{}};
           editor.dispatchEvent = (event) => events.push(event.detail.config);
           globalThis.Event = class {{ constructor(type) {{ this.type = type; }} }};
           {expression}
@@ -285,12 +326,11 @@ def edit(expression: str) -> Any:
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_editor_orders_the_blocks_in_every_language(language: str) -> None:
-    field, words = edit(
-        f"""return [
-          editor._schema(WORDS.{language}).find((f) => f.name === "sections_order"),
-          WORDS.{language}];"""
+def test_editor_has_one_list_of_blocks_in_every_language(language: str) -> None:
+    schema, words = edit(
+        f"""return [editor._schema(WORDS.{language}), WORDS.{language}];"""
     )
+    [field] = [f for f in schema if f.get("name") == "sections"]
     select = field["selector"]["select"]
     assert select["multiple"] is True and select["reorder"] is True
     assert [option["value"] for option in select["options"]] == BLOCKS
@@ -298,54 +338,82 @@ def test_editor_orders_the_blocks_in_every_language(language: str) -> None:
     assert [option["label"] for option in select["options"]] == [
         names[block] for block in BLOCKS
     ]
-    assert words["blockOrder"] and words["blockOrderHelper"]
+    [group] = [f for f in schema if f.get("type") == "expandable"]
+    assert group["title"] == words["partsLegend"]
+    assert [f["name"] for f in group["schema"][0]["schema"]] == [
+        "show_warning", "show_snow_cover", "show_fresh_snow", "show_footer",
+    ]
+    assert words["blocks"] and words["blocksHelper"]
 
 
 def test_editor_labels_the_field() -> None:
     label, helper = edit(
         """globalThis.document = { createElement: () => ({
              setAttribute() {}, addEventListener() {} }) };
-           editor.appendChild = () => {};
+           editor._render = MeteoFranceMontagneCardEditor.prototype._render;
            editor.setConfig({ entity: "sensor.x" });
            editor.hass = { language: "fr", states: {}, entities: {},
                            config: { components: [] } };
-           const field = { name: "sections_order" };
+           const field = { name: "sections" };
            return [editor._form.computeLabel(field), editor._form.computeHelper(field)];"""
     )
-    assert label == "Blocs à placer en premier"
-    assert helper.startswith("Dans l'ordre choisi")
+    assert label == "Blocs affichés"
+    assert helper.startswith("Glisser pour ranger")
 
 
 @pytest.mark.parametrize(
     ("configured", "shown"),
     [
-        (["snow", "nope", "snow", "weather"], ["snow", "weather"]),
-        ("snow", []),
+        ({}, BLOCKS),
+        ({"sections": ["snow", "nope", "snow", "weather"]}, ["snow", "weather"]),
+        ({"sections": []}, []),
+        ({"sections": "snow"}, BLOCKS),
+        ({"sections": None}, BLOCKS),
     ],
 )
-def test_editor_is_only_given_known_blocks(configured: Any, shown: list) -> None:
+def test_editor_list_is_filled_with_what_the_card_shows(
+    configured: dict, shown: list
+) -> None:
     data = edit(
-        f"""editor._config = {{ entity: "sensor.x",
-             sections_order: {json.dumps(configured)} }};
+        f"""editor.setConfig({json.dumps({"entity": "sensor.x"} | configured)});
            return editor._data();"""
     )
-    assert data["sections_order"] == shown
+    assert data["sections"] == shown
 
 
-def test_editor_writes_the_order_only_when_there_is_one() -> None:
-    untouched, chosen, emptied, cleared = edit(
-        """editor._config = { entity: "sensor.x" };
-           editor._changed(editor._data());
-           editor._changed({ ...editor._data(), sections_order: ["snow", "weather"] });
-           editor._changed({ ...editor._data(), sections_order: [] });
-           editor._changed({ ...editor._data(), sections_order: undefined });
+def test_editor_writes_the_list_only_when_it_says_something() -> None:
+    untouched, chosen, emptied, dropped, again, restored = edit(
+        """editor.setConfig({ entity: "sensor.x" });
+           const send = (change) => editor._changed({ ...editor._data(), ...change });
+           send({});
+           send({ sections: ["snow", "weather"] });
+           send({ sections: [] });
+           // What the form may give once the last block is removed.
+           editor.setConfig({ entity: "sensor.x", sections: ["snow"] });
+           send({ sections: undefined });
+           send({ title: "Ski" });
+           send({ sections: [...BLOCKS] });
            return events;"""
     )
-    assert "sections_order" not in untouched
-    assert chosen["sections_order"] == ["snow", "weather"]
-    assert "sections_order" not in emptied and "sections_order" not in cleared
+    assert "sections" not in untouched
+    assert chosen["sections"] == ["snow", "weather"]
+    assert emptied["sections"] == []
+    assert dropped["sections"] == []
+    assert again["sections"] == [] and again["title"] == "Ski"
+    assert "sections" not in restored
+
+
+def test_editor_writes_another_order_of_every_block() -> None:
+    [config] = edit(
+        """editor.setConfig({ entity: "sensor.x" });
+           editor._changed({ ...editor._data(), sections: [...BLOCKS].reverse() });
+           return events;"""
+    )
+    assert config["sections"] == BLOCKS[::-1]
+    for name in ("risk", "problems", "activity", "weather", "stability", "quality"):
+        assert f"show_{name}" not in config
 
 
 def test_demo_case_shows_the_snow_and_the_weather_first() -> None:
     [html] = draw("snow-first", [{}])
-    assert found(html)[:3] == ["snow", "weather", "risk"]
+    assert found(html) == ["snow", "weather", "risk", "problems"]

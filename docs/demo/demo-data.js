@@ -4344,13 +4344,15 @@ window.DEMO_CASES = [
  },
  {
   "id": "snow-first",
-  "title": "Mont-Blanc — états capturés, neige et météo en premier",
+  "title": "Mont-Blanc — états capturés, neige et météo en premier, blocs masqués",
   "now": "2026-12-01T09:00:00+01:00",
   "config": {
    "entity": "sensor.mont_blanc_avalanche_risk",
-   "sections_order": [
+   "sections": [
     "snow",
-    "weather"
+    "weather",
+    "risk",
+    "problems"
    ]
   },
   "hass": {

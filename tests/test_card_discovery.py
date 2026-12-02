@@ -250,8 +250,8 @@ def test_unavailable_sensor_is_missing_data() -> None:
     ("config", "told"),
     [
         # The only section the missing sensor feeds, then another one.
-        ({"show_weather": False}, False),
-        ({"show_problems": False}, True),
+        ({"sections": ["risk", "problems", "snow"]}, False),
+        ({"sections": ["risk", "weather"]}, True),
     ],
 )
 def test_hidden_section_misses_nothing(config: dict, told: bool) -> None:
