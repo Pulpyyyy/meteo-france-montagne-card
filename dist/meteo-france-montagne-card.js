@@ -30,10 +30,10 @@ const CARD_VERSION = "0.2.0";
 const CARD_NAME = "meteo-france-montagne-card";
 const EDITOR_NAME = "meteo-france-montagne-card-editor";
 
-// Where the integration the card reads is found, the oldest version of it the
-// card is made for, and the documentation of the card.
+// Where the integration the card reads is found, the version of it the card
+// asks for, and the documentation of the card.
 const INTEGRATION_URL = "https://github.com/faizpuru/ha-meteofrance-montagne";
-const MIN_INTEGRATION_VERSION = "3.3.2";
+const MIN_INTEGRATION_VERSION = "4.0.1";
 const DOCUMENTATION_URL = "https://github.com/Pulpyyyy/meteo-france-montagne-card#readme";
 
 // The bulletin's times are those of Paris: a massif is drawn in its own time,

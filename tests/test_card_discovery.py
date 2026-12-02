@@ -110,7 +110,7 @@ def test_card_added_without_the_integration_says_so() -> None:
         }})()"""
     )
     assert stub["entities"] == []
-    expected = words("fr")["integrationMissing"].replace("%s", "3.3.2")
+    expected = words("fr")["integrationMissing"].replace("%s", "4.0.1")
     assert shown(expected) in html
     assert f'href="{INTEGRATION_URL}"' in html
 
@@ -162,7 +162,7 @@ def test_empty_list_with_massifs_asks_to_choose_one() -> None:
 
 
 def message(key: str, language: str = "fr") -> str:
-    return shown(words(language)[key].replace("%s", "3.3.2"))
+    return shown(words(language)[key].replace("%s", "4.0.1"))
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
