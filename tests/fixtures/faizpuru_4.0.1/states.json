@@ -1,0 +1,2011 @@
+[
+ {
+  "entity_id": "image.chartreuse_fresh_snow_chart",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Chartreuse Fresh snow chart"
+  }
+ },
+ {
+  "entity_id": "image.chartreuse_risk_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Chartreuse Risk map"
+  }
+ },
+ {
+  "entity_id": "image.chartreuse_slope_rose",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Chartreuse Slope rose"
+  }
+ },
+ {
+  "entity_id": "image.chartreuse_snow_cover_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Chartreuse Snow cover map"
+  }
+ },
+ {
+  "entity_id": "image.chartreuse_weather_overview",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Chartreuse Weather overview"
+  }
+ },
+ {
+  "entity_id": "image.cinto_rotondo_fresh_snow_chart",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Cinto Rotondo Fresh snow chart"
+  }
+ },
+ {
+  "entity_id": "image.cinto_rotondo_risk_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Cinto Rotondo Risk map"
+  }
+ },
+ {
+  "entity_id": "image.cinto_rotondo_slope_rose",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Cinto Rotondo Slope rose"
+  }
+ },
+ {
+  "entity_id": "image.cinto_rotondo_snow_cover_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Cinto Rotondo Snow cover map"
+  }
+ },
+ {
+  "entity_id": "image.cinto_rotondo_weather_overview",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Cinto Rotondo Weather overview"
+  }
+ },
+ {
+  "entity_id": "image.haute_bigorre_fresh_snow_chart",
+  "state": "2026-12-02T14:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Bigorre Fresh snow chart"
+  }
+ },
+ {
+  "entity_id": "image.haute_bigorre_risk_map",
+  "state": "2026-12-02T14:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Bigorre Risk map"
+  }
+ },
+ {
+  "entity_id": "image.haute_bigorre_slope_rose",
+  "state": "2026-12-02T14:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Bigorre Slope rose"
+  }
+ },
+ {
+  "entity_id": "image.haute_bigorre_snow_cover_map",
+  "state": "2026-12-02T14:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Bigorre Snow cover map"
+  }
+ },
+ {
+  "entity_id": "image.haute_bigorre_weather_overview",
+  "state": "2026-12-02T14:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Bigorre Weather overview"
+  }
+ },
+ {
+  "entity_id": "image.haute_tarentaise_fresh_snow_chart",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Tarentaise Fresh snow chart"
+  }
+ },
+ {
+  "entity_id": "image.haute_tarentaise_risk_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Tarentaise Risk map"
+  }
+ },
+ {
+  "entity_id": "image.haute_tarentaise_slope_rose",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Tarentaise Slope rose"
+  }
+ },
+ {
+  "entity_id": "image.haute_tarentaise_snow_cover_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Tarentaise Snow cover map"
+  }
+ },
+ {
+  "entity_id": "image.haute_tarentaise_weather_overview",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Haute-Tarentaise Weather overview"
+  }
+ },
+ {
+  "entity_id": "image.mont_blanc_fresh_snow_chart",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Mont-Blanc Fresh snow chart"
+  }
+ },
+ {
+  "entity_id": "image.mont_blanc_risk_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Mont-Blanc Risk map"
+  }
+ },
+ {
+  "entity_id": "image.mont_blanc_slope_rose",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Mont-Blanc Slope rose"
+  }
+ },
+ {
+  "entity_id": "image.mont_blanc_snow_cover_map",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Mont-Blanc Snow cover map"
+  }
+ },
+ {
+  "entity_id": "image.mont_blanc_weather_overview",
+  "state": "2026-12-02T15:00:00+00:00",
+  "attributes": {
+   "entity_picture": "__SIGNED_URL_REDACTED__",
+   "friendly_name": "Mont-Blanc Weather overview"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_avalanche_risk",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "resume": "Départs spontanés : Peu probable, ou une très rare avalanche de glissement en pentes herbeuses\nDéclenchements skieurs : Peu probable, petites coulées sous les skis.",
+   "commentaire": "Indice de risque faible.",
+   "departs_spontanes": "Peu probable, ou une très rare avalanche de glissement en pentes herbeuses",
+   "declenchements_skieurs": "Peu probable, petites coulées sous les skis.",
+   "avis": "",
+   "date_validite": "2026-12-03T18:00:00",
+   "amendement": false,
+   "date_diffusion": "2026-12-02T16:23:00",
+   "last_update": "2026-12-02T16:00:00",
+   "zones": [
+    {
+     "valeur": "1",
+     "texte": "Faible",
+     "couleur": "#CCFF66"
+    }
+   ],
+   "pentes_dangereuses_NE": false,
+   "pentes_dangereuses_E": false,
+   "pentes_dangereuses_SE": false,
+   "pentes_dangereuses_S": false,
+   "pentes_dangereuses_SW": false,
+   "pentes_dangereuses_W": false,
+   "pentes_dangereuses_NW": false,
+   "pentes_dangereuses_N": false,
+   "pentes_commentaire": "peu d'enjeux",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert",
+   "friendly_name": "Chartreuse Avalanche risk"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_avalanche_risk_forecast",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "commentaire": "Peu d'évolution avec ces conditions stables.",
+   "description": "Indice de risque faible",
+   "date_prevision": "2026-12-04T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert-outline",
+   "friendly_name": "Chartreuse Avalanche risk forecast"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_fresh_snow",
+  "state": "0",
+  "attributes": {
+   "state_class": "measurement",
+   "min_cm": 0,
+   "pluie_mm": null,
+   "date_mesure": "2026-12-02T00:00:00",
+   "previsions": [
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    }
+   ],
+   "altitude_mesure_m": 1800,
+   "last_update": "2026-12-02T16:00:00",
+   "mesures": [
+    {
+     "date": "2026-11-29T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-11-30T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-01T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-02T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "cm",
+   "device_class": "distance",
+   "icon": "mdi:weather-snowy-heavy",
+   "friendly_name": "Chartreuse Fresh snow"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_north_snow_line",
+  "state": "1300",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_nord_m": 1300,
+   "niveaux": [
+    {
+     "altitude_m": 1000,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 20
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 70
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Chartreuse North snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_snow_quality",
+  "state": "Qualification de l'enneigement : L'enneigement est déficitaire en moyenne montagne, puis devient plutôt bon au dessus de 1800m, dans les vallons/combes.",
+  "attributes": {
+   "texte_complet": "Qualification de l'enneigement : L'enneigement est déficitaire en moyenne montagne, puis devient plutôt bon au dessus de 1800m, dans les vallons/combes.\nLimites skiables : Vers 1600/1700m, en clairières et alpages.\n\nQualité de la neige : Neige souvent croutée, poudreuse seulement en combes Nord d'altitude préservée du vent. A proximité des crêtes, en faces Ouest, neige très travaillée, des secteurs dégarnis, durcis. En plein Sud raide neige en partie transformée par le redoux. Neige souvent dure avec surfaces glacées au niveau des crêtes.",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "icon": "mdi:snowflake-variant",
+   "friendly_name": "Chartreuse Snow quality"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_snowpack_stability",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "titre": "MANTEAU GLOBALEMENT STABLE .",
+   "texte": "Le manteau se stabilise nettement ces derniers jours en Chartreuse.\nDéparts spontanés :\nPeu d'activité attendue jeudi. Très rarement, possibilité d'une avalanche de glissement en pentes herbeuses. Phénomène possible à toute heure. Des fissures de reptation sont parfois visibles.\n\nDéclenchements provoqués :\nPeu probable, ou rare coulée sous les skis. En face Nord d'altitude le risque de plaque encore présente est très faible.",
+   "last_update": "2026-12-02T16:00:00",
+   "situations": [
+    {
+     "code": "6",
+     "type": "Pas de situation avalancheuse typique prédominante"
+    }
+   ],
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/SAT/SAT6.png",
+   "icon": "mdi:layers",
+   "friendly_name": "Chartreuse Snowpack stability"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_south_snow_line",
+  "state": "1500",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_sud_m": 1500,
+   "niveaux": [
+    {
+     "altitude_m": 1000,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 3
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 50
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Chartreuse South snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.chartreuse_weather",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "30",
+    "31",
+    "32",
+    "33",
+    "38",
+    "39",
+    "40",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "70",
+    "71",
+    "72",
+    "73",
+    "77",
+    "78",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "90",
+    "91",
+    "92",
+    "93",
+    "97",
+    "98",
+    "99"
+   ],
+   "date_echeance": "2026-12-03T06:00:00",
+   "altitude_vent_1_m": 1500,
+   "altitude_vent_2_m": 2000,
+   "commentaire": "Belle journée ensoleillée et douce en montagne.",
+   "echeances": [
+    {
+     "date": "2026-12-03T06:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "NE",
+      "force_2": 5,
+      "direction_2": "NE"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T12:00:00",
+     "vent": {
+      "force_1": 10,
+      "direction_1": "NE",
+      "force_2": 10,
+      "direction_2": "NE"
+     },
+     "iso_0": 3000,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T18:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "NE",
+      "force_2": 5,
+      "direction_2": "N"
+     },
+     "iso_0": 2900,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "NE",
+      "force_2": 5,
+      "direction_2": "SO"
+     },
+     "iso_0": 2800,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    }
+   ],
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "icon": "mdi:weather-windy",
+   "friendly_name": "Chartreuse Weather"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_avalanche_risk",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "resume": "Départs spontanés : Peu probables ou rares coulées de neige humide au soleil\nDéclenchements skieurs : Peu de plaques à vent en pentes Nord à Est",
+   "commentaire": "Indice de risque faible.",
+   "departs_spontanes": "Peu probables ou rares coulées de neige humide au soleil",
+   "declenchements_skieurs": "Peu de plaques à vent en pentes Nord à Est",
+   "avis": "",
+   "date_validite": "2026-12-03T18:00:00",
+   "amendement": false,
+   "date_diffusion": "2026-12-02T15:35:00",
+   "last_update": "2026-12-02T16:00:00",
+   "zones": [
+    {
+     "valeur": "1",
+     "texte": "Faible",
+     "couleur": "#CCFF66"
+    }
+   ],
+   "pentes_dangereuses_NE": true,
+   "pentes_dangereuses_E": true,
+   "pentes_dangereuses_SE": false,
+   "pentes_dangereuses_S": false,
+   "pentes_dangereuses_SW": false,
+   "pentes_dangereuses_W": false,
+   "pentes_dangereuses_NW": false,
+   "pentes_dangereuses_N": true,
+   "pentes_commentaire": "",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert",
+   "friendly_name": "Cinto Rotondo Avalanche risk"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_avalanche_risk_forecast",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "commentaire": "Pas d'évolution. Maintien d'un risque faible.",
+   "description": "Indice de risque faible",
+   "date_prevision": "2026-12-04T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert-outline",
+   "friendly_name": "Cinto Rotondo Avalanche risk forecast"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_fresh_snow",
+  "state": "0",
+  "attributes": {
+   "state_class": "measurement",
+   "min_cm": 0,
+   "pluie_mm": 0.0,
+   "date_mesure": "2026-12-02T00:00:00",
+   "previsions": [
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    }
+   ],
+   "altitude_mesure_m": 1800,
+   "last_update": "2026-12-02T16:00:00",
+   "mesures": [
+    {
+     "date": "2026-11-29T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-11-30T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-01T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-02T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": null
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "cm",
+   "device_class": "distance",
+   "icon": "mdi:weather-snowy-heavy",
+   "friendly_name": "Cinto Rotondo Fresh snow"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_north_snow_line",
+  "state": "1600",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_nord_m": 1600,
+   "niveaux": [
+    {
+     "altitude_m": 1000,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 25
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Cinto Rotondo North snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_snow_quality",
+  "state": "Qualification de l'enneigement : l'enneigement est déficitaire pour un début décembre.",
+  "attributes": {
+   "texte_complet": "Qualification de l'enneigement : l'enneigement est déficitaire pour un début décembre.\nLimites de l'enneigement skiable : la pratique du ski est quasiment impossible, sauf dans certains couloirs.\nÉtat de la neige de surface : la neige est inégalement répartie sous l'effet du vent. Les rochers affleurent sur toutes les crêtes et en versant Ouest. Les crêtes et croupes sont râpées par le vent, dégarnies, givrées ou glacées. Par contre dans les combes et couloirs orientés Nord à Nord-Est, il existe quelques belles accumulations.",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "icon": "mdi:snowflake-variant",
+   "friendly_name": "Cinto Rotondo Snow quality"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_snowpack_stability",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "titre": "PEU DE PLAQUES EN ALTITUDE",
+   "texte": "Déclenchements provoqués : Les dernières chutes de neige ont formé des plaques, sur des couches fragiles déjà présentes. Ces plaques peu nombreuses, présentes en versants Nord à Est, commencent à se stabiliser mais peuvent être déclenchées au passage d'un skieur et engendrer des avalanches de taille moyenne dans certains couloirs chargés.\nDéparts spontanés : Sous l'effet du soleil et du redoux, de rares coulées de neige humide pourraient partir en pentes ensoleillées.\nAutres : Des surfaces glacées sont présentes sur les crêtes et en zones ombragées. Prudence sur les sols durcis par regel.",
+   "last_update": "2026-12-02T16:00:00",
+   "situations": [
+    {
+     "code": "2",
+     "type": "Neige ventée"
+    }
+   ],
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/SAT/SAT2.png",
+   "icon": "mdi:layers",
+   "friendly_name": "Cinto Rotondo Snowpack stability"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_south_snow_line",
+  "state": "1800",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_sud_m": 1800,
+   "niveaux": [
+    {
+     "altitude_m": 1000,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 20
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Cinto Rotondo South snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.cinto_rotondo_weather",
+  "state": "0",
+  "attributes": {
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "30",
+    "31",
+    "32",
+    "33",
+    "38",
+    "39",
+    "40",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "70",
+    "71",
+    "72",
+    "73",
+    "77",
+    "78",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "90",
+    "91",
+    "92",
+    "93",
+    "97",
+    "98",
+    "99"
+   ],
+   "date_echeance": "2026-12-03T06:00:00",
+   "altitude_vent_1_m": 1500,
+   "altitude_vent_2_m": 3000,
+   "commentaire": "Temps ensoleillé",
+   "echeances": [
+    {
+     "date": "2026-12-03T06:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "E",
+      "force_2": 10,
+      "direction_2": "NE"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 0,
+     "temps_sensible_texte": "Clair",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T12:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "S",
+      "force_2": 10,
+      "direction_2": "N"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 0,
+     "temps_sensible_texte": "Clair",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T18:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "SO",
+      "force_2": 20,
+      "direction_2": "N"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 0,
+     "temps_sensible_texte": "Clair",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "E",
+      "force_2": 10,
+      "direction_2": "N"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 0,
+     "temps_sensible_texte": "Clair",
+     "mer_nuages": null
+    }
+   ],
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "icon": "mdi:weather-windy",
+   "friendly_name": "Cinto Rotondo Weather"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_avalanche_risk",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "resume": "Départs spontanés : en neige humide en sud, de petite taille en général, très localement moyenne.\nDéclenchements skieurs : rares structures de plaques en nord raides au-dessus de 2500m.",
+   "commentaire": "Indice de risque faible.",
+   "departs_spontanes": "en neige humide en sud, de petite taille en général, très localement moyenne.",
+   "declenchements_skieurs": "rares structures de plaques en nord raides au-dessus de 2500m.",
+   "avis": "",
+   "date_validite": "2026-12-03T18:00:00",
+   "amendement": false,
+   "date_diffusion": "2026-12-02T14:59:00",
+   "last_update": "2026-12-02T15:00:00",
+   "zones": [
+    {
+     "valeur": "1",
+     "texte": "Faible",
+     "couleur": "#CCFF66"
+    }
+   ],
+   "pentes_dangereuses_NE": false,
+   "pentes_dangereuses_E": false,
+   "pentes_dangereuses_SE": false,
+   "pentes_dangereuses_S": false,
+   "pentes_dangereuses_SW": false,
+   "pentes_dangereuses_W": false,
+   "pentes_dangereuses_NW": false,
+   "pentes_dangereuses_N": false,
+   "pentes_commentaire": "",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert",
+   "friendly_name": "Haute-Bigorre Avalanche risk"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_avalanche_risk_forecast",
+  "state": "1",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "1",
+   "risque_max_texte": "Faible",
+   "risque_max_couleur": "#CCFF66",
+   "commentaire": "Pas dévolution du niveau de risque.",
+   "description": "Indice de risque faible",
+   "date_prevision": "2026-12-04T00:00:00",
+   "last_update": "2026-12-02T15:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/1_transparent.png",
+   "icon": "mdi:alert-outline",
+   "friendly_name": "Haute-Bigorre Avalanche risk forecast"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_fresh_snow",
+  "state": "0",
+  "attributes": {
+   "state_class": "measurement",
+   "min_cm": 0,
+   "pluie_mm": 0.0,
+   "date_mesure": "2026-12-02T00:00:00",
+   "previsions": [
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "altitude_mesure_m": 1800,
+   "last_update": "2026-12-02T15:00:00",
+   "mesures": [
+    {
+     "date": "2026-11-29T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-11-30T00:00:00",
+     "min_cm": 0,
+     "max_cm": 1,
+     "pluie_mm": 2.0
+    },
+    {
+     "date": "2026-12-01T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-02T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "cm",
+   "device_class": "distance",
+   "icon": "mdi:weather-snowy-heavy",
+   "friendly_name": "Haute-Bigorre Fresh snow"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_north_snow_line",
+  "state": "1400",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T15:00:00",
+   "limite_nord_m": 1400,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 5
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 25
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 35
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Haute-Bigorre North snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_snow_quality",
+  "state": "Enneigement : peu épais, débutant vers 1400m en versants nord, 1700m en sud.",
+  "attributes": {
+   "texte_complet": "Enneigement : peu épais, débutant vers 1400m en versants nord, 1700m en sud.\n\nQualité de la neige : manteau printanier en versants sud, humidifié sur toute l'épaisseur, jusque 2200m dans les autres versants, regelé au petit matin, s'humidifiant au soleil lentement en fin de matinée, plus rapidement l'après-midi.\nEn versants ombragés, la neige reste dure toute la journée, crêtes souvent pelées, parfois en glace, croûte fine et non portante en nord raides entre 2200 et 2500m, neige sèche mais travaillée par le vent au-dessus.",
+   "last_update": "2026-12-02T15:00:00",
+   "bulletin_expire": false,
+   "icon": "mdi:snowflake-variant",
+   "friendly_name": "Haute-Bigorre Snow quality"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_snowpack_stability",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "titre": "RARES PLAQUES MINCES EN ALTITUDE, HUMIDIFICATION PROFONDE PLUS BAS.",
+   "texte": "Déclenchements provoqués : la plupart des structures de plaques sont détruites en toutes expositions par l'humidification sous 2000 à 2200m, déstructurées et en vieille poudreuses en nord au-dessus de 2200m.\nIl reste cependant quelques plaques peu épaisses en nord raides au-dessus de 2500m près des crêtes, des cols et dans quelques combes étroites; cette mince couche densifiée par le vent, reposant sur une sous-couche dure et stable, peut aisément partir sous les skis, n'engendrant que des petites avalanches en neige rapidement pulvérulente.\n\nDéparts spontanés : pas d'activité en début de journée, puis rares départs ponctuels de petite taille en neige humide au fil de l'ensoleillement (quantités modestes en place dans les versants ensoleillés). Très localement, une plaque de fond peu épaisse est possible sur les pentes herbeuses ou les dalles rocheuses lisses, parfois mais rarement une taille moyenne selon la configuration du terrain (en partant d'une combe avec accumulation par exemple).\n\nAutres : risque de glissades en versants nord assez bien enneigés dès 1500m et en crêtes, dont la neige regelée, voire glacée, ne ramollit pas sous le soleil rasant.",
+   "last_update": "2026-12-02T15:00:00",
+   "situations": [
+    {
+     "code": "6",
+     "type": "Pas de situation avalancheuse typique prédominante"
+    }
+   ],
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/SAT/SAT6.png",
+   "icon": "mdi:layers",
+   "friendly_name": "Haute-Bigorre Snowpack stability"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_south_snow_line",
+  "state": "1700",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T15:00:00",
+   "limite_sud_m": 1700,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 0
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 10
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 25
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Haute-Bigorre South snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_bigorre_weather",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "30",
+    "31",
+    "32",
+    "33",
+    "38",
+    "39",
+    "40",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "70",
+    "71",
+    "72",
+    "73",
+    "77",
+    "78",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "90",
+    "91",
+    "92",
+    "93",
+    "97",
+    "98",
+    "99"
+   ],
+   "date_echeance": "2026-12-03T06:00:00",
+   "altitude_vent_1_m": 2000,
+   "altitude_vent_2_m": 3000,
+   "commentaire": "Temps sec, voilé en début de matinée, plus ensoleillé ensuite.",
+   "echeances": [
+    {
+     "date": "2026-12-03T06:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "Vrb",
+      "force_2": 10,
+      "direction_2": "O"
+     },
+     "iso_0": 3200,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T12:00:00",
+     "vent": {
+      "force_1": 0,
+      "direction_1": "Vrb",
+      "force_2": 10,
+      "direction_2": "SO"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T18:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "S",
+      "force_2": 10,
+      "direction_2": "NO"
+     },
+     "iso_0": 3000,
+     "pluie_neige": null,
+     "temps_sensible": 2,
+     "temps_sensible_texte": "Nuageux",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "S",
+      "force_2": 10,
+      "direction_2": "O"
+     },
+     "iso_0": 2900,
+     "pluie_neige": null,
+     "temps_sensible": 0,
+     "temps_sensible_texte": "Clair",
+     "mer_nuages": null
+    }
+   ],
+   "last_update": "2026-12-02T15:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "icon": "mdi:weather-windy",
+   "friendly_name": "Haute-Bigorre Weather"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_avalanche_risk",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "2",
+   "risque_max_texte": "Limité",
+   "risque_max_couleur": "#FFFF00",
+   "resume": "Départs spontanés : Rares glissements et reptations en terrains propices.\nDéclenchements skieurs : Encore de rares plaques ventées.",
+   "commentaire": "Au-dessus de 2000m indice de risque limité, plus bas indice faible.",
+   "departs_spontanes": "Rares glissements et reptations en terrains propices.",
+   "declenchements_skieurs": "Encore de rares plaques ventées.",
+   "avis": "",
+   "date_validite": "2026-12-03T18:00:00",
+   "amendement": false,
+   "date_diffusion": "2026-12-02T16:19:00",
+   "last_update": "2026-12-02T16:00:00",
+   "altitude_limite_m": 2000,
+   "zones": [
+    {
+     "valeur": "1",
+     "texte": "Faible",
+     "couleur": "#CCFF66",
+     "altitude": "<2000m"
+    },
+    {
+     "valeur": "2",
+     "texte": "Limité",
+     "couleur": "#FFFF00",
+     "altitude": ">2000m"
+    }
+   ],
+   "pentes_dangereuses_NE": true,
+   "pentes_dangereuses_E": true,
+   "pentes_dangereuses_SE": false,
+   "pentes_dangereuses_S": false,
+   "pentes_dangereuses_SW": false,
+   "pentes_dangereuses_W": true,
+   "pentes_dangereuses_NW": true,
+   "pentes_dangereuses_N": true,
+   "pentes_commentaire": "",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/2_transparent.png",
+   "icon": "mdi:alert",
+   "friendly_name": "Haute-Tarentaise Avalanche risk"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_avalanche_risk_forecast",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "2",
+   "risque_max_texte": "Limité",
+   "risque_max_couleur": "#FFFF00",
+   "commentaire": "Risque limité stationnaire.",
+   "description": "Indice de risque limité",
+   "date_prevision": "2026-12-04T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/2_transparent.png",
+   "icon": "mdi:alert-outline",
+   "friendly_name": "Haute-Tarentaise Avalanche risk forecast"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_fresh_snow",
+  "state": "0",
+  "attributes": {
+   "state_class": "measurement",
+   "min_cm": 0,
+   "pluie_mm": 0.0,
+   "date_mesure": "2026-12-02T00:00:00",
+   "previsions": [
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "altitude_mesure_m": 1800,
+   "last_update": "2026-12-02T16:00:00",
+   "mesures": [
+    {
+     "date": "2026-11-29T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-11-30T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-01T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-02T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "cm",
+   "device_class": "distance",
+   "icon": "mdi:weather-snowy-heavy",
+   "friendly_name": "Haute-Tarentaise Fresh snow"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_north_snow_line",
+  "state": "1300",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_nord_m": 1300,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 20
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 110
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 120
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Haute-Tarentaise North snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_snow_quality",
+  "state": "Enneigement : globalement très bon pour la saison à toutes altitudes.",
+  "attributes": {
+   "texte_complet": "Enneigement : globalement très bon pour la saison à toutes altitudes.\n\nLimite skiable : dès 1500/1600m pour trouver un enneigement faible mais continu. 1800 m pour trouver une épaisseur conséquente .\n\nQualité de la neige : neige croutée le matin jusqu'à assez haute altitude en plein sud, encore poudreuse en secteur nord.\nAu-dessus de la croute la neige va rester froide et toujours profonde dans les secteurs à l'abri du vent, plus dense et mieux portante dans les nombreux secteurs d'altitude qui ont été exposés au vent. Les crêtes et le haut de pentes sont parfois dégarnis par le vent dans les secteurs frontaliers.\nEn versants ensoleillés sud, pentes souvent croutées le matin matin qui ramollissent en journée.",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "icon": "mdi:snowflake-variant",
+   "friendly_name": "Haute-Tarentaise Snow quality"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_snowpack_stability",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "titre": "Stabilisation progressive.",
+   "texte": "Déclenchements provoqués : il subsiste de rares plaques friables en neige ventée au-dessus de 2000 m ou la limite des arbres. Ces plaques sont de moins en moins réactives, on les trouve sous des ruptures de pente et souvent loin des crêtes.. Elles occasionnent de petites (1) à moyennes (2) avalanches..\nObservables : accumulations, fissure devant les skis, neige soudainement plus dense ou dure, traces de transport par le vent.\nAu-delà de 2800 m en secteur nord, une couche fragile persistante (grains anguleux) est présente à la base du manteau neigeux. Cette couche semble désormais difficilement sollicitable par des skieurs étant donné la profondeur du manteau neigeux. Cependant, un (très) rare départ en cascade peut aller jusqu'à la grande avalanche (taille 3) avec une cassure pouvant atteindre plusieurs mètres.\n\nDéparts spontanés : rares avalanches de glissement (plaques de fonds) et reptations, généralement sous 2500 m mais parfois plus haut en sud. Elles se déclenchent sur terrain raide propice : herbe ou dalles rocheuses. Tailles 1 à 2.\n- rares petits départs ponctuels au fil du chauffage sous les rochers chauffés par le soleil dans les pentes raides (boulettes à taille 1 au maximum).\n\nAutres :\n- Les corniches sont déjà de bonnes taille et peuvent céder sous le poids d\"une personne.",
+   "last_update": "2026-12-02T16:00:00",
+   "situations": [
+    {
+     "code": "2",
+     "type": "Neige ventée"
+    },
+    {
+     "code": "3",
+     "type": "Couche fragile persistante"
+    }
+   ],
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/SAT/SAT2.png",
+   "icon": "mdi:layers",
+   "friendly_name": "Haute-Tarentaise Snowpack stability"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_south_snow_line",
+  "state": "1500",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_sud_m": 1500,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 10
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 90
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 100
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Haute-Tarentaise South snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.haute_tarentaise_weather",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "30",
+    "31",
+    "32",
+    "33",
+    "38",
+    "39",
+    "40",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "70",
+    "71",
+    "72",
+    "73",
+    "77",
+    "78",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "90",
+    "91",
+    "92",
+    "93",
+    "97",
+    "98",
+    "99"
+   ],
+   "date_echeance": "2026-12-03T06:00:00",
+   "altitude_vent_1_m": 2500,
+   "altitude_vent_2_m": 3500,
+   "commentaire": "Ciel voilé, jour blanc temporaire probable.",
+   "echeances": [
+    {
+     "date": "2026-12-03T06:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "N",
+      "force_2": 10,
+      "direction_2": "NE"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T12:00:00",
+     "vent": {
+      "force_1": 10,
+      "direction_1": "E",
+      "force_2": 15,
+      "direction_2": "SE"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T18:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "E",
+      "force_2": 15,
+      "direction_2": "SO"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "NE",
+      "force_2": 10,
+      "direction_2": "S"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    }
+   ],
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "icon": "mdi:weather-windy",
+   "friendly_name": "Haute-Tarentaise Weather"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_avalanche_risk",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "2",
+   "risque_max_texte": "Limité",
+   "risque_max_couleur": "#FFFF00",
+   "resume": "Départs spontanés : quelques plaques de fond en moyenne-montagne\nDéclenchements skieurs : quelques instabilités dans la neige froide en haute-montagne",
+   "commentaire": "Au-dessus de 1800m indice de risque limité, plus bas indice faible.",
+   "departs_spontanes": "quelques plaques de fond en moyenne-montagne",
+   "declenchements_skieurs": "quelques instabilités dans la neige froide en haute-montagne",
+   "avis": "",
+   "date_validite": "2026-12-03T18:00:00",
+   "amendement": false,
+   "date_diffusion": "2026-12-02T15:52:00",
+   "last_update": "2026-12-02T16:00:00",
+   "altitude_limite_m": 1800,
+   "zones": [
+    {
+     "valeur": "1",
+     "texte": "Faible",
+     "couleur": "#CCFF66",
+     "altitude": "<1800m"
+    },
+    {
+     "valeur": "2",
+     "texte": "Limité",
+     "couleur": "#FFFF00",
+     "altitude": ">1800m"
+    }
+   ],
+   "pentes_dangereuses_NE": true,
+   "pentes_dangereuses_E": true,
+   "pentes_dangereuses_SE": true,
+   "pentes_dangereuses_S": true,
+   "pentes_dangereuses_SW": true,
+   "pentes_dangereuses_W": true,
+   "pentes_dangereuses_NW": true,
+   "pentes_dangereuses_N": true,
+   "pentes_commentaire": "",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/2_transparent.png",
+   "icon": "mdi:alert",
+   "friendly_name": "Mont-Blanc Avalanche risk"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_avalanche_risk_forecast",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "risque_max_valeur": "2",
+   "risque_max_texte": "Limité",
+   "risque_max_couleur": "#FFFF00",
+   "commentaire": "Peu d'évolution.",
+   "description": "Indice de risque limité",
+   "date_prevision": "2026-12-04T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/RISQUE/2_transparent.png",
+   "icon": "mdi:alert-outline",
+   "friendly_name": "Mont-Blanc Avalanche risk forecast"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_fresh_snow",
+  "state": "0",
+  "attributes": {
+   "state_class": "measurement",
+   "min_cm": 0,
+   "pluie_mm": 0.0,
+   "date_mesure": "2026-12-02T00:00:00",
+   "previsions": [
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "altitude_mesure_m": 1800,
+   "last_update": "2026-12-02T16:00:00",
+   "mesures": [
+    {
+     "date": "2026-11-29T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-11-30T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-01T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-02T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-03T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "min_cm": 0,
+     "max_cm": 0,
+     "pluie_mm": 0.0
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "cm",
+   "device_class": "distance",
+   "icon": "mdi:weather-snowy-heavy",
+   "friendly_name": "Mont-Blanc Fresh snow"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_north_snow_line",
+  "state": "1400",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_nord_m": 1400,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 70
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 120
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 140
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Mont-Blanc North snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_snow_quality",
+  "state": "Enneigement : bon voire excédentaire à toutes altitudes.",
+  "attributes": {
+   "texte_complet": "Enneigement :\nbon voire excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente assez nettement au-dessus de 1600/1700 m. Grosses corniches et congères en haute montagne.\n\nQualité de la neige ce jeudi :\n- versants SE/S/SW en dessous de 2400 m : fine croûte cassante dans les pentes raides, elle se ramollit progressivement en journée. Plus haut, neige encore froide, assez dense.\n- versants W, N, E : poudreuse dense, froide. Localement tassée/portante près des crêtes qui ont subi les effets du vent de SW aux dernières perturbations.\n- au-dessus de 2800/3000 m, le vent a soufflé de SW (voire Foehn) pendant les perturbations, puis de N/NE depuis une semaine.",
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "icon": "mdi:snowflake-variant",
+   "friendly_name": "Mont-Blanc Snow quality"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_snowpack_stability",
+  "state": "2",
+  "attributes": {
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "titre": "",
+   "texte": "Départs spontanés :\n* plaques de fond : départs dans les pentes raides et lisses (pentes herbeuses, vires). Surtout orientations SE, S, W, en dessous de 2200 m. Possibles à toute heure du jour et de la nuit, mais plus nombreuses au fil de la journée. Taille 2 (moyenne).\n\nDéclenchements provoqués :\n* quelques instabilités dans la neige froide en altitude : plaques de neige froide et dense (friable ou dure possibles). Dans diverses orientations, plus probables en NW, N, NE, E, SE. Pas très nombreuses, mais sensibles au passage d'un randonneur. Généralement peu larges. Taille 1 à 2 (petite à moyenne). Ces plaques ont principalement pu être formées par les récents vents de N/NE en haute-montagne.\nObservables : fissures devant les skis, irrégularités d'épaisseurs (accumulations/ablations).\n* peu probable mais pas impossible : le déclenchement d'une plaque épaisse dans une grande pente de haute-montagne vers 3000/3500 m. La présence d'une couche fragile persistante enfouie de manière isolée dans certaines grandes pentes peut permettre une cassure épaisse (taille 3, grande). A fortiori possible dans des secteurs qui étaient plutôt en glace en octobre.",
+   "last_update": "2026-12-02T16:00:00",
+   "situations": [
+    {
+     "code": "2",
+     "type": "Neige ventée"
+    },
+    {
+     "code": "5",
+     "type": "Neige glissante"
+    }
+   ],
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "entity_picture": "/api/meteofrance_montagne/resources/SAT/SAT2.png",
+   "icon": "mdi:layers",
+   "friendly_name": "Mont-Blanc Snowpack stability"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_south_snow_line",
+  "state": "1400",
+  "attributes": {
+   "state_class": "measurement",
+   "date": "2026-12-02T00:00:00",
+   "last_update": "2026-12-02T16:00:00",
+   "limite_sud_m": 1400,
+   "niveaux": [
+    {
+     "altitude_m": 1500,
+     "enneigement_cm": 50
+    },
+    {
+     "altitude_m": 2000,
+     "enneigement_cm": 110
+    },
+    {
+     "altitude_m": 2500,
+     "enneigement_cm": 130
+    }
+   ],
+   "bulletin_expire": false,
+   "unit_of_measurement": "m",
+   "device_class": "distance",
+   "icon": "mdi:snowflake",
+   "friendly_name": "Mont-Blanc South snow line"
+  }
+ },
+ {
+  "entity_id": "sensor.mont_blanc_weather",
+  "state": "6",
+  "attributes": {
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "30",
+    "31",
+    "32",
+    "33",
+    "38",
+    "39",
+    "40",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "70",
+    "71",
+    "72",
+    "73",
+    "77",
+    "78",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "90",
+    "91",
+    "92",
+    "93",
+    "97",
+    "98",
+    "99"
+   ],
+   "date_echeance": "2026-12-03T06:00:00",
+   "altitude_vent_1_m": 2000,
+   "altitude_vent_2_m": 4000,
+   "commentaire": "Calme, sec, ensoleillé, finement voilé. A 2000 m : +1 à +5 DG.",
+   "echeances": [
+    {
+     "date": "2026-12-03T06:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "E",
+      "force_2": 10,
+      "direction_2": "E"
+     },
+     "iso_0": 3000,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T12:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "E",
+      "force_2": 5,
+      "direction_2": "S"
+     },
+     "iso_0": 3000,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-03T18:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "SE",
+      "force_2": 10,
+      "direction_2": "SE"
+     },
+     "iso_0": 3100,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    },
+    {
+     "date": "2026-12-04T00:00:00",
+     "vent": {
+      "force_1": 5,
+      "direction_1": "SE",
+      "force_2": 10,
+      "direction_2": "S"
+     },
+     "iso_0": 3200,
+     "pluie_neige": null,
+     "temps_sensible": 6,
+     "temps_sensible_texte": "Voilé",
+     "mer_nuages": null
+    }
+   ],
+   "last_update": "2026-12-02T16:00:00",
+   "bulletin_expire": false,
+   "device_class": "enum",
+   "icon": "mdi:weather-windy",
+   "friendly_name": "Mont-Blanc Weather"
+  }
+ }
+]

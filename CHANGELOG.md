@@ -37,6 +37,22 @@
   (moins de 10 cm chaque jour) : l'espace vide au-dessus des barres disparaît. La
   taille des barres ne change pas.
 
+### Intégration
+
+- Carte essayée avec les versions 3.3.2, 3.4.0 et 4.0.1 de
+  faizpuru/ha-meteofrance-montagne ; la 3.3.2 reste la version minimale.
+- **Bulletin périmé** : la carte tient aussi compte de l'attribut
+  `bulletin_expire` (4.0.1), pour qu'un appareil dont l'horloge retarde ne montre
+  pas comme valable un bulletin périmé.
+- Les états devenus des codes dans la 4.0.0 (stabilité, météo) ne changent rien à
+  l'affichage : la carte lit les attributs. La pluie (`pluie_mm`) n'est pas
+  affichée.
+
+### Corrigé
+
+- Dans les textes du bulletin, un intertitre précédé d'un tiret ou d'une puce
+  reste sur la même ligne que sa marque.
+
 ## 0.1.1 — 2026-12-01
 
 ### Corrigé

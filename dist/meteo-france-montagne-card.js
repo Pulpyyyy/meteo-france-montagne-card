@@ -1708,8 +1708,8 @@ const SISTER_SECTIONS = {
 };
 
 // The bulletin gives 6 values of fresh snow: 4 analyses, then the forecasts.
-// The integration's own split (`previsions`, its state) is not used: it counts
-// the last analysis as a forecast.
+// The integration's own split (`previsions`, its state) is not used: before
+// 3.4.0 it counts the last analysis as a forecast. Since, it is the same one.
 const FRESH_SNOW_ANALYSES = 4;
 
 // Geographic halves of a split, as the bulletin names them (O for ouest).
@@ -1771,10 +1771,11 @@ const objects = (value) =>
   (Array.isArray(value) ? value : []).filter((item) => item && typeof item === "object");
 
 // Section headings Météo-France glues to the previous sentence ("lourde.Départs
-// spontanés :"), or which the integration leaves on one line. Capitalised on
-// purpose: the same words also appear inside sentences.
+// spontanés :"), or which an integration before 3.4.0 leaves on one line.
+// Capitalised on purpose: the same words also appear inside sentences. Not after
+// the dash or the bullet which starts a line: that item is the heading.
 const HEADINGS = new RegExp(
-  "\\s*(?=(?:D[ée]parts spontan[ée]s|DEPARTS SPONTANES" +
+  "(?<!(?:^|\\n)[ \\t]*[-–•][ \\t]*)\\s*(?=(?:D[ée]parts spontan[ée]s|DEPARTS SPONTANES" +
     "|D[ée]clenchements (?:provoqu[ée]s|skieurs)" +
     "|DECLENCHEMENTS (?:PROVOQUES|SKIEURS)" +
     "|Observables|Indices de terrain|Facteur aggravant|Autres|Enneigement" +
@@ -2042,8 +2043,9 @@ const watchedEntities = (hass, id) => [
 
 /**
  * The bulletin, as the card draws it. Empty, the card says it is unavailable.
- * The integration does not tell a bulletin not published from one out of
- * season: both read as out of season.
+ * Out of season is what the integration says it is. On a day without bulletin,
+ * Météo-France keeps serving the last one: it reads as expired, from its end of
+ * validity or from `bulletin_expire` (4.0.1), whose clock is not the browser's.
  */
 const bulletinModel = (stateObj, sensorOf) => {
   const own = stateObj.attributes || {};
@@ -2066,7 +2068,9 @@ const bulletinModel = (stateObj, sensorOf) => {
   const title = cleanText(stability.titre);
   const text = cleanText(stability.texte);
   return {
-    status: new Date(validUntil) < new Date() ? "expired" : "valid",
+    status: own.bulletin_expire === true || new Date(validUntil) < new Date()
+      ? "expired"
+      : "valid",
     issued: parisInstant(own.last_update),
     valid_until: validUntil,
     amended: own.amendement === true,

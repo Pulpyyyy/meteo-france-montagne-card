@@ -212,10 +212,14 @@ def produce(integration: Path, library: Path, bulletins: Path) -> dict:
             morning = datetime.fromisoformat(written).replace(hour=8, minute=0)
             _Clock.now = morning.replace(tzinfo=timezone.utc) + timedelta(days=1)
         data = read_bulletin(content)
+        # Their coordinator with the data alone, for the methods an entity may
+        # call (`bulletin_expired` since 4.0.1).
+        holder = object.__new__(coordinator.MeteoFranceMontagneDataUpdateCoordinator)
+        holder.data = data
         sensors = {}
         for description in sensor.SENSOR_TYPES:
             entity = object.__new__(sensor.MeteoFranceMontagneSensor)
-            entity.coordinator = types.SimpleNamespace(data=data)
+            entity.coordinator = holder
             entity.entity_description = description
             value = entity.native_value
             sensors[description.translation_key] = {
