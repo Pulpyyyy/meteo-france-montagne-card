@@ -163,6 +163,12 @@
               element("small", id));
             row.append(chosen);
           }
+        } else if (field.selector.select) {
+          row.append(element("div", label, "label"));
+          for (const key of value || []) {
+            const option = field.selector.select.options.find((item) => item.value === key);
+            row.append(element("div", option?.label || key, "chosen"));
+          }
         } else {
           const input = element("input");
           input.type = "text";
