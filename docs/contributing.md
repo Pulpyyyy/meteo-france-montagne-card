@@ -9,6 +9,10 @@ integration, which is a separate project: report problems with the data there
 (see « Où signaler un problème » in the [README](../README.md)). Do not copy its
 code or its pictures into the card.
 
+Only the **latest release** of the integration is supported (4.0.1 at the time of
+card 0.2.0). Add no code or test whose only purpose is a former release. See
+[Following the releases of the integration](upstream-releases.md).
+
 ## Tests
 
 ```sh

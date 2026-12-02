@@ -5,16 +5,18 @@ The card reads the entities of
 (domain `meteofrance_montagne`). Their attributes changed in 3.0.0 and 3.1.0.
 This page tells how a new release is watched, and what to do when it comes.
 
-The versions the card is tested with are **3.3.2**, **3.4.0** and **4.0.1**,
-each with its reference in `tests/contract/reference/`. A new release is compared
-with the newest.
+Only the **latest published release** is supported: **4.0.1** at the time of card
+0.2.0. The bench is judged on that release: a failure on a former one is not a
+defect. The references and captures of former releases still in `tests/` carry no
+promise of support. A new release is compared with the newest reference of
+`tests/contract/reference/`.
 
 ## The contract bench
 
 ```bash
-python -m tests.contract                    # the latest release
-python -m tests.contract --version 3.3.2    # a given one
-python -m pytest -m contract                # the same, as a test
+python -m tests.contract                        # the latest release
+python -m tests.contract --version <version>    # a given one
+python -m pytest -m contract                    # the latest, as a test
 ```
 
 It needs Python, pytest, Node.js and the network, but no Home Assistant.
@@ -57,8 +59,7 @@ bulletin data is Météo-France's, Licence Ouverte / Open Licence 2.0 (see
 **What it does not cover**: what Home Assistant adds around their code (names,
 `entity_picture`, units, registries), their `image` entities beyond their
 translation keys, their config flow, and when the entities are unavailable.
-Only a real installation shows these. The bench loads 3.3.1 and later; 3.3.0
-and older are built differently (no `MassifData`) and end with code 2.
+Only a real installation shows these.
 
 On Windows without the `tzdata` package, Paris is taken to be at UTC+1, which
 is right for the winter bulletins of the bench.
@@ -85,9 +86,10 @@ Andorra bulletin, a `<message>`), `zones[].localisation` and
 ## The weekly workflow
 
 `.github/workflows/contract.yml` runs the bench every Monday on their latest
-release; *Actions → Upstream contract → Run workflow* runs it at any time, on a
-chosen release if need be. The report is in the summary of the run and in the
-artifact `contract-report`. It opens no issue.
+release; *Actions → Upstream contract → Run workflow* runs it at any time. Leave
+`version` empty: the latest release is the one the card is judged on. The report
+is in the summary of the run and in the artifact `contract-report`. It opens no
+issue.
 
 It runs only once the repository is published on GitHub. GitHub then tells the
 author of the schedule about a failure, as their notification settings say, and
@@ -99,8 +101,8 @@ Custom → Releases* on their repository) tells about a new version sooner.
 
 1. **Read** their release notes and the changes of the code since the supported
    version, then **run the bench** on it.
-2. **Same contract**: nothing to change in the card. To declare the version
-   tested, check it on a real Home Assistant (steps 3 and 7).
+2. **Same contract**: no code to change. The new release is now the supported
+   one: check it on a real Home Assistant (steps 3 and 7), then do step 8.
 3. **Capture the states on a test installation of Home Assistant**, in season
    (early November to mid June; out of season there is only the "no bulletin"
    state to capture):
@@ -117,27 +119,23 @@ Custom → Releases* on their repository) tells about a new version sooner.
    Take out `access_token`, replace each signed `entity_picture` of the images
    with `__SIGNED_URL_REDACTED__`, and search the files for a token before
    committing. Say the date and the versions in their `README.md`. Add the line
-   keeping their bytes to `.gitattributes`. **Keep the former folder** as long
-   as the card supports that version.
+   keeping their bytes to `.gitattributes`. A former folder is of use only while
+   a test reads it.
 5. **Adapt the reader** (`dist/meteo-france-montagne-card.js`, "Reader of the
    faizpuru/ha-meteofrance-montagne entities"):
-   - **read the new field first, and keep the old one as a fallback**: users do
-     not all update at once. Detect from the data, field by field, never from a
-     version number;
+   - read what the new release publishes. Add no fallback for a former release,
+     and detect from the data, field by field, never from a version number;
    - an attribute missing or of an unexpected type hides its block, and an
      unknown value is shown raw or as "—": never guessed;
-   - drop a fallback only when the minimum version of the card moves past it;
+   - a fallback which only serves former releases may be dropped;
    - a new visible string goes in every block of `WORDS`;
-   - make `tests/test_card_reader.py` run on both captures: the old one is the
-     test of the fallback.
+   - test the reader on the capture of the new release.
 6. **Freeze the new reference**, once the changes are understood:
    ```bash
    python -m tests.contract --version <version> --freeze
    python -m pytest
    ```
-   The bench compares with the newest file of `reference/`. Keep the former one
-   while its version is supported:
-   `python -m tests.contract --version <old> --against <old>` still checks it.
+   The bench compares with the newest file of `reference/`.
    Add the version to `VERSIONS` (and `CAPTURED`) in
    `tests/test_contract.py`, and bring
    its list of explained differences up to date. If it names an attribute the
@@ -145,4 +143,5 @@ Custom → Releases* on their repository) tells about a new version sooner.
    again.
 7. **Check on the test installation** that the card draws the new version, against the official
    bulletin of the day.
-8. Update the tested version here and in the README, and the changelog.
+8. Update the supported version here, in `contributing.md` and in both READMEs,
+   and note it in the changelog.
