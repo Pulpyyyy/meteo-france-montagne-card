@@ -5,7 +5,9 @@ The card reads the entities of
 (domain `meteofrance_montagne`). Their attributes changed in 3.0.0 and 3.1.0.
 This page tells how a new release is watched, and what to do when it comes.
 
-The only version the card is tested with is **3.3.2**.
+The versions the card is tested with are **3.3.2**, **3.4.0** and **4.0.1**,
+each with its reference in `tests/contract/reference/`. A new release is compared
+with the newest.
 
 ## The contract bench
 
@@ -55,7 +57,7 @@ bulletin data is Météo-France's, Licence Ouverte / Open Licence 2.0 (see
 **What it does not cover**: what Home Assistant adds around their code (names,
 `entity_picture`, units, registries), their `image` entities beyond their
 translation keys, their config flow, and when the entities are unavailable.
-Only a real installation shows these. The bench loads 3.3.1 and 3.3.2; 3.3.0
+Only a real installation shows these. The bench loads 3.3.1 and later; 3.3.0
 and older are built differently (no `MassifData`) and end with code 2.
 
 On Windows without the `tzdata` package, Paris is taken to be at UTC+1, which
@@ -63,10 +65,11 @@ is right for the winter bulletins of the bench.
 
 ### How it compares with a real installation
 
-On 3.3.2, `tests/test_contract.py` compares the reference with the states
-captured from a real Home Assistant (`tests/fixtures/faizpuru_3.3.2/`). The
-bulletins are of different days, so the shapes are compared, not the values.
-For the four massifs in both (Mont-Blanc, Haute-Tarentaise, Chartreuse, Cinto
+`tests/test_contract.py` compares the references of 3.3.2 and 4.0.1 with the
+states captured from a real Home Assistant (`tests/fixtures/faizpuru_3.3.2/` and
+`faizpuru_4.0.1/`). The bulletins are of different days, so the shapes are
+compared, not the values. On 4.0.1 some types of the day differ (no rain value,
+no sea of clouds): the test lists them. On 3.3.2, for the four massifs in both (Mont-Blanc, Haute-Tarentaise, Chartreuse, Cinto
 Rotondo), the shapes are the same once these are set aside:
 
 | Difference | Why |
@@ -135,7 +138,8 @@ Custom → Releases* on their repository) tells about a new version sooner.
    The bench compares with the newest file of `reference/`. Keep the former one
    while its version is supported:
    `python -m tests.contract --version <old> --against <old>` still checks it.
-   Point `tests/test_contract.py` at the new reference and capture, and bring
+   Add the version to `VERSIONS` (and `CAPTURED`) in
+   `tests/test_contract.py`, and bring
    its list of explained differences up to date. If it names an attribute the
    reader reads and no bulletin has, add a bulletin which has it, then freeze
    again.

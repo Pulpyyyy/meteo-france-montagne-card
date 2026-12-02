@@ -23,7 +23,8 @@ python -m pytest
   was skipped before trusting a green run.
 - The CI also runs the HACS validation (`hacs/action`, category `plugin`).
 - The states captured from the integration are in
-  [`tests/fixtures/faizpuru_3.3.2/`](../tests/fixtures/faizpuru_3.3.2/README.md).
+  [`tests/fixtures/faizpuru_3.3.2/`](../tests/fixtures/faizpuru_3.3.2/README.md)
+  and [`faizpuru_4.0.1/`](../tests/fixtures/faizpuru_4.0.1/README.md).
   Do not edit their values. A case the capture lacks is built from it in the
   test, which says it is synthetic. Never commit an API key or the access token
   of a picture.

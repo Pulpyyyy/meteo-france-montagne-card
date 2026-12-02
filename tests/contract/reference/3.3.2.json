@@ -8041,6 +8041,1002 @@
     }
    }
   },
+  "synthetic_expired": {
+   "risque_max": {
+    "state": "2",
+    "attributes": {
+     "risque_max_valeur": "2",
+     "risque_max_texte": "Limité",
+     "risque_max_couleur": "#FFFF00",
+     "resume": "Départs spontanés : En neige humide au soleil et à basse altitude. Quelques plaques de fond.  Déclenchements skieurs : Instabilités dans la neige poudreuse vers les crêtes.",
+     "commentaire": "Au-dessus de 1800m indice de risque limité, plus bas indice faible.",
+     "departs_spontanes": "En neige humide au soleil et à basse altitude. Quelques plaques de fond.",
+     "declenchements_skieurs": "Instabilités dans la neige poudreuse vers les crêtes.",
+     "avis": "",
+     "date_validite": "2026-11-20T18:00:00",
+     "amendement": false,
+     "date_diffusion": "2026-11-29T15:53:00",
+     "last_update": "2026-11-29T16:00:00",
+     "altitude_limite_m": 1800,
+     "zones": [
+      {
+       "valeur": "1",
+       "texte": "Faible",
+       "couleur": "#CCFF66",
+       "altitude": "<1800m"
+      },
+      {
+       "valeur": "2",
+       "texte": "Limité",
+       "couleur": "#FFFF00",
+       "altitude": ">1800m"
+      }
+     ],
+     "pentes_dangereuses_NE": true,
+     "pentes_dangereuses_E": true,
+     "pentes_dangereuses_SE": false,
+     "pentes_dangereuses_S": false,
+     "pentes_dangereuses_SW": false,
+     "pentes_dangereuses_W": true,
+     "pentes_dangereuses_NW": true,
+     "pentes_dangereuses_N": true,
+     "pentes_commentaire": "",
+     "historique": [
+      {
+       "date": "2026-11-23T00:00:00",
+       "risque_max": "4"
+      },
+      {
+       "date": "2026-11-24T00:00:00",
+       "risque_max": "3"
+      },
+      {
+       "date": "2026-11-25T00:00:00",
+       "risque_max": "3"
+      },
+      {
+       "date": "2026-11-26T00:00:00",
+       "risque_max": "3"
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "risque_max": "3"
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "risque_max": "3"
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "risque_max": "3"
+      }
+     ]
+    }
+   },
+   "risque_prevision": {
+    "state": "2",
+    "attributes": {
+     "risque_max_valeur": "2",
+     "risque_max_texte": "Limité",
+     "risque_max_couleur": "#FFFF00",
+     "commentaire": "Temps ensoleillé et vent faible. Les quelques instabilités dans la neige venté se stabilisent progressivement.",
+     "description": "Indice de risque limité",
+     "date_prevision": "2026-12-01T00:00:00",
+     "last_update": "2026-11-29T16:00:00"
+    }
+   },
+   "enneigement_nord": {
+    "state": "1400",
+    "attributes": {
+     "date": "2026-11-29T00:00:00",
+     "last_update": "2026-11-29T16:00:00",
+     "limite_nord_m": 1400,
+     "niveaux": [
+      {
+       "altitude_m": 1500,
+       "enneigement_cm": 70
+      },
+      {
+       "altitude_m": 2000,
+       "enneigement_cm": 125
+      },
+      {
+       "altitude_m": 2500,
+       "enneigement_cm": 150
+      }
+     ],
+     "historique": [
+      {
+       "date": "2026-11-23T00:00:00",
+       "limite_nord": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 100
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 150
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 180
+        }
+       ]
+      },
+      {
+       "date": "2026-11-24T00:00:00",
+       "limite_nord": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 100
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 145
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 170
+        }
+       ]
+      },
+      {
+       "date": "2026-11-25T00:00:00",
+       "limite_nord": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 90
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 140
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 160
+        }
+       ]
+      },
+      {
+       "date": "2026-11-26T00:00:00",
+       "limite_nord": 1300,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 130
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 160
+        }
+       ]
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "limite_nord": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 130
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 160
+        }
+       ]
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "limite_nord": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 125
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 150
+        }
+       ]
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "limite_nord": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 70
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 125
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 150
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "enneigement_sud": {
+    "state": "1400",
+    "attributes": {
+     "date": "2026-11-29T00:00:00",
+     "last_update": "2026-11-29T16:00:00",
+     "limite_sud_m": 1400,
+     "niveaux": [
+      {
+       "altitude_m": 1500,
+       "enneigement_cm": 60
+      },
+      {
+       "altitude_m": 2000,
+       "enneigement_cm": 120
+      },
+      {
+       "altitude_m": 2500,
+       "enneigement_cm": 140
+      }
+     ],
+     "historique": [
+      {
+       "date": "2026-11-23T00:00:00",
+       "limite_sud": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 100
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 150
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 180
+        }
+       ]
+      },
+      {
+       "date": "2026-11-24T00:00:00",
+       "limite_sud": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 100
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 145
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 170
+        }
+       ]
+      },
+      {
+       "date": "2026-11-25T00:00:00",
+       "limite_sud": 900,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 100
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 150
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 170
+        }
+       ]
+      },
+      {
+       "date": "2026-11-26T00:00:00",
+       "limite_sud": 1300,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 130
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 160
+        }
+       ]
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "limite_sud": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 130
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 160
+        }
+       ]
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "limite_sud": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 80
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 125
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 150
+        }
+       ]
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "limite_sud": 1400,
+       "niveaux": [
+        {
+         "altitude_m": 1500,
+         "enneigement_cm": 60
+        },
+        {
+         "altitude_m": 2000,
+         "enneigement_cm": 120
+        },
+        {
+         "altitude_m": 2500,
+         "enneigement_cm": 140
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "neige_fraiche": {
+    "state": "1",
+    "attributes": {
+     "min_cm": 1,
+     "date_mesure": "2026-11-28T00:00:00",
+     "previsions": [
+      {
+       "date": "2026-11-29T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      },
+      {
+       "date": "2026-11-30T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      },
+      {
+       "date": "2026-12-01T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      }
+     ],
+     "altitude_mesure_m": 1800,
+     "last_update": "2026-11-29T16:00:00",
+     "mesures": [
+      {
+       "date": "2026-11-26T00:00:00",
+       "min_cm": 3,
+       "max_cm": 4
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "min_cm": 2,
+       "max_cm": 3
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "min_cm": 1,
+       "max_cm": 1
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      },
+      {
+       "date": "2026-11-30T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      },
+      {
+       "date": "2026-12-01T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      }
+     ],
+     "historique": [
+      {
+       "date": "2026-11-24T00:00:00",
+       "min_cm": 5,
+       "max_cm": 7
+      },
+      {
+       "date": "2026-11-25T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      },
+      {
+       "date": "2026-11-26T00:00:00",
+       "min_cm": 3,
+       "max_cm": 4
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "min_cm": 2,
+       "max_cm": 3
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "min_cm": 1,
+       "max_cm": 1
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "min_cm": 0,
+       "max_cm": 0
+      }
+     ]
+    }
+   },
+   "meteo": {
+    "state": "Nuageux",
+    "attributes": {
+     "date_echeance": "2026-11-30T12:00:00",
+     "altitude_vent_1_m": 2000,
+     "altitude_vent_2_m": 4000,
+     "commentaire": "Nombreux nuages en début de journée, rapidement remplacés par le soleil. Températures à 2000 m : -3/2°C, à 4000 m : -11/-9°C.",
+     "echeances": [
+      {
+       "date": "2026-11-30T06:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "NE",
+        "force_2": 20,
+        "direction_2": "NO"
+       },
+       "iso_0": 2000,
+       "pluie_neige": null,
+       "temps_sensible": 4,
+       "temps_sensible_texte": "Couvert",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-30T12:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "NE",
+        "force_2": 30,
+        "direction_2": "N"
+       },
+       "iso_0": 2100,
+       "pluie_neige": null,
+       "temps_sensible": 2,
+       "temps_sensible_texte": "Nuageux",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-30T18:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "E",
+        "force_2": 35,
+        "direction_2": "N"
+       },
+       "iso_0": 2300,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-12-01T00:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "Vrb",
+        "force_2": 40,
+        "direction_2": "N"
+       },
+       "iso_0": 2300,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      }
+     ],
+     "echeances_historique": [
+      {
+       "date": "2026-11-23T06:00:00",
+       "vent": {
+        "force_1": 35,
+        "direction_1": "SO",
+        "force_2": 75,
+        "direction_2": "NO"
+       },
+       "iso_0": 1500,
+       "pluie_neige": 900,
+       "temps_sensible": 63,
+       "temps_sensible_texte": "Neige forte",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-23T12:00:00",
+       "vent": {
+        "force_1": 35,
+        "direction_1": "SO",
+        "force_2": 60,
+        "direction_2": "NO"
+       },
+       "iso_0": 1300,
+       "pluie_neige": 1000,
+       "temps_sensible": 61,
+       "temps_sensible_texte": "Neige faible",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-23T18:00:00",
+       "vent": {
+        "force_1": 20,
+        "direction_1": "SO",
+        "force_2": 60,
+        "direction_2": "NO"
+       },
+       "iso_0": 1500,
+       "pluie_neige": 1100,
+       "temps_sensible": 81,
+       "temps_sensible_texte": "Rares averses de neige",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-24T00:00:00",
+       "vent": {
+        "force_1": 20,
+        "direction_1": "SO",
+        "force_2": 60,
+        "direction_2": "NO"
+       },
+       "iso_0": 1700,
+       "pluie_neige": null,
+       "temps_sensible": 1,
+       "temps_sensible_texte": "Peu nuageux",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-24T06:00:00",
+       "vent": {
+        "force_1": 15,
+        "direction_1": "SO",
+        "force_2": 30,
+        "direction_2": "SO"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 6,
+       "temps_sensible_texte": "Voilé",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-24T12:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "SO",
+        "force_2": 20,
+        "direction_2": "SO"
+       },
+       "iso_0": 2200,
+       "pluie_neige": null,
+       "temps_sensible": 6,
+       "temps_sensible_texte": "Voilé",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-24T18:00:00",
+       "vent": {
+        "force_1": 15,
+        "direction_1": "SO",
+        "force_2": 25,
+        "direction_2": "SO"
+       },
+       "iso_0": 2500,
+       "pluie_neige": null,
+       "temps_sensible": 2,
+       "temps_sensible_texte": "Nuageux",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-25T00:00:00",
+       "vent": {
+        "force_1": 50,
+        "direction_1": "SO",
+        "force_2": 60,
+        "direction_2": "SO"
+       },
+       "iso_0": 2300,
+       "pluie_neige": null,
+       "temps_sensible": 4,
+       "temps_sensible_texte": "Couvert",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-25T06:00:00",
+       "vent": {
+        "force_1": 25,
+        "direction_1": "E",
+        "force_2": 50,
+        "direction_2": "E"
+       },
+       "iso_0": 2000,
+       "pluie_neige": null,
+       "temps_sensible": 4,
+       "temps_sensible_texte": "Couvert",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-25T12:00:00",
+       "vent": {
+        "force_1": 35,
+        "direction_1": "E",
+        "force_2": 55,
+        "direction_2": "SE"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 4,
+       "temps_sensible_texte": "Couvert",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-25T18:00:00",
+       "vent": {
+        "force_1": 25,
+        "direction_1": "SE",
+        "force_2": 55,
+        "direction_2": "SE"
+       },
+       "iso_0": 1700,
+       "pluie_neige": 1300,
+       "temps_sensible": 61,
+       "temps_sensible_texte": "Neige faible",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-26T00:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "SO",
+        "force_2": 35,
+        "direction_2": "SE"
+       },
+       "iso_0": 1600,
+       "pluie_neige": 1100,
+       "temps_sensible": 63,
+       "temps_sensible_texte": "Neige forte",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-26T06:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "NE",
+        "force_2": 40,
+        "direction_2": "SE"
+       },
+       "iso_0": 1800,
+       "pluie_neige": 1400,
+       "temps_sensible": 80,
+       "temps_sensible_texte": "Averses de neige",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-26T12:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "NO",
+        "force_2": 30,
+        "direction_2": "NO"
+       },
+       "iso_0": 1600,
+       "pluie_neige": 1200,
+       "temps_sensible": 61,
+       "temps_sensible_texte": "Neige faible",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-26T18:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "NO",
+        "force_2": 25,
+        "direction_2": "NO"
+       },
+       "iso_0": 1600,
+       "pluie_neige": 1200,
+       "temps_sensible": 80,
+       "temps_sensible_texte": "Averses de neige",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-27T00:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "SE",
+        "force_2": 20,
+        "direction_2": "NO"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 32,
+       "temps_sensible_texte": "Brouillard",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-27T06:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "E",
+        "force_2": 25,
+        "direction_2": "NE"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 1,
+       "temps_sensible_texte": "Peu nuageux",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-27T12:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "SE",
+        "force_2": 25,
+        "direction_2": "NO"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-27T18:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "S",
+        "force_2": 35,
+        "direction_2": "NO"
+       },
+       "iso_0": 1800,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-28T00:00:00",
+       "vent": {
+        "force_1": 15,
+        "direction_1": "NE",
+        "force_2": 45,
+        "direction_2": "NO"
+       },
+       "iso_0": 1600,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-28T06:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "N",
+        "force_2": 40,
+        "direction_2": "NO"
+       },
+       "iso_0": 1700,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-28T12:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "E",
+        "force_2": 25,
+        "direction_2": "NE"
+       },
+       "iso_0": 2600,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-28T18:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "E",
+        "force_2": 20,
+        "direction_2": "E"
+       },
+       "iso_0": 3000,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-29T00:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "E",
+        "force_2": 20,
+        "direction_2": "NE"
+       },
+       "iso_0": 3000,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-29T06:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "E",
+        "force_2": 20,
+        "direction_2": "NE"
+       },
+       "iso_0": 3000,
+       "pluie_neige": null,
+       "temps_sensible": 0,
+       "temps_sensible_texte": "Clair",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-29T12:00:00",
+       "vent": {
+        "force_1": 15,
+        "direction_1": "SO",
+        "force_2": 30,
+        "direction_2": "O"
+       },
+       "iso_0": 2900,
+       "pluie_neige": null,
+       "temps_sensible": 6,
+       "temps_sensible_texte": "Voilé",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-29T18:00:00",
+       "vent": {
+        "force_1": 10,
+        "direction_1": "O",
+        "force_2": 40,
+        "direction_2": "O"
+       },
+       "iso_0": 2700,
+       "pluie_neige": null,
+       "temps_sensible": 6,
+       "temps_sensible_texte": "Voilé",
+       "mer_nuages": null
+      },
+      {
+       "date": "2026-11-30T00:00:00",
+       "vent": {
+        "force_1": 5,
+        "direction_1": "S",
+        "force_2": 30,
+        "direction_2": "O"
+       },
+       "iso_0": 2300,
+       "pluie_neige": null,
+       "temps_sensible": 4,
+       "temps_sensible_texte": "Couvert",
+       "mer_nuages": null
+      }
+     ],
+     "last_update": "2026-11-29T16:00:00"
+    }
+   },
+   "isotherme_0": {
+    "state": "2100",
+    "attributes": {
+     "date_echeance": "2026-11-30T12:00:00"
+    }
+   },
+   "limite_pluie_neige": {
+    "state": "unknown",
+    "attributes": {
+     "date_echeance": "2026-11-30T12:00:00"
+    }
+   },
+   "mer_nuages": {
+    "state": "unknown",
+    "attributes": {
+     "date_echeance": "2026-11-30T12:00:00"
+    }
+   },
+   "vent_bas": {
+    "state": "10",
+    "attributes": {
+     "direction": "NE",
+     "altitude_m": 2000,
+     "date_echeance": "2026-11-30T12:00:00"
+    }
+   },
+   "vent_haut": {
+    "state": "30",
+    "attributes": {
+     "direction": "N",
+     "altitude_m": 4000,
+     "date_echeance": "2026-11-30T12:00:00"
+    }
+   },
+   "stabilite": {
+    "state": "Neige ventée",
+    "attributes": {
+     "titre": "Instabilités dans la neige restée froide et légère vers les crêtes",
+     "texte": "Déclenchements provoqués : * Instabilités dans la neige froide : Plaques dans la neige légère, présentes au-dessus de 1800/2000 m, plus nombreuses et plus épaisses en haute-montagne au-dessus de 3000 m et proches des crêtes et sommets. Elles se sont formées par le vent de Nord-Ouest à Nord-Est de ces derniers jours et continuent de se former au-dessus de 3000 m. Départs ponctuels ou linéaires. Taille 1 (petite) à 2 (moyenne), rarement 3 (grande). Observables : transport de neige par le vent, fissures sous les skis, irrégularités du manteau neigeux (accumulations/ablations)...  Facteur aggravant : en haute montagne, une couche fragile persistante peut être sollicitable en cas d'avalanche en cascade et engendrer une plus grande avalanche.   * De la neige humide peut couler sous les skis dans les pentes raides au soleil sous 2400 m (versants SO/S/SE). Taille 1, rarement 2.  Départs spontanés :  * Départs en neige humide, dans les pentes exposées au soleil en dessous de 2400 m. Plus nombreux au fil du réchauffement diurne. Taille 1, quelquefois 2. Egalement quelques départs en début de journée dans les versants NO/N/NE sous 1800 m, où la neige récente s'humidifie légèrement sous l'effet des nuages. Taille 1, rarement 2. * Plaques de fond : départs possibles dans les pentes raides et lisses (pentes herbeuses, dalles rocheuses). Possibles à toute heure du jour et de la nuit, mais plus nombreuses au fil de la journée.",
+     "last_update": "2026-11-29T16:00:00",
+     "situations": [
+      {
+       "code": "2",
+       "type": "Neige ventée"
+      },
+      {
+       "code": "4",
+       "type": "Neige humide"
+      }
+     ]
+    }
+   },
+   "qualite_neige": {
+    "state": "Enneigement :  Pour la saison, l’enneigement est excédentaire à toutes altitudes.",
+    "attributes": {
+     "texte_complet": "Enneigement : \nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude. \nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes. \nPrésence de grosses corniches et congères en haute montagne. \n\nQualité de la neige ce lundi :\n* En dessous de 1800 m : neige croutée dans les versants ensoleillés. La neige restée froide dans les ubacs ces derniers jours s'alourdit légèrement sous l'effet de la couverture nuageuse.\n* Entre 1800 et 2400 m  :\n  - dans les versants SE/S/SW : le matin, neige avec une fine croute non portante qui se ramollit rapidement en journée.\n  - ailleurs : la neige est restée froide et poudreuse. \n* Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
+     "last_update": "2026-11-29T16:00:00"
+    }
+   }
+  },
   "synthetic_geographic": {
    "risque_max": {
     "state": "5",

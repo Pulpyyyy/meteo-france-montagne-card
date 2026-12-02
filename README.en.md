@@ -27,7 +27,8 @@ data: Météo-France.</sub>
 
 1. **First install
    [faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne),
-   3.3.2 or later**, set it up and add a massif. It provides all the data; thanks
+   3.3.2 or later** (tried with 3.3.2, 3.4.0 and 4.0.1), set it up and add a
+   massif. It provides all the data; thanks
    to its author, [faizpuru](https://github.com/faizpuru), and its
    contributors. It needs a free Météo-France API key. **The card asks for no
    key.**
@@ -143,16 +144,22 @@ The text of the bulletin stays in French.
 
 ## Known limitations
 
-As long as the changes they need are not accepted and released in the
-integration (3.3.2):
+The first ones come from the data the integration publishes.
 
-- some line breaks of the bulletin's texts are lost;
-- "out of season" and "not published" cannot be told apart;
-- after a failed update, the last bulletin disappears.
-
-**The card itself fixes the split between observed and forecast fresh snow** (4
-observed values, then the forecasts), so the integration's own fresh snow state
-and `previsions` attribute may differ from what the card shows.
+- **Before 3.4.0** of the integration, some line breaks of the bulletin's texts
+  are lost, and its fresh snow state and `previsions` attribute count the last
+  observed day as a forecast: the card splits the measures itself (4 observed,
+  then the forecasts). Since 3.4.0 the texts keep their lines and lists, and both
+  splits agree.
+- When Météo-France has no bulletin to give, "out of season" and "not published"
+  cannot be told apart. On a day without a new bulletin, the last one is usually
+  served again: the card shows it as expired, and 4.0.1 says so too
+  (`bulletin_expire`, no value for the risk).
+- When the entities are unavailable, the card says the bulletin is unavailable.
+  According to its code, since 3.4.0 the integration keeps the last bulletin
+  until the end of its validity when an update fails.
+- Not shown: the station sensors, the "last seven days" picture and the rain
+  (`pluie_mm`) of the fresh snow sensor.
 
 ## Troubleshooting and reports
 

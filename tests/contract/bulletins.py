@@ -1,5 +1,5 @@
 """The bulletins given to the integration: the recorded ones of `fixtures/`, and
-a synthetic one for what none of them has."""
+synthetic ones for what none of them has."""
 
 from __future__ import annotations
 
@@ -22,15 +22,23 @@ SYNTHETIC_EDITS = (
     (b"<AVIS/>", b"<AVIS><![CDATA[TRES FORT RISQUE D'AVALANCHE]]></AVIS>"),
 )
 
+# The same one, its validity over by the time the integration and the card read
+# it: Météo-France serves its last bulletin again on a day without one.
+EXPIRED = "synthetic_expired"
+EXPIRED_EDITS = (
+    (b'DATEVALIDITE="2026-11-30T18:00:00"', b'DATEVALIDITE="2026-11-20T18:00:00"'),
+)
+
 
 def write_bulletins(folder: Path) -> None:
     """Every bulletin of the bench, as one XML file each in `folder`."""
     folder.mkdir(parents=True)
     for path in FIXTURES.glob("*.xml"):
         shutil.copyfile(path, folder / path.name)
-    content = (FIXTURES / SYNTHETIC_SOURCE).read_bytes()
-    for old, new in SYNTHETIC_EDITS:
-        if content.count(old) != 1:
-            raise ValueError(f"{SYNTHETIC_SOURCE}: {old!r} is not there once")
-        content = content.replace(old, new)
-    (folder / f"{SYNTHETIC}.xml").write_bytes(content)
+    for name, edits in ((SYNTHETIC, SYNTHETIC_EDITS), (EXPIRED, EXPIRED_EDITS)):
+        content = (FIXTURES / SYNTHETIC_SOURCE).read_bytes()
+        for old, new in edits:
+            if content.count(old) != 1:
+                raise ValueError(f"{SYNTHETIC_SOURCE}: {old!r} is not there once")
+            content = content.replace(old, new)
+        (folder / f"{name}.xml").write_bytes(content)

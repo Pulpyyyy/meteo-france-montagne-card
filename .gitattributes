@@ -2,3 +2,4 @@
 tests/fixtures/*.xml -text
 tests/fixtures/*.json -text
 tests/fixtures/faizpuru_3.3.2/*.json -text
+tests/fixtures/faizpuru_4.0.1/*.json -text
