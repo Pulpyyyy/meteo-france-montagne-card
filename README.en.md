@@ -8,7 +8,7 @@ it applies, dangerous slopes, avalanche problems, outlook, snow depth, fresh
 snow, mountain weather and wind. This is the short version; the
 [French README](README.md) is the complete one.
 
-Version **0.1.1** · [changelog](CHANGELOG.md) *(in French)*
+Version **0.2.0** · [changelog](CHANGELOG.md) *(in French)*
 
 > ⚠️ **This card does not replace reading the official bulletin.** Read it on
 > [meteofrance.com](https://meteofrance.com/meteo-montagne) before you go. What
@@ -106,11 +106,18 @@ to bottom, in the usual order or that of `sections_order`; the blocks are shared
 out to even the heights. The header, the banners and the summary stay on top over
 the whole width, the issue time and source at the bottom.
 
+<img src="images/card-wide.png" alt="A wide card of several massifs, in three columns under the tabs and the header" width="780">
+
+<sub>Taken in Home Assistant 2026.12 (beta), with a French profile. Bulletin
+data: Météo-France.</sub>
+
 **Sections view.** A card does not go past its section: widen the **section**.
 
-1. Edit the dashboard, then the section holding the card (its pencil).
-2. Set **Width** to two sections or more, and save. The view must allow at least
-   as many sections side by side (view setting **Max sections side by side**).
+1. Edit the dashboard, then the section holding the card: **⋮** menu of the
+   section → **Edit**.
+2. Set **Width** to two sections or more (in the 2026.12 beta: **Double** or
+   **Full width**), and save. The view must allow at least as many sections side
+   by side (view setting **Max sections side by side**).
 3. The card then fills the section. If you had set its size by hand (the
    **Layout** tab of the card), turn **Full width** on there.
 
