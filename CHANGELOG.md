@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — DATE-DE-PUBLICATION
+## 0.2.0 — 2026-12-02
 
 ### Changement incompatible
 
