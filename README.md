@@ -187,7 +187,7 @@ expand_texts: true
 
 Tout se règle sans YAML : le choix et l'ordre des massifs (la liste ne propose
 que les capteurs de risque), le titre, les images officielles, les textes
-dépliés, les sections affichées et les blocs à placer en premier. Quand aucun massif n'est trouvé, l'éditeur
+dépliés, les colonnes d'une carte large, les sections affichées et les blocs à placer en premier. Quand aucun massif n'est trouvé, l'éditeur
 dit pourquoi et donne le lien de l'intégration.
 
 <img src="images/card-editor.png" alt="L'éditeur graphique de la carte dans Home Assistant : les massifs à ordonner, les options et l'aperçu" width="780">
@@ -205,6 +205,7 @@ Météo-France.</sub>
 | `title` | nom du massif | Titre de la carte, le même pour tous les massifs ; les onglets gardent leurs noms |
 | `official_images` | `false` | Remplace les dessins par les images du bulletin que fournit l'intégration (risque, pentes, enneigement, neige fraîche, météo). Un dessin reste là où une image manque. Elles n'existent qu'en version claire |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
+| `multi_columns` | `true` | Blocs en colonnes quand la carte est large (voir ci-dessous). `false` : toujours une seule colonne |
 | `show_warning` | `true` | Avis de fort risque, dans l'en-tête |
 | `show_risk` | `true` | Pictogramme du risque, son évolution et les pentes |
 | `show_problems` | `true` | Situations avalancheuses typiques **et tendance** |
@@ -219,8 +220,47 @@ Météo-France.</sub>
 
 La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
 valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
-Dans une vue « sections », la carte prend toute la largeur par défaut, demande au
-moins neuf colonnes, et sa hauteur suit son contenu.
+Dans une vue « sections », la carte prend toute la largeur de sa section par
+défaut, demande au moins neuf colonnes, et sa hauteur suit son contenu.
+
+### Carte large : les blocs en colonnes
+
+Quand la carte est large, ses blocs se rangent en colonnes et elle est nettement
+moins haute : **deux colonnes à partir de 640 px, trois à partir de 1000 px**.
+C'est la largeur de la carte qui compte, pas celle de la fenêtre, et c'est
+automatique (`multi_columns`, activé par défaut). On lit **colonne après
+colonne**, de haut en bas, dans l'ordre habituel ou celui de `sections_order` ;
+les blocs sont répartis pour égaliser les hauteurs. L'en-tête, les bandeaux et le résumé restent en haut sur
+toute la largeur, la date d'émission et la source en bas.
+
+**Vue « sections ».** Une carte ne dépasse pas sa section : c'est la **section**
+qu'il faut élargir.
+
+1. Modifiez le tableau de bord, puis la section qui contient la carte (son
+   crayon).
+2. Réglez **Largeur** sur deux sections ou plus, puis enregistrez. La vue doit
+   permettre au moins autant de sections côte à côte (réglage de la vue
+   **Nombre maximal de sections côte à côte**).
+3. La carte occupe alors toute la section. Si vous aviez réglé sa taille à la
+   main (onglet **Mise en page** de la carte), activez-y **Pleine largeur**.
+
+Une section « large » n'a la place de l'être que si l'écran est assez grand :
+sur un téléphone ou une fenêtre étroite, Home Assistant la ramène à une section
+et la carte repasse sur une colonne.
+
+**Vue « panneau ».** Une vue de type **Panneau (carte unique)** donne toute la
+largeur de l'écran à la carte, qui passe en colonnes selon cette largeur.
+
+**Rester sur une colonne.** Avec `multi_columns: false` (dans l'éditeur,
+l'interrupteur « Plusieurs colonnes quand la carte est large »), la carte garde
+une seule colonne quelle que soit sa largeur, et dans une section élargie elle
+n'occupe que la largeur d'une section, comme avant :
+
+```yaml
+type: custom:meteo-france-montagne-card
+entity: sensor.mont_blanc_risque_avalanche
+multi_columns: false
+```
 
 ### Ordre des blocs
 

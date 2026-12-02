@@ -13,7 +13,9 @@
 
   Parameters: ?theme=dark  ?lang=en  ?case=<id, or several: id,id>
               ?case=massifs (the cards of several massifs)  ?width=<px>
+              (400 by default; ?case=wide has its own, two columns)
               ?images=1  ?editor=1 (the editor of the card)
+              ?multi_columns=0 (one column, however wide)
               ?bare=1 (cards only)  ?open=1 (drop-down list open)
               ?zoom=<n>  ?check=1 (layout check, see the end of this file)
 
@@ -197,6 +199,7 @@
   <a href="?lang=ca">Català</a>
   <a href="?lang=pt">Português</a>
   <a href="?case=massifs">Plusieurs massifs</a>
+  <a href="?case=wide">Carte large</a>
   <a href="?case=tabs&amp;editor=1">Éditeur</a>
 </nav>
 <div class="grid" id="grid"></div>
@@ -240,6 +243,7 @@
     : only.map((id) => demos.find((demo) => demo.id === id)).filter(Boolean);
   for (const demo of wanted) {
     const figure = document.createElement("figure");
+    if (demo.width && !width) figure.style.width = `${demo.width}px`;
     const caption = document.createElement("figcaption");
     caption.textContent = `${demo.id} · ${demo.title}`;
     const card = document.createElement(
@@ -259,7 +263,11 @@
         };
       }
     }
-    card.setConfig(IMAGES ? { ...demo.config, official_images: true } : demo.config);
+    card.setConfig({
+      ...demo.config,
+      ...(IMAGES ? { official_images: true } : {}),
+      ...(params.get("multi_columns") === "0" ? { multi_columns: false } : {}),
+    });
     figure.append(caption, card);
     if (EDITOR) {
       // Kept on the pictures: this form is not the one of Home Assistant.
@@ -318,7 +326,7 @@
         }
       }
       const selectors = ".weather-wrap, .weather th, .weather td, .fresh-day, .fresh-label, .chip, "
-        + ".level, footer, .trend, .rose, .alt, .dot, .picker, .option";
+        + ".level, footer, .trend, .rose, .alt, .dot, .picker, .option, .columns, .column";
       root.querySelectorAll(selectors).forEach((el) => {
         if (el.scrollWidth > el.clientWidth + 1) {
           problems.push(`${index}: ${el.className || el.tagName} overflows (${el.scrollWidth} > ${el.clientWidth}): ${el.textContent.trim().slice(0, 40)}`);
@@ -368,7 +376,7 @@
       window.layoutProblems = layoutCheck();
       const pre = document.createElement("pre");
       pre.id = "check";
-      pre.textContent = `CHECK width=${width || 400}: ${window.layoutProblems.length} problem(s)\n${
+      pre.textContent = `CHECK width=${width || "default"}: ${window.layoutProblems.length} problem(s)\n${
         window.layoutProblems.join("\n")}`;
       document.body.prepend(pre);
     }, 500);

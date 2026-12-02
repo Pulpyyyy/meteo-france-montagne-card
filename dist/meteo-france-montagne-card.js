@@ -77,6 +77,43 @@ const namedBlocks = (value) =>
 /** Every block: the named ones first, the others in the default order. */
 const blockOrder = (value) => [...new Set([...namedBlocks(value), ...BLOCKS])];
 
+// A wide card sets its blocks in columns. Their usual heights, in pixels, only
+// tell how to share them out: `snow` is its title, each of its two parts more.
+const BLOCK_HEIGHTS = {
+  risk: 170, problems: 80, activity: 75, snow: 40, weather: 290, stability: 45, quality: 45,
+};
+const SNOW_PART_HEIGHT = 180;
+// The fresh snow graph: its height, and that of its tallest bar at most.
+const FRESH_HEIGHT = 106;
+const FRESH_BAR = 84;
+// The widths of the card from which two, then three columns are drawn. 320 px
+// is the least width of a section of a "sections" view: a card in a single one
+// (500 px at most) keeps one column, one in a section two wide (672 px at
+// least) gets two.
+const TWO_COLUMNS = 640;
+const THREE_COLUMNS = 1000;
+
+/** Columns on a wide card unless `multi_columns` is false, and only false. */
+const multiColumns = (config) => config.multi_columns !== false;
+
+/**
+ * Where to cut a list of two heights or more into columns as even as possible,
+ * keeping its order: `two`, the cut of two columns, and `cuts`, those of the
+ * groups drawn (up to three), one of which is `two`.
+ */
+const columnCuts = (heights) => {
+  const tallest = (cuts) => Math.max(...[0, ...cuts].map((from, at) =>
+    heights.slice(from, cuts[at] ?? heights.length).reduce((sum, height) => sum + height, 0)));
+  const best = (list) => list.reduce((a, b) => (tallest(b) < tallest(a) ? b : a));
+  const places = heights.slice(1).map((_, index) => index + 1);
+  const [two] = best(places.map((cut) => [cut]));
+  if (places.length < 2) return { two, cuts: [two] };
+  const cuts = best(places
+    .filter((cut) => cut !== two)
+    .map((cut) => [two, cut].sort((a, b) => a - b)));
+  return { two, cuts };
+};
+
 const DEFAULTS = {
   title: "",
   // The six pictures of the bulletin replace the drawings where one exists.
@@ -310,6 +347,7 @@ const WORDS = {
       "Les images du massif fournies par l'intégration ; un dessin reste là où l'image "
       + "manque.",
     expandTexts: "Stabilité et qualité dépliées",
+    multiColumns: "Plusieurs colonnes quand la carte est large",
     blockOrder: "Blocs à placer en premier",
     blockOrderHelper:
       "Dans l'ordre choisi (glisser pour le changer) ; les autres blocs suivent. "
@@ -484,6 +522,7 @@ const WORDS = {
       "The pictures of the massif given by the integration; a drawing stays where a picture "
       + "is missing.",
     expandTexts: "Stability and quality unfolded",
+    multiColumns: "Several columns when the card is wide",
     blockOrder: "Blocks to put first",
     blockOrderHelper:
       "In the order chosen (drag to change it); the other blocks follow. "
@@ -667,6 +706,7 @@ const WORDS = {
       "Le immagini del massiccio fornite dall'integrazione; resta il disegno dove manca "
       + "l'immagine.",
     expandTexts: "Stabilità e qualità espanse",
+    multiColumns: "Più colonne quando la scheda è larga",
     blockOrder: "Blocchi da mettere per primi",
     blockOrderHelper:
       "Nell'ordine scelto (trascinare per cambiarlo); gli altri blocchi seguono. "
@@ -851,6 +891,7 @@ const WORDS = {
     officialImagesHelper:
       "Die Bilder des Massivs aus der Integration; fehlt ein Bild, bleibt die Zeichnung.",
     expandTexts: "Stabilität und Qualität aufgeklappt",
+    multiColumns: "Mehrere Spalten, wenn die Karte breit ist",
     blockOrder: "Blöcke, die zuerst kommen",
     blockOrderHelper:
       "In der gewählten Reihenfolge (zum Ändern ziehen); die übrigen Blöcke folgen. "
@@ -1036,6 +1077,7 @@ const WORDS = {
       "Las imágenes del macizo que ofrece la integración; donde falte una imagen, se "
       + "mantiene el dibujo.",
     expandTexts: "Estabilidad y calidad desplegadas",
+    multiColumns: "Varias columnas cuando la tarjeta es ancha",
     blockOrder: "Bloques que van primero",
     blockOrderHelper:
       "En el orden elegido (arrastrar para cambiarlo); los demás bloques van después. "
@@ -1220,6 +1262,7 @@ const WORDS = {
       "Les imatges del massís que ofereix la integració; on falti una imatge, es manté el "
       + "dibuix.",
     expandTexts: "Estabilitat i qualitat desplegades",
+    multiColumns: "Diverses columnes quan la targeta és ampla",
     blockOrder: "Blocs que van primer",
     blockOrderHelper:
       "En l'ordre triat (arrossegueu per canviar-lo); els altres blocs van després. "
@@ -1403,6 +1446,7 @@ const WORDS = {
       "As imagens do maciço fornecidas pela integração; onde faltar uma imagem, mantém-se o "
       + "desenho.",
     expandTexts: "Estabilidade e qualidade expandidas",
+    multiColumns: "Várias colunas quando o cartão é largo",
     blockOrder: "Blocos a colocar primeiro",
     blockOrderHelper:
       "Pela ordem escolhida (arrastar para a alterar); os outros blocos vêm a seguir. "
@@ -2329,13 +2373,16 @@ class MeteoFranceMontagneCard extends HTMLElement {
   }
 
   /**
-   * "Sections" views: full width by default, the height follows the content.
+   * "Sections" views: the whole width of the section by default, also of one
+   * several wide (`columns: 12` would keep the width of one section there), and
+   * the height follows the content. With `multi_columns: false`, 12 columns.
    * Three quarters of the narrowest section (about 230 px) is the least the
    * weather table and the six days of fresh snow are drawn in whole. With
    * `rows: "auto"` the row of tabs is counted with the rest of the content.
    */
   getGridOptions() {
-    return { columns: 12, min_columns: 9, rows: "auto" };
+    const columns = multiColumns(this._config) ? "full" : 12;
+    return { columns, min_columns: 9, rows: "auto" };
   }
 
   // ── Official pictures ───────────────────────────────────────────────────
@@ -2763,7 +2810,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
   /**
    * The blocks between the summary and the footer, in the order asked for:
    * the order of the document is the order on screen. An empty block is left
-   * out, so that its two neighbours may share a frame.
+   * out, so that its two neighbours may share a frame. Several of them are
+   * grouped for the columns of a wide card.
    */
   _movable(attrs, expired, show, t) {
     const draw = {
@@ -2789,12 +2837,55 @@ class MeteoFranceMontagneCard extends HTMLElement {
       const html = draw[key]();
       if (!html) continue;
       const frame = FRAMES[key];
+      const height = this._blockHeight(key, html);
       const last = drawn[drawn.length - 1];
-      if (frame && last?.frame === frame) last.html += html;
-      else drawn.push({ frame, html });
+      if (frame && last?.frame === frame) {
+        last.html += html;
+        last.height += height;
+      } else {
+        drawn.push({ frame, html, height });
+      }
     }
-    return drawn.map(({ frame, html }) =>
-      (frame ? `<div class="${frame}">${html}</div>` : html));
+    return this._columns(drawn.map(({ frame, html, height }) =>
+      ({ html: frame ? `<div class="${frame}">${html}</div>` : html, height })));
+  }
+
+  /**
+   * An estimate, from the configuration and what is drawn alone: a text
+   * unfolded by hand never moves a block to another column.
+   */
+  _blockHeight(key, html) {
+    let height = BLOCK_HEIGHTS[key];
+    if (key === "snow") {
+      height += SNOW_PART_HEIGHT * (html.split('class="snow-part"').length - 1);
+      // A graph of little fresh snow is lower.
+      const low = /--mfm-fresh-height:(\d+)px/.exec(html);
+      if (low) height -= FRESH_HEIGHT - Number(low[1]);
+    }
+    if (this._config.expand_texts && FRAMES[key] === "texts") {
+      // Some 55 characters a line of 19 px.
+      height += Math.ceil(html.replace(/<[^>]*>/g, "").trim().length / 55) * 19;
+    }
+    return height;
+  }
+
+  /**
+   * The blocks in two or three groups, read column after column. Without room
+   * for columns the groups have no box: the card is one column, as without
+   * them. A single block is left as it is, over the whole width, and so are all
+   * of them with `multi_columns: false`.
+   */
+  _columns(blocks) {
+    if (blocks.length < 2 || !multiColumns(this._config)) {
+      return blocks.map((block) => block.html);
+    }
+    const { two, cuts } = columnCuts(blocks.map((block) => block.height));
+    const groups = [0, ...cuts].map((from, at) =>
+      `<div class="column">${
+        blocks.slice(from, cuts[at]).map((block) => block.html).join("")}</div>`);
+    // `first-n`: how many groups two columns stack in their first one.
+    return [`<div class="columns groups-${groups.length} first-${cuts.indexOf(two) + 1}">${
+      groups.join("")}</div>`];
   }
 
   /** Tells an interface in another language that the bulletin is in French. */
@@ -3265,8 +3356,14 @@ class MeteoFranceMontagneCard extends HTMLElement {
 
     // One bar per day, up to the most expected: its label gives the range.
     const most = (day) => num(day.max) ?? num(day.min) ?? 0;
-    const scale = Math.max(10, ...days.map(most));
-    const height = (value) => Math.round((value / scale) * 84);
+    const peak = Math.max(0, ...days.map(most));
+    const scale = Math.max(10, peak);
+    const height = (value) => Math.round((value / scale) * FRESH_BAR);
+    // Under the least scale the bars keep their size, and the room above the
+    // tallest one goes.
+    const box = peak < scale
+      ? ` style="--mfm-fresh-height:${height(peak) + FRESH_HEIGHT - FRESH_BAR}px"`
+      : "";
     const amount = (day) => {
       const min = num(day.min);
       const max = num(day.max);
@@ -3305,7 +3402,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .join("");
     return `<div class="snow-part">${title}
         <div role="img" aria-label="${escapeHtml(`${name}, ${t.freshUnit}${t.colon}${spoken}`)}">
-          <div class="fresh" aria-hidden="true">${columns}</div>
+          <div class="fresh" aria-hidden="true"${box}>${columns}</div>
           <div class="fresh-days" aria-hidden="true">${labels}</div>
         </div>
         ${this._legend([["observed", t.observed], ["forecast", t.forecast]])}</div>`;
@@ -3445,8 +3542,9 @@ class MeteoFranceMontagneCard extends HTMLElement {
       :host { display: block; }
       ha-card {
         overflow: hidden;
-        /* The layout follows the card's width, not the window's. */
-        container: mfm / inline-size;
+        /* The layout follows the card's width, not the window's: "mfm" is also
+         * each column of a wide card, "mfm-whole" the card alone. */
+        container: mfm mfm-whole / inline-size;
         display: flex; flex-direction: column;
         color: var(--primary-text-color);
         /* The neutrals come from the theme, the accents from the mockup. */
@@ -3607,13 +3705,19 @@ class MeteoFranceMontagneCard extends HTMLElement {
       }
       .warning svg { flex: none; }
 
+      /* The groups of the columns of a wide card have no box on a narrower one. */
+      .columns, .column { display: contents; }
+
       .where { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
       /* Moved below another block, it takes the separator the others carry,
-       * and an outlook which comes first there needs none of its own. */
-      :is(section, .activity, .texts, .where) + .where {
+       * and an outlook which comes first there needs none of its own. The
+       * block above may be the last one of the previous group. */
+      :is(section, .activity, .texts, .where) + .where,
+      .column + .column > .where:first-child {
         border-top: 1px solid var(--mfm-line); padding-top: 14px;
       }
-      :is(section, .activity, .texts, .where) + .where > .outlook:first-child {
+      :is(section, .activity, .texts, .where) + .where > .outlook:first-child,
+      .column + .column > .where:first-child > .outlook:first-child {
         border-top: 0; padding-top: 0;
       }
       .figures {
@@ -3726,9 +3830,12 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .bar-south { background: var(--mfm-south); border-radius: 0 3px 3px 0; }
       .limit { font-size: 12px; color: var(--mfm-muted); }
 
-      .fresh { display: flex; gap: 8px; align-items: flex-end; height: 106px; }
+      .fresh {
+        display: flex; gap: 8px; align-items: flex-end;
+        height: var(--mfm-fresh-height, ${FRESH_HEIGHT}px);
+      }
       .fresh-col {
-        flex: 1; min-width: 0; height: 106px;
+        flex: 1; min-width: 0; height: 100%;
         display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
       }
       .fresh-label {
@@ -3810,6 +3917,64 @@ class MeteoFranceMontagneCard extends HTMLElement {
       footer {
         padding: 10px 16px; font-size: 12px; color: var(--mfm-muted);
         background: var(--mfm-soft); border-top: 1px solid var(--mfm-line);
+      }
+
+      /* A wide card (a section several wide, a panel view): the blocks in
+       * columns, read one column after the other, between the summary and the
+       * footer. Each column is a container of its own: a narrow one is drawn as
+       * a narrow card is. */
+      @container mfm-whole (min-width: ${TWO_COLUMNS}px) {
+        .columns {
+          display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-rows: auto 1fr; border-top: 1px solid var(--mfm-line);
+        }
+        .columns > .column {
+          display: flex; flex-direction: column; min-width: 0;
+          container: mfm / inline-size;
+        }
+        /* One line above all the columns: none above the first block of each. */
+        .columns > .column > :is(section, .activity, .texts, .where):first-child {
+          border-top: 0;
+        }
+        .columns > .column > :is(section, .activity, .where):first-child { padding-top: 14px; }
+        .columns > .column > .where:first-child > .outlook:first-child {
+          border-top: 0; padding-top: 0;
+        }
+
+        /* Two groups side by side. */
+        .columns.groups-2 > .column:nth-child(1) { grid-area: 1 / 1 / 3 / 2; }
+        .columns.groups-2 > .column:nth-child(2) {
+          grid-area: 1 / 2 / 3 / 3; border-left: 1px solid var(--mfm-line);
+        }
+        /* Three groups: two of them stacked, beside the third. */
+        .columns.first-1.groups-3 > .column:nth-child(1) {
+          grid-area: 1 / 1 / 3 / 2; border-right: 1px solid var(--mfm-line);
+        }
+        .columns.first-1.groups-3 > .column:nth-child(2) { grid-area: 1 / 2; }
+        .columns.first-1.groups-3 > .column:nth-child(3) {
+          grid-area: 2 / 2; border-top: 1px solid var(--mfm-line);
+        }
+        .columns.first-2.groups-3 > .column:nth-child(1) { grid-area: 1 / 1; }
+        .columns.first-2.groups-3 > .column:nth-child(2) {
+          grid-area: 2 / 1; border-top: 1px solid var(--mfm-line);
+        }
+        .columns.first-2.groups-3 > .column:nth-child(3) {
+          grid-area: 1 / 2 / 3 / 3; border-left: 1px solid var(--mfm-line);
+        }
+      }
+
+      /* The class twice: above the rules of two columns. */
+      @container mfm-whole (min-width: ${THREE_COLUMNS}px) {
+        .columns.groups-3.groups-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto;
+        }
+        .columns.groups-3.groups-3 > .column:nth-child(1) { grid-area: 1 / 1; border: 0; }
+        .columns.groups-3.groups-3 > .column:nth-child(2) {
+          grid-area: 1 / 2; border: 0; border-left: 1px solid var(--mfm-line);
+        }
+        .columns.groups-3.groups-3 > .column:nth-child(3) {
+          grid-area: 1 / 3; border: 0; border-left: 1px solid var(--mfm-line);
+        }
       }
 
       /* A narrow card (a column of a "sections" view, a phone): the weather
@@ -3924,6 +4089,7 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
       { name: "title", selector: { text: {} } },
       { name: "official_images", selector: { boolean: {} } },
       { name: "expand_texts", selector: { boolean: {} } },
+      { name: "multi_columns", selector: { boolean: {} } },
       {
         type: "expandable",
         name: "",
@@ -3964,6 +4130,7 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     return {
       ...config,
       entities: massifIds(this._config),
+      multi_columns: multiColumns(config),
       ...(order === undefined ? {} : { sections_order: namedBlocks(order) }),
     };
   }
@@ -3972,6 +4139,8 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
     this._config = { ...this._data(), ...value };
     // No block chosen: the default order, with nothing left in the YAML.
     if (!this._config.sections_order?.length) delete this._config.sections_order;
+    // On by default: only `false` is written.
+    if (multiColumns(this._config)) delete this._config.multi_columns;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -3998,6 +4167,7 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
           title: t.title,
           official_images: t.officialImages,
           expand_texts: t.expandTexts,
+          multi_columns: t.multiColumns,
           sections_order: t.blockOrder,
         }[schema.name] || schema.name
       );

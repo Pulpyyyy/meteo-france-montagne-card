@@ -4,6 +4,15 @@
 
 ### Ajouté
 
+- **Carte large en colonnes** : à partir de 640 px de large, les blocs se rangent
+  sur deux colonnes, et sur trois à partir de 1000 px ; la carte est nettement
+  moins haute. On lit colonne après colonne, dans l'ordre habituel ou celui de
+  `sections_order` ; l'en-tête, les bandeaux, le résumé et le pied restent sur
+  toute la largeur. Les blocs masqués ou absents ne laissent pas de colonne vide.
+  En dessous de 640 px, la disposition ne change pas. Dans une vue « sections »,
+  élargissez la section (réglage « Largeur ») ; une vue « panneau » convient
+  aussi. La nouvelle option `multi_columns` (`true` par défaut, interrupteur dans
+  l'éditeur) permet de garder une seule colonne avec `false`.
 - **Ordre des blocs** : la nouvelle option `sections_order` choisit les blocs à
   placer en premier, par exemple `sections_order: [snow, weather]` pour commencer
   par la neige et la météo. Clés : `risk`, `problems`, `activity`, `snow`,
@@ -12,7 +21,20 @@
   le bandeau « Bulletin périmé », la ligne des données manquantes et le résumé du
   bulletin restent toujours en haut ; la date d'émission et la source, en bas.
   L'éditeur graphique permet de choisir et d'ordonner les blocs. Sans l'option,
-  la carte ne change pas.
+  l'ordre ne change pas.
+
+### Modifié
+
+- **Largeur dans une section élargie** : la carte demande désormais la pleine
+  largeur de sa section (`columns: "full"` au lieu de 12). Sur une section d'une
+  seule largeur, rien ne change. Dans une section déjà élargie, où elle
+  n'occupait que la largeur d'une section, elle prend désormais toute la place.
+  Une taille réglée à la main dans l'onglet « Mise en page » de la carte est
+  conservée. Avec `multi_columns: false`, la carte demande 12 colonnes comme
+  avant.
+- **Graphique de neige fraîche moins haut** quand il tombe peu ou pas de neige
+  (moins de 10 cm chaque jour) : l'espace vide au-dessus des barres disparaît. La
+  taille des barres ne change pas.
 
 ## 0.1.1 — 2026-12-01
 
