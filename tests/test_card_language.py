@@ -167,7 +167,8 @@ def test_the_console_tells_the_version_the_documents_announce() -> None:
     (message,) = run_card("logs")
     assert f"MÉTÉO-FRANCE-MONTAGNE-CARD {version} " in message
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert re.search(r"^## (\S+)", changelog, re.MULTILINE)[1] == version
+    # Changes not released yet may stand above, under a heading without a number.
+    assert re.search(r"^## (\d\S*)", changelog, re.MULTILINE)[1] == version
     for name in ("README.md", "README.en.md"):
         text = (root / name).read_text(encoding="utf-8")
         assert f"Version **{version}**" in text, name

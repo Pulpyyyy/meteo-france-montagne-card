@@ -187,7 +187,7 @@ expand_texts: true
 
 Tout se règle sans YAML : le choix et l'ordre des massifs (la liste ne propose
 que les capteurs de risque), le titre, les images officielles, les textes
-dépliés et les sections affichées. Quand aucun massif n'est trouvé, l'éditeur
+dépliés, les sections affichées et les blocs à placer en premier. Quand aucun massif n'est trouvé, l'éditeur
 dit pourquoi et donne le lien de l'intégration.
 
 <img src="images/card-editor.png" alt="L'éditeur graphique de la carte dans Home Assistant : les massifs à ordonner, les options et l'aperçu" width="780">
@@ -215,11 +215,46 @@ Météo-France.</sub>
 | `show_stability` | `true` | Stabilité du manteau neigeux **et résumé du bulletin** sous l'en-tête |
 | `show_quality` | `true` | Qualité de la neige |
 | `show_footer` | `true` | Date d'émission et source |
+| `sections_order` | ordre de la carte | Les blocs à placer en premier, dans l'ordre voulu (voir ci-dessous) |
 
 La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
 valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
 Dans une vue « sections », la carte prend toute la largeur par défaut, demande au
 moins neuf colonnes, et sa hauteur suit son contenu.
+
+### Ordre des blocs
+
+Pour voir d'abord la neige et la météo, sans rien masquer :
+
+```yaml
+type: custom:meteo-france-montagne-card
+entity: sensor.mont_blanc_risque_avalanche
+sections_order: [snow, weather]
+```
+
+| Clé | Bloc |
+|---|---|
+| `risk` | Pictogramme du risque, son évolution et les pentes |
+| `problems` | Situations avalancheuses typiques et tendance |
+| `activity` | Activité avalancheuse |
+| `snow` | Neige : enneigement et neige fraîche, qui restent ensemble |
+| `weather` | Météo |
+| `stability` | Stabilité du manteau neigeux (le texte replié) |
+| `quality` | Qualité de la neige |
+
+Les blocs cités viennent en premier, dans l'ordre donné ; les autres suivent
+dans l'ordre habituel, celui du tableau. Une clé inconnue ou répétée est
+ignorée, tout comme une valeur qui n'est pas une liste. `sections_order` ne
+masque rien : seules les options `show_…` le font.
+
+**Le niveau et les alertes ne se déplacent pas.** L'en-tête (massif, jour,
+mention « Hors des pistes balisées et ouvertes », niveau, « max. », pastille
+« Rectifié », avis de fort risque), le bandeau « Bulletin périmé », la ligne
+« Certaines données manquent » et le résumé du bulletin restent en haut ; la
+date d'émission et la source, en bas.
+
+Dans l'éditeur graphique, ajoutez les blocs à placer en premier et faites-les
+glisser pour les ordonner.
 
 > Si vous republiez les données, la Licence Ouverte demande d'en indiquer la
 > source **et** la date de dernière mise à jour. Le pied de carte porte les

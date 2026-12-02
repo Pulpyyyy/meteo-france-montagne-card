@@ -72,9 +72,28 @@ entities:
 `entity` takes a single massif. Other options: `title`, `official_images`,
 `expand_texts`, and `show_warning`, `show_risk`, `show_problems`,
 `show_activity`, `show_snow_cover`, `show_fresh_snow`, `show_weather`,
-`show_stability`, `show_quality`, `show_footer` (see the
+`show_stability`, `show_quality`, `show_footer`, and `sections_order` (see the
 [table, in French](README.md#options)). Several massifs show as tabs, or as a
 drop-down list beyond six massifs or on a narrow card.
+
+| Option | Default | Role |
+|---|---|---|
+| `sections_order` | order of the card | The blocks to put first, in the order wanted: `risk`, `problems` (and outlook), `activity`, `snow` (depth and fresh snow, kept together), `weather`, `stability`, `quality` |
+
+To see the snow and the weather first, without hiding anything:
+
+```yaml
+type: custom:meteo-france-montagne-card
+entity: sensor.mont_blanc_avalanche_risk
+sections_order: [snow, weather]
+```
+
+The blocks not named follow in the usual order, the one listed above. Unknown or
+repeated keys are ignored, as is a value which is not a list, and nothing is
+hidden: only the `show_…` options do that. The header (with the danger level and
+the high danger warning), the "outdated bulletin" banner, the missing data line
+and the summary of the bulletin always stay at the top; the issue time and
+source at the bottom. The visual editor orders the blocks too.
 
 The card speaks French, English, Italian, German, Spanish, Catalan and
 Portuguese, following the language of the user's profile, and English otherwise.

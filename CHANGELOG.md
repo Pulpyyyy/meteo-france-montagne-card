@@ -1,5 +1,19 @@
 # Changelog
 
+## À venir
+
+### Ajouté
+
+- **Ordre des blocs** : la nouvelle option `sections_order` choisit les blocs à
+  placer en premier, par exemple `sections_order: [snow, weather]` pour commencer
+  par la neige et la météo. Clés : `risk`, `problems`, `activity`, `snow`,
+  `weather`, `stability`, `quality`. Les blocs non cités suivent dans l'ordre
+  habituel et l'option ne masque rien. L'en-tête (niveau et avis de fort risque),
+  le bandeau « Bulletin périmé », la ligne des données manquantes et le résumé du
+  bulletin restent toujours en haut ; la date d'émission et la source, en bas.
+  L'éditeur graphique permet de choisir et d'ordonner les blocs. Sans l'option,
+  la carte ne change pas.
+
 ## 0.1.1 — 2026-12-01
 
 ### Corrigé

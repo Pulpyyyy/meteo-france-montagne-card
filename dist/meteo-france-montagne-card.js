@@ -63,6 +63,20 @@ const SECTIONS = [
   "footer",
 ];
 
+// The blocks `sections_order` moves, in the default order. The header, the
+// alerts and the summary of the bulletin always stay above them, the footer
+// below: the detail of the danger may go down, never its level nor a warning.
+const BLOCKS = ["risk", "problems", "activity", "snow", "weather", "stability", "quality"];
+// Blocks which share one frame when they follow each other.
+const FRAMES = { risk: "where", problems: "where", stability: "texts", quality: "texts" };
+
+/** The blocks a `sections_order` names: unknown keys and repeats left out. */
+const namedBlocks = (value) =>
+  [...new Set(Array.isArray(value) ? value.filter((key) => BLOCKS.includes(key)) : [])];
+
+/** Every block: the named ones first, the others in the default order. */
+const blockOrder = (value) => [...new Set([...namedBlocks(value), ...BLOCKS])];
+
 const DEFAULTS = {
   title: "",
   // The six pictures of the bulletin replace the drawings where one exists.
@@ -296,6 +310,10 @@ const WORDS = {
       "Les images du massif fournies par l'intégration ; un dessin reste là où l'image "
       + "manque.",
     expandTexts: "Stabilité et qualité dépliées",
+    blockOrder: "Blocs à placer en premier",
+    blockOrderHelper:
+      "Dans l'ordre choisi (glisser pour le changer) ; les autres blocs suivent. "
+      + "L'en-tête et les alertes restent en haut, l'émission et la source en bas.",
     sectionsLegend: "Sections affichées",
     sectionNames: {
       warning: "Avis de fort risque",
@@ -466,6 +484,10 @@ const WORDS = {
       "The pictures of the massif given by the integration; a drawing stays where a picture "
       + "is missing.",
     expandTexts: "Stability and quality unfolded",
+    blockOrder: "Blocks to put first",
+    blockOrderHelper:
+      "In the order chosen (drag to change it); the other blocks follow. "
+      + "The header and the alerts stay at the top, the issue time and source at the bottom.",
     sectionsLegend: "Sections shown",
     sectionNames: {
       warning: "Danger warning",
@@ -645,6 +667,10 @@ const WORDS = {
       "Le immagini del massiccio fornite dall'integrazione; resta il disegno dove manca "
       + "l'immagine.",
     expandTexts: "Stabilità e qualità espanse",
+    blockOrder: "Blocchi da mettere per primi",
+    blockOrderHelper:
+      "Nell'ordine scelto (trascinare per cambiarlo); gli altri blocchi seguono. "
+      + "L'intestazione e gli avvisi restano in alto, l'emissione e la fonte in basso.",
     sectionsLegend: "Sezioni mostrate",
     sectionNames: {
       warning: "Avviso di pericolo",
@@ -825,6 +851,10 @@ const WORDS = {
     officialImagesHelper:
       "Die Bilder des Massivs aus der Integration; fehlt ein Bild, bleibt die Zeichnung.",
     expandTexts: "Stabilität und Qualität aufgeklappt",
+    blockOrder: "Blöcke, die zuerst kommen",
+    blockOrderHelper:
+      "In der gewählten Reihenfolge (zum Ändern ziehen); die übrigen Blöcke folgen. "
+      + "Kopfzeile und Warnungen bleiben oben, Ausgabezeit und Quelle unten.",
     sectionsLegend: "Angezeigte Abschnitte",
     sectionNames: {
       warning: "Gefahrenwarnung",
@@ -1006,6 +1036,10 @@ const WORDS = {
       "Las imágenes del macizo que ofrece la integración; donde falte una imagen, se "
       + "mantiene el dibujo.",
     expandTexts: "Estabilidad y calidad desplegadas",
+    blockOrder: "Bloques que van primero",
+    blockOrderHelper:
+      "En el orden elegido (arrastrar para cambiarlo); los demás bloques van después. "
+      + "La cabecera y los avisos quedan arriba; la emisión y la fuente, abajo.",
     sectionsLegend: "Secciones mostradas",
     sectionNames: {
       warning: "Aviso de peligro",
@@ -1186,6 +1220,10 @@ const WORDS = {
       "Les imatges del massís que ofereix la integració; on falti una imatge, es manté el "
       + "dibuix.",
     expandTexts: "Estabilitat i qualitat desplegades",
+    blockOrder: "Blocs que van primer",
+    blockOrderHelper:
+      "En l'ordre triat (arrossegueu per canviar-lo); els altres blocs van després. "
+      + "La capçalera i els avisos queden a dalt; l'emissió i la font, a baix.",
     sectionsLegend: "Seccions mostrades",
     sectionNames: {
       warning: "Avís de perill",
@@ -1365,6 +1403,10 @@ const WORDS = {
       "As imagens do maciço fornecidas pela integração; onde faltar uma imagem, mantém-se o "
       + "desenho.",
     expandTexts: "Estabilidade e qualidade expandidas",
+    blockOrder: "Blocos a colocar primeiro",
+    blockOrderHelper:
+      "Pela ordem escolhida (arrastar para a alterar); os outros blocos vêm a seguir. "
+      + "O cabeçalho e os avisos ficam em cima; a emissão e a fonte, em baixo.",
     sectionsLegend: "Secções apresentadas",
     sectionNames: {
       warning: "Aviso de perigo",
@@ -2708,26 +2750,7 @@ class MeteoFranceMontagneCard extends HTMLElement {
     // The title of the stability text is the bulletin's own summary.
     if (show("stability")) blocks.push(this._headline(attrs.stability?.title));
     const noteAt = blocks.length;
-    const where = [];
-    if (show("risk")) where.push(this._figures(attrs, t));
-    if (show("problems")) {
-      where.push(this._problems(attrs, t), this._outlook(attrs, expired, t));
-    }
-    if (where.join("")) blocks.push(`<div class="where">${where.join("")}</div>`);
-    if (show("activity")) blocks.push(this._activity(attrs.activity, t));
-    blocks.push(this._snow(
-      show("snow_cover") ? this._snowCover(attrs.snow_cover, t) : "",
-      show("fresh_snow") ? this._freshSnow(attrs.fresh_snow, t) : "",
-      t,
-    ));
-    if (show("weather")) blocks.push(this._weather(attrs.weather, t));
-    const texts = [];
-    if (show("stability")) texts.push(this._stability(attrs.stability, t));
-    if (show("quality")) {
-      texts.push(this._fold(
-        "quality", t.quality, attrs.quality ? french("p", lines(attrs.quality)) : ""));
-    }
-    if (texts.join("")) blocks.push(`<div class="texts">${texts.join("")}</div>`);
+    blocks.push(...this._movable(attrs, expired, show, t));
     if (show("footer")) blocks.push(this._footer(attrs, t));
     // Once, under the headline, and only with a French text on the card.
     // Quotes are escaped in every text: only the card writes this attribute.
@@ -2735,6 +2758,43 @@ class MeteoFranceMontagneCard extends HTMLElement {
       blocks.splice(noteAt, 0, this._frenchNote(t));
     }
     return blocks.join("");
+  }
+
+  /**
+   * The blocks between the summary and the footer, in the order asked for:
+   * the order of the document is the order on screen. An empty block is left
+   * out, so that its two neighbours may share a frame.
+   */
+  _movable(attrs, expired, show, t) {
+    const draw = {
+      risk: () => (show("risk") ? this._figures(attrs, t) : ""),
+      problems: () => (show("problems")
+        ? this._problems(attrs, t) + this._outlook(attrs, expired, t)
+        : ""),
+      activity: () => (show("activity") ? this._activity(attrs.activity, t) : ""),
+      snow: () => this._snow(
+        show("snow_cover") ? this._snowCover(attrs.snow_cover, t) : "",
+        show("fresh_snow") ? this._freshSnow(attrs.fresh_snow, t) : "",
+        t,
+      ),
+      weather: () => (show("weather") ? this._weather(attrs.weather, t) : ""),
+      stability: () => (show("stability") ? this._stability(attrs.stability, t) : ""),
+      quality: () => (show("quality")
+        ? this._fold(
+          "quality", t.quality, attrs.quality ? french("p", lines(attrs.quality)) : "")
+        : ""),
+    };
+    const drawn = [];
+    for (const key of blockOrder(this._config.sections_order)) {
+      const html = draw[key]();
+      if (!html) continue;
+      const frame = FRAMES[key];
+      const last = drawn[drawn.length - 1];
+      if (frame && last?.frame === frame) last.html += html;
+      else drawn.push({ frame, html });
+    }
+    return drawn.map(({ frame, html }) =>
+      (frame ? `<div class="${frame}">${html}</div>` : html));
   }
 
   /** Tells an interface in another language that the bulletin is in French. */
@@ -3548,6 +3608,14 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .warning svg { flex: none; }
 
       .where { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+      /* Moved below another block, it takes the separator the others carry,
+       * and an outlook which comes first there needs none of its own. */
+      :is(section, .activity, .texts, .where) + .where {
+        border-top: 1px solid var(--mfm-line); padding-top: 14px;
+      }
+      :is(section, .activity, .texts, .where) + .where > .outlook:first-child {
+        border-top: 0; padding-top: 0;
+      }
       .figures {
         display: flex; gap: 12px; align-items: center;
         background: var(--mfm-soft); border-radius: 10px; padding: 12px;
@@ -3871,17 +3939,39 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
           },
         ],
       },
+      {
+        name: "sections_order",
+        selector: {
+          select: {
+            multiple: true,
+            reorder: true,
+            options: BLOCKS.map((value) => ({
+              value,
+              label: value === "snow" ? t.snow : t.sectionNames[value],
+            })),
+          },
+        },
+      },
     ];
   }
 
-  /** The form only knows the list: a lone `entity` is written back in it. */
+  /**
+   * The form only knows the list: a lone `entity` is written back in it. It is
+   * only given the blocks the card knows.
+   */
   _data() {
-    const { entity, ...config } = this._config;
-    return { ...config, entities: massifIds(this._config) };
+    const { entity, sections_order: order, ...config } = this._config;
+    return {
+      ...config,
+      entities: massifIds(this._config),
+      ...(order === undefined ? {} : { sections_order: namedBlocks(order) }),
+    };
   }
 
   _changed(value) {
     this._config = { ...this._data(), ...value };
+    // No block chosen: the default order, with nothing left in the YAML.
+    if (!this._config.sections_order?.length) delete this._config.sections_order;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -3908,11 +3998,16 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
           title: t.title,
           official_images: t.officialImages,
           expand_texts: t.expandTexts,
+          sections_order: t.blockOrder,
         }[schema.name] || schema.name
       );
     };
     this._form.computeHelper = (schema) =>
-      ({ entities: t.entitiesHelper, official_images: t.officialImagesHelper })[schema.name];
+      ({
+        entities: t.entitiesHelper,
+        official_images: t.officialImagesHelper,
+        sections_order: t.blockOrderHelper,
+      })[schema.name];
     this._found = this._massifsFound(this._hass);
     const none = !riskSensors(this._hass).length;
     this._alert.hidden = !none;

@@ -391,6 +391,7 @@ def cases() -> list[dict[str, Any]]:
             drizzle(),
         ),
         demo("long-labels", SYNTHETIC + "libellés les plus longs", long_labels()),
+        snow_first(),
         demo(
             "expired",
             "Haute-Bigorre — états capturés, lus deux jours plus tard : périmé",
@@ -422,6 +423,20 @@ def cases() -> list[dict[str, Any]]:
         ),
         absent,
     ]
+
+
+def snow_first() -> dict[str, Any]:
+    """The snow and the weather above the detail of the danger."""
+    massif = Massif("mont_blanc")
+    return demo(
+        "snow-first",
+        "Mont-Blanc — états capturés, neige et météo en premier",
+        massif,
+        config={
+            "entity": massif.entity_id(RISK),
+            "sections_order": ["snow", "weather"],
+        },
+    )
 
 
 def groups() -> list[dict[str, Any]]:
