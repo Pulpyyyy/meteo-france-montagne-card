@@ -434,15 +434,15 @@ def cases() -> list[dict[str, Any]]:
 
 
 def snow_first() -> dict[str, Any]:
-    """The snow and the weather above the detail of the danger."""
+    """The snow and the weather first, some blocks left out."""
     massif = Massif("mont_blanc")
     return demo(
         "snow-first",
-        "Mont-Blanc — états capturés, neige et météo en premier",
+        "Mont-Blanc — états capturés, neige et météo en premier, blocs masqués",
         massif,
         config={
             "entity": massif.entity_id(RISK),
-            "sections_order": ["snow", "weather"],
+            "sections": ["snow", "weather", "risk", "problems"],
         },
     )
 

@@ -71,31 +71,42 @@ entities:
 ```
 
 `entity` takes a single massif. Other options: `title`, `official_images`,
-`expand_texts`, and `show_warning`, `show_risk`, `show_problems`,
-`show_activity`, `show_snow_cover`, `show_fresh_snow`, `show_weather`,
-`show_stability`, `show_quality`, `show_footer`, and `sections_order` (see the
+`expand_texts`, and those below (see also the
 [table, in French](README.md#options)). Several massifs show as tabs, or as a
 drop-down list beyond six massifs or on a narrow card.
 
 | Option | Default | Role |
 |---|---|---|
 | `multi_columns` | `true` | Blocks in columns when the card is wide (see below). `false`: always one column |
-| `sections_order` | order of the card | The blocks to put first, in the order wanted: `risk`, `problems` (and outlook), `activity`, `snow` (depth and fresh snow, kept together), `weather`, `stability`, `quality` |
+| `sections` | every block | The blocks shown, in the order wanted; a block not listed is hidden: `risk`, `problems` (and outlook), `activity`, `snow` (depth and fresh snow, kept together), `weather`, `stability` (and the summary of the bulletin), `quality` |
+| `show_warning` | `true` | High danger warning, in the header |
+| `show_snow_cover` | `true` | Snow depth, in the snow block |
+| `show_fresh_snow` | `true` | Fresh snow, in the snow block |
+| `show_footer` | `true` | Issue time and source |
 
-To see the snow and the weather first, without hiding anything:
+To see the snow, the weather and the danger only, in that order:
 
 ```yaml
 type: custom:meteo-france-montagne-card
 entity: sensor.mont_blanc_avalanche_risk
-sections_order: [snow, weather]
+sections: [snow, weather, risk]
 ```
 
-The blocks not named follow in the usual order, the one listed above. Unknown or
-repeated keys are ignored, as is a value which is not a list, and nothing is
-hidden: only the `show_…` options do that. The header (with the danger level and
-the high danger warning), the "outdated bulletin" banner, the missing data line
-and the summary of the bulletin always stay at the top; the issue time and
-source at the bottom. The visual editor orders the blocks too.
+Without the option every block is shown, in the order listed above. With it,
+what is not listed is hidden, and **leaving `stability` out also hides the
+summary of the bulletin**. An empty list shows no block at all. Unknown or
+repeated keys are ignored, as is a value which is not a list (every block is
+then shown). The header (with the danger level and the high danger warning), the
+"outdated bulletin" banner and the missing data line never move nor go with the
+list; the issue time and source stay at the bottom.
+
+In the visual editor, the "Blocks shown" field is filled in beforehand: drag to
+order, **×** to hide, **Add** to bring back.
+
+> **Coming from 0.1.x**: `show_risk`, `show_problems`, `show_activity`,
+> `show_weather`, `show_stability` and `show_quality` are gone and no longer
+> read. A block you hid with them **shows again**: remove it from the list of
+> blocks shown.
 
 ### Wide card: the blocks in columns
 
@@ -103,7 +114,7 @@ A wide card sets its blocks in columns, and is much shorter: **two columns from
 640 px, three from 1000 px**. The width of the card counts, not that of the
 window. This is automatic
 (`multi_columns`, on by default). Read **one column after the other**, top
-to bottom, in the usual order or that of `sections_order`; the blocks are shared
+to bottom, in the usual order or that of `sections`; the blocks are shared
 out to even the heights. The header, the banners and the summary stay on top over
 the whole width, the issue time and source at the bottom.
 
