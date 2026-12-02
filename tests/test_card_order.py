@@ -134,11 +134,11 @@ def test_every_order_moves_the_blocks_and_nothing_else() -> None:
     plain, *drawn = draw("risk-4", [{}, *({"sections_order": o} for o in orders)])
 
     def pieces(html: str) -> list[str]:
-        """The tags and texts of a card, frames left out."""
-        html = re.sub(r'<div class="(where|texts)">|</div>', "", html)
+        """The tags and texts of a card, frames and columns left out."""
+        html = re.sub(r'<div class="(where|texts|columns?)[^"]*">|</div>', "", html)
         return sorted(part.strip() for part in re.split(r"(?=<)", html) if part.strip())
 
-    top = plain[: plain.index('<div class="where">')]
+    top = plain[: plain.index('<div class="columns ')]
     footer = plain[plain.index("<footer>"):]
     for order, html in zip(orders, drawn):
         assert found(html) == order

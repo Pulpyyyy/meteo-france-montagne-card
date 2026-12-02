@@ -78,6 +78,7 @@ drop-down list beyond six massifs or on a narrow card.
 
 | Option | Default | Role |
 |---|---|---|
+| `multi_columns` | `true` | Blocks in columns when the card is wide (see below). `false`: always one column |
 | `sections_order` | order of the card | The blocks to put first, in the order wanted: `risk`, `problems` (and outlook), `activity`, `snow` (depth and fresh snow, kept together), `weather`, `stability`, `quality` |
 
 To see the snow and the weather first, without hiding anything:
@@ -94,6 +95,40 @@ hidden: only the `show_…` options do that. The header (with the danger level a
 the high danger warning), the "outdated bulletin" banner, the missing data line
 and the summary of the bulletin always stay at the top; the issue time and
 source at the bottom. The visual editor orders the blocks too.
+
+### Wide card: the blocks in columns
+
+A wide card sets its blocks in columns, and is much shorter: **two columns from
+640 px, three from 1000 px**. The width of the card counts, not that of the
+window. This is automatic
+(`multi_columns`, on by default). Read **one column after the other**, top
+to bottom, in the usual order or that of `sections_order`; the blocks are shared
+out to even the heights. The header, the banners and the summary stay on top over
+the whole width, the issue time and source at the bottom.
+
+**Sections view.** A card does not go past its section: widen the **section**.
+
+1. Edit the dashboard, then the section holding the card (its pencil).
+2. Set **Width** to two sections or more, and save. The view must allow at least
+   as many sections side by side (view setting **Max sections side by side**).
+3. The card then fills the section. If you had set its size by hand (the
+   **Layout** tab of the card), turn **Full width** on there.
+
+A section is only as wide as the screen allows: on a phone or in a narrow window,
+Home Assistant brings it back to one section and the card to one column.
+
+**Panel view.** A view of type **Panel (single card)** gives the card the whole
+width of the screen, and it draws columns according to that width.
+
+**Keeping one column.** With `multi_columns: false` (in the editor, the switch
+"Several columns when the card is wide"), the card keeps one column however wide
+it is, and in a widened section it takes the width of one section only, as before:
+
+```yaml
+type: custom:meteo-france-montagne-card
+entity: sensor.mont_blanc_avalanche_risk
+multi_columns: false
+```
 
 The card speaks French, English, Italian, German, Spanish, Catalan and
 Portuguese, following the language of the user's profile, and English otherwise.

@@ -89,7 +89,8 @@ def test_the_page_uses_the_reader_of_the_card() -> None:
     [
         ("mont-blanc", "valid"), ("haute-tarentaise", "valid"),
         ("chartreuse", "valid"), ("cinto-rotondo", "valid"),
-        ("haute-bigorre", "valid"), ("snow-first", "valid"), ("risk-4", "valid"), ("risk-5", "valid"),
+        ("haute-bigorre", "valid"), ("snow-first", "valid"), ("wide", "valid"),
+        ("risk-4", "valid"), ("risk-5", "valid"),
         ("problems", "valid"), ("drizzle", "valid"), ("long-labels", "valid"),
         ("missing-data", "valid"), ("expired", "valid"),
         ("off-season", "off_season"), ("not-published", "off_season"),

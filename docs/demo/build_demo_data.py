@@ -233,8 +233,10 @@ def demo(
     *massifs: Massif,
     now: str = MORNING,
     config: dict[str, Any] | None = None,
+    width: int | None = None,
 ) -> dict[str, Any]:
-    """One card of the page: `key` is its name in `?case=`."""
+    """One card of the page: `key` is its name in `?case=`, `width` that of a
+    card which is not drawn at the width of the page."""
     ids = [massif.entity_id(RISK) for massif in massifs]
     return {
         "id": key,
@@ -243,7 +245,7 @@ def demo(
         "config": config
         or ({"entity": ids[0]} if len(ids) == 1 else {"entities": ids}),
         "hass": hass_of(*massifs),
-    }
+    } | ({"width": width} if width else {})
 
 
 # ── Synthetic massifs ────────────────────────────────────────────────────────
@@ -392,6 +394,12 @@ def cases() -> list[dict[str, Any]]:
         ),
         demo("long-labels", SYNTHETIC + "libellés les plus longs", long_labels()),
         snow_first(),
+        demo(
+            "wide",
+            "Mont-Blanc — états capturés, carte large : blocs en colonnes",
+            Massif("mont_blanc"),
+            width=900,
+        ),
         demo(
             "expired",
             "Haute-Bigorre — états capturés, lus deux jours plus tard : périmé",

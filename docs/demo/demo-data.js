@@ -4783,6 +4783,443 @@ window.DEMO_CASES = [
   }
  },
  {
+  "id": "wide",
+  "title": "Mont-Blanc — états capturés, carte large : blocs en colonnes",
+  "now": "2026-12-01T09:00:00+01:00",
+  "config": {
+   "entity": "sensor.mont_blanc_avalanche_risk"
+  },
+  "hass": {
+   "states": {
+    "image.mont_blanc_fresh_snow_chart": {
+     "entity_id": "image.mont_blanc_fresh_snow_chart",
+     "state": "2026-11-30T15:00:00+00:00",
+     "attributes": {
+      "friendly_name": "Mont-Blanc Fresh snow chart"
+     }
+    },
+    "image.mont_blanc_risk_map": {
+     "entity_id": "image.mont_blanc_risk_map",
+     "state": "2026-11-30T15:00:00+00:00",
+     "attributes": {
+      "friendly_name": "Mont-Blanc Risk map"
+     }
+    },
+    "image.mont_blanc_slope_rose": {
+     "entity_id": "image.mont_blanc_slope_rose",
+     "state": "2026-11-30T15:00:00+00:00",
+     "attributes": {
+      "friendly_name": "Mont-Blanc Slope rose"
+     }
+    },
+    "image.mont_blanc_snow_cover_map": {
+     "entity_id": "image.mont_blanc_snow_cover_map",
+     "state": "2026-11-30T15:00:00+00:00",
+     "attributes": {
+      "friendly_name": "Mont-Blanc Snow cover map"
+     }
+    },
+    "image.mont_blanc_weather_overview": {
+     "entity_id": "image.mont_blanc_weather_overview",
+     "state": "2026-11-30T15:00:00+00:00",
+     "attributes": {
+      "friendly_name": "Mont-Blanc Weather overview"
+     }
+    },
+    "sensor.mont_blanc_avalanche_risk": {
+     "entity_id": "sensor.mont_blanc_avalanche_risk",
+     "state": "2",
+     "attributes": {
+      "options": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "risque_max_valeur": "2",
+      "risque_max_texte": "Limité",
+      "risque_max_couleur": "#FFFF00",
+      "resume": "Départs spontanés : Plaques de fond en toutes orientations et neige humide au soleil.  Déclenchements skieurs : Instabilités dans la neige légère proche des crêtes.",
+      "commentaire": "Au-dessus de 1800m indice de risque limité, plus bas indice faible.",
+      "departs_spontanes": "Plaques de fond en toutes orientations et neige humide au soleil.",
+      "declenchements_skieurs": "Instabilités dans la neige légère proche des crêtes.",
+      "avis": "",
+      "date_validite": "2026-12-01T18:00:00",
+      "amendement": false,
+      "date_diffusion": "2026-11-30T16:02:00",
+      "last_update": "2026-11-30T16:00:00",
+      "altitude_limite_m": 1800,
+      "zones": [
+       {
+        "valeur": "1",
+        "texte": "Faible",
+        "couleur": "#CCFF66",
+        "altitude": "<1800m"
+       },
+       {
+        "valeur": "2",
+        "texte": "Limité",
+        "couleur": "#FFFF00",
+        "altitude": ">1800m"
+       }
+      ],
+      "pentes_dangereuses_NE": true,
+      "pentes_dangereuses_E": true,
+      "pentes_dangereuses_SE": false,
+      "pentes_dangereuses_S": false,
+      "pentes_dangereuses_SW": false,
+      "pentes_dangereuses_W": true,
+      "pentes_dangereuses_NW": true,
+      "pentes_dangereuses_N": true,
+      "pentes_commentaire": "",
+      "device_class": "enum",
+      "icon": "mdi:alert",
+      "friendly_name": "Mont-Blanc Avalanche risk"
+     }
+    },
+    "sensor.mont_blanc_avalanche_risk_forecast": {
+     "entity_id": "sensor.mont_blanc_avalanche_risk_forecast",
+     "state": "2",
+     "attributes": {
+      "options": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "risque_max_valeur": "2",
+      "risque_max_texte": "Limité",
+      "risque_max_couleur": "#FFFF00",
+      "commentaire": "Temps ensoleillé et vent faible. Les quelques instabilités dans la neige venté se stabilisent progressivement.",
+      "description": "Indice de risque limité",
+      "date_prevision": "2026-12-02T00:00:00",
+      "last_update": "2026-11-30T16:00:00",
+      "device_class": "enum",
+      "icon": "mdi:alert-outline",
+      "friendly_name": "Mont-Blanc Avalanche risk forecast"
+     }
+    },
+    "sensor.mont_blanc_fresh_snow": {
+     "entity_id": "sensor.mont_blanc_fresh_snow",
+     "state": "0",
+     "attributes": {
+      "state_class": "measurement",
+      "min_cm": 0,
+      "date_mesure": "2026-11-29T00:00:00",
+      "previsions": [
+       {
+        "date": "2026-11-30T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       },
+       {
+        "date": "2026-12-01T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       },
+       {
+        "date": "2026-12-02T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       }
+      ],
+      "altitude_mesure_m": 1800,
+      "last_update": "2026-11-30T16:00:00",
+      "mesures": [
+       {
+        "date": "2026-11-27T00:00:00",
+        "min_cm": 2,
+        "max_cm": 3
+       },
+       {
+        "date": "2026-11-28T00:00:00",
+        "min_cm": 1,
+        "max_cm": 1
+       },
+       {
+        "date": "2026-11-29T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       },
+       {
+        "date": "2026-11-30T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       },
+       {
+        "date": "2026-12-01T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       },
+       {
+        "date": "2026-12-02T00:00:00",
+        "min_cm": 0,
+        "max_cm": 0
+       }
+      ],
+      "unit_of_measurement": "cm",
+      "device_class": "distance",
+      "icon": "mdi:weather-snowy-heavy",
+      "friendly_name": "Mont-Blanc Fresh snow"
+     }
+    },
+    "sensor.mont_blanc_north_snow_line": {
+     "entity_id": "sensor.mont_blanc_north_snow_line",
+     "state": "1400",
+     "attributes": {
+      "state_class": "measurement",
+      "date": "2026-11-30T00:00:00",
+      "last_update": "2026-11-30T16:00:00",
+      "limite_nord_m": 1400,
+      "niveaux": [
+       {
+        "altitude_m": 1500,
+        "enneigement_cm": 70
+       },
+       {
+        "altitude_m": 2000,
+        "enneigement_cm": 125
+       },
+       {
+        "altitude_m": 2500,
+        "enneigement_cm": 150
+       }
+      ],
+      "unit_of_measurement": "m",
+      "device_class": "distance",
+      "icon": "mdi:snowflake",
+      "friendly_name": "Mont-Blanc North snow line"
+     }
+    },
+    "sensor.mont_blanc_snow_quality": {
+     "entity_id": "sensor.mont_blanc_snow_quality",
+     "state": "Enneigement :  Pour la saison, l’enneigement est excédentaire à toutes altitudes.",
+     "attributes": {
+      "texte_complet": "Enneigement : \nPour la saison, l’enneigement est excédentaire à toutes altitudes. On peut chausser les skis au-dessus de 1300 m. L'épaisseur de neige augmente rapidement avec l'altitude. \nLes crêtes peuvent être décapées avec le fort vent des derniers épisodes. \nPrésence de grosses corniches et congères en haute montagne. \n\nQualité de la neige ce mardi :\n* En dessous de 2400 m  :\n  - dans les versants SE/S/SW : le matin, neige avec une croute non portante qui se ramollit progressivement en journée.\n  - ailleurs : la neige se tasse petit à petit, elle reste le plus souvent froide et légère.\n* Au-dessus de 2400 m : neige froide en tous versants. Celle-ci se tasse progressivement, plus rapidement dans les versants ensoleillés. Vers les crêtes/arêtes, la neige est plus dense, travaillée par le vent, cartonnée proche des plus hauts sommets.",
+      "last_update": "2026-11-30T16:00:00",
+      "icon": "mdi:snowflake-variant",
+      "friendly_name": "Mont-Blanc Snow quality"
+     }
+    },
+    "sensor.mont_blanc_snowpack_stability": {
+     "entity_id": "sensor.mont_blanc_snowpack_stability",
+     "state": "Neige ventée",
+     "attributes": {
+      "titre": "Instabilités dans la neige restée froide et légère vers les crêtes",
+      "texte": "Déclenchements provoqués : * Instabilités dans la neige froide : Plaques dans la neige légère, présentes au-dessus de 1800/2000 m, plus nombreuses et plus épaisses en haute-montagne au-dessus de 3000 m et proches des crêtes et sommets. Elles se sont formées par le vent de Nord-Ouest à Nord-Est de ces derniers jours et continuent de se former au-dessus de 3000 m. Départs ponctuels ou linéaires. Taille 1 (petite) à 2 (moyenne), rarement 3 (grande). Observables : transport de neige par le vent, fissures sous les skis, irrégularités du manteau neigeux (accumulations/ablations)...  Facteur aggravant : en haute montagne, une couche fragile persistante peut être sollicitable en cas d'avalanche en cascade et engendrer une plus grande avalanche.  * De la neige humide peut couler sous les skis dans les pentes raides au soleil sous 2400 m (versants SO/S/SE). Taille 1, rarement 2.  Départs spontanés : * Plaques de fond : départs possibles dans les pentes raides et lisses (pentes herbeuses, dalles rocheuses). Possibles à toute heure du jour et de la nuit, mais plus nombreuses au fil de la journée. * Quelques départs en neige humide, dans les pentes exposées au soleil en dessous de 2400 m. Plus nombreux au fil du réchauffement diurne. Taille 1, rarement 2.",
+      "last_update": "2026-11-30T16:00:00",
+      "situations": [
+       {
+        "code": "2",
+        "type": "Neige ventée"
+       },
+       {
+        "code": "5",
+        "type": "Neige glissante"
+       }
+      ],
+      "icon": "mdi:layers",
+      "friendly_name": "Mont-Blanc Snowpack stability"
+     }
+    },
+    "sensor.mont_blanc_south_snow_line": {
+     "entity_id": "sensor.mont_blanc_south_snow_line",
+     "state": "1400",
+     "attributes": {
+      "state_class": "measurement",
+      "date": "2026-11-30T00:00:00",
+      "last_update": "2026-11-30T16:00:00",
+      "limite_sud_m": 1400,
+      "niveaux": [
+       {
+        "altitude_m": 1500,
+        "enneigement_cm": 60
+       },
+       {
+        "altitude_m": 2000,
+        "enneigement_cm": 120
+       },
+       {
+        "altitude_m": 2500,
+        "enneigement_cm": 140
+       }
+      ],
+      "unit_of_measurement": "m",
+      "device_class": "distance",
+      "icon": "mdi:snowflake",
+      "friendly_name": "Mont-Blanc South snow line"
+     }
+    },
+    "sensor.mont_blanc_weather": {
+     "entity_id": "sensor.mont_blanc_weather",
+     "state": "Clair",
+     "attributes": {
+      "date_echeance": "2026-12-01T18:00:00",
+      "altitude_vent_1_m": 2000,
+      "altitude_vent_2_m": 4000,
+      "commentaire": "Ensoleillé. Températures à 2000 m : -3/3°C, à 4000 m : -11/-8°C.",
+      "echeances": [
+       {
+        "date": "2026-12-01T06:00:00",
+        "vent": {
+         "force_1": 5,
+         "direction_1": "Vrb",
+         "force_2": 40,
+         "direction_2": "N"
+        },
+        "iso_0": 2500,
+        "pluie_neige": null,
+        "temps_sensible": 0,
+        "temps_sensible_texte": "Clair",
+        "mer_nuages": null
+       },
+       {
+        "date": "2026-12-01T12:00:00",
+        "vent": {
+         "force_1": 5,
+         "direction_1": "Vrb",
+         "force_2": 40,
+         "direction_2": "N"
+        },
+        "iso_0": 2500,
+        "pluie_neige": null,
+        "temps_sensible": 0,
+        "temps_sensible_texte": "Clair",
+        "mer_nuages": null
+       },
+       {
+        "date": "2026-12-01T18:00:00",
+        "vent": {
+         "force_1": 5,
+         "direction_1": "Vrb",
+         "force_2": 40,
+         "direction_2": "N"
+        },
+        "iso_0": 2500,
+        "pluie_neige": null,
+        "temps_sensible": 0,
+        "temps_sensible_texte": "Clair",
+        "mer_nuages": null
+       },
+       {
+        "date": "2026-12-02T00:00:00",
+        "vent": {
+         "force_1": 5,
+         "direction_1": "Vrb",
+         "force_2": 20,
+         "direction_2": "E"
+        },
+        "iso_0": 2600,
+        "pluie_neige": null,
+        "temps_sensible": 0,
+        "temps_sensible_texte": "Clair",
+        "mer_nuages": null
+       }
+      ],
+      "last_update": "2026-11-30T16:00:00",
+      "icon": "mdi:weather-windy",
+      "friendly_name": "Mont-Blanc Weather"
+     }
+    }
+   },
+   "entities": {
+    "image.mont_blanc_fresh_snow_chart": {
+     "entity_id": "image.mont_blanc_fresh_snow_chart",
+     "platform": "meteofrance_montagne",
+     "translation_key": "graphe_neige_fraiche",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "image.mont_blanc_risk_map": {
+     "entity_id": "image.mont_blanc_risk_map",
+     "platform": "meteofrance_montagne",
+     "translation_key": "montagne_risques",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "image.mont_blanc_slope_rose": {
+     "entity_id": "image.mont_blanc_slope_rose",
+     "platform": "meteofrance_montagne",
+     "translation_key": "rose_pentes",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "image.mont_blanc_snow_cover_map": {
+     "entity_id": "image.mont_blanc_snow_cover_map",
+     "platform": "meteofrance_montagne",
+     "translation_key": "montagne_enneigement",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "image.mont_blanc_weather_overview": {
+     "entity_id": "image.mont_blanc_weather_overview",
+     "platform": "meteofrance_montagne",
+     "translation_key": "apercu_meteo",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_avalanche_risk": {
+     "entity_id": "sensor.mont_blanc_avalanche_risk",
+     "platform": "meteofrance_montagne",
+     "translation_key": "risque_max",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_avalanche_risk_forecast": {
+     "entity_id": "sensor.mont_blanc_avalanche_risk_forecast",
+     "platform": "meteofrance_montagne",
+     "translation_key": "risque_prevision",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_fresh_snow": {
+     "entity_id": "sensor.mont_blanc_fresh_snow",
+     "platform": "meteofrance_montagne",
+     "translation_key": "neige_fraiche",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_north_snow_line": {
+     "entity_id": "sensor.mont_blanc_north_snow_line",
+     "platform": "meteofrance_montagne",
+     "translation_key": "enneigement_nord",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_snow_quality": {
+     "entity_id": "sensor.mont_blanc_snow_quality",
+     "platform": "meteofrance_montagne",
+     "translation_key": "qualite_neige",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_snowpack_stability": {
+     "entity_id": "sensor.mont_blanc_snowpack_stability",
+     "platform": "meteofrance_montagne",
+     "translation_key": "stabilite",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_south_snow_line": {
+     "entity_id": "sensor.mont_blanc_south_snow_line",
+     "platform": "meteofrance_montagne",
+     "translation_key": "enneigement_sud",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    },
+    "sensor.mont_blanc_weather": {
+     "entity_id": "sensor.mont_blanc_weather",
+     "platform": "meteofrance_montagne",
+     "translation_key": "meteo",
+     "device_id": "15e8ffbec6d4c6ef632c12ee4c66115e"
+    }
+   },
+   "devices": {
+    "15e8ffbec6d4c6ef632c12ee4c66115e": {
+     "id": "15e8ffbec6d4c6ef632c12ee4c66115e",
+     "name": "Mont-Blanc",
+     "name_by_user": null
+    }
+   },
+   "config": {
+    "components": [
+     "meteofrance_montagne"
+    ]
+   }
+  },
+  "width": 900
+ },
+ {
   "id": "expired",
   "title": "Haute-Bigorre — états capturés, lus deux jours plus tard : périmé",
   "now": "2026-12-03T09:00:00+01:00",
