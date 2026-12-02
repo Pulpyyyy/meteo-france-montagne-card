@@ -56,8 +56,8 @@
 
 ### Intégration
 
-- Carte essayée avec les versions 3.3.2, 3.4.0 et 4.0.1 de
-  faizpuru/ha-meteofrance-montagne ; la 3.3.2 reste la version minimale.
+- La carte demande la dernière version de faizpuru/ha-meteofrance-montagne,
+  4.0.1 à la date de la 0.2.0 : c'est la seule prise en charge.
 - **Bulletin périmé** : la carte tient aussi compte de l'attribut
   `bulletin_expire` (4.0.1), pour qu'un appareil dont l'horloge retarde ne montre
   pas comme valable un bulletin périmé.

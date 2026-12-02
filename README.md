@@ -23,9 +23,9 @@ Version **0.2.0** · [journal des changements](CHANGELOG.md)
 
 **Installez d'abord
 [faizpuru/ha-meteofrance-montagne](https://github.com/faizpuru/ha-meteofrance-montagne),
-version 3.3.2 ou plus récente** (carte essayée avec les 3.3.2, 3.4.0 et
-4.0.1). C'est elle qui interroge Météo-France et crée
-les entités que la carte affiche. Merci à son auteur,
+dans sa dernière version.** C'est la seule prise en charge : à la sortie de la
+carte 0.2.0, il s'agit de la **4.0.1**. C'est elle qui interroge Météo-France et
+crée les entités que la carte affiche. Merci à son auteur,
 [faizpuru](https://github.com/faizpuru), et à ses contributeurs.
 
 1. Installez l'intégration en suivant
@@ -334,7 +334,7 @@ dans la liste, Entrée choisit et Échap referme.
   qu'une partie du massif, ou de la journée, n'est pas au niveau affiché. Un clic
   sur l'en-tête ouvre la fiche du capteur.
 - **Bulletin périmé** : dès la fin de sa validité, ou quand l'intégration le
-  signale (`bulletin_expire`, 4.0.1), un bandeau le dit, le niveau et les
+  signale (`bulletin_expire`), un bandeau le dit, le niveau et les
   pictogrammes passent en gris, et la tendance comme l'avis de fort risque sont
   masqués.
 - **Résumé du bulletin**, sous l'en-tête.
@@ -380,34 +380,24 @@ Pour corriger ou ajouter une traduction :
 
 Les premières viennent des données que publie l'intégration.
 
-- **Une partie des retours à la ligne est perdue** (avant la 3.4.0) dans le texte
-  de stabilité, les textes d'activité avalancheuse et les commentaires du risque
-  et de la tendance. La carte rétablit les puces et les intertitres qu'elle
-  reconnaît ; d'autres paragraphes restent collés. Depuis la 3.4.0, les textes
-  arrivent avec leurs lignes et leurs listes.
-- **Neige fraîche** (avant la 3.4.0) : des six valeurs du bulletin, les quatre
-  premières sont observées, mais l'intégration compte la quatrième parmi les
-  prévisions. La carte découpe elle-même la liste brute des mesures : l'état et
-  l'attribut `previsions` du capteur peuvent alors différer de ce qu'elle montre.
-  Depuis la 3.4.0, les deux découpages s'accordent.
 - **« Hors saison » et « non publié »** : quand Météo-France n'a aucun bulletin à
   donner, l'intégration signale les deux de la même façon, et la carte affiche
   une phrase qui couvre les deux cas, suivie du message de Météo-France quand il
   y en a un. Un jour sans nouvelle publication, c'est en général le dernier
-  bulletin qui reste servi : la carte le montre périmé, et la 4.0.1 le signale
-  aussi (`bulletin_expire`, risque sans valeur).
+  bulletin qui reste servi : la carte le montre périmé, et l'intégration le
+  signale aussi (`bulletin_expire`, risque sans valeur).
 - **Échec de mise à jour** : quand les entités deviennent indisponibles, la carte
   affiche « Bulletin indisponible pour le moment » ; elle ne garde pas de copie
-  dans le navigateur. D'après son code, l'intégration garde depuis la 3.4.0 le
-  dernier bulletin jusqu'à la fin de sa validité.
+  dans le navigateur. D'après son code, l'intégration garde le dernier bulletin
+  jusqu'à la fin de sa validité.
 
 Autres limites :
 
 - Le découpage géographique du risque, son évolution en cours de journée, un
   bulletin rectifié, les niveaux 3 à 5 et l'absence de bulletin hors saison ne
   figuraient pas dans les données enregistrées de l'intégration, pas plus qu'un
-  bulletin périmé tel que la 4.0.1 le publie. Les tests les couvrent avec des cas
-  construits.
+  bulletin périmé tel que l'intégration le publie. Les tests les couvrent avec
+  des cas construits.
 - Ne sont pas affichés : les capteurs des stations, l'image « Sept derniers
   jours » et la pluie (`pluie_mm`) du capteur de neige fraîche.
 - Les situations avalancheuses typiques sont écrites en toutes lettres, sans
@@ -415,7 +405,7 @@ Autres limites :
 - Les images officielles sont des images toutes faites, en version claire
   seulement : les corrections et les traductions de la carte ne s'y appliquent
   pas.
-- Une version de l'intégration plus récente que 4.0.1 peut changer la forme de
+- Une version de l'intégration publiée après la carte peut changer la forme de
   ses données. Un bloc de la carte peut alors disparaître ou afficher « — » :
   signalez-le.
 
@@ -430,8 +420,9 @@ plus, la carte le dit :
 
 ### La carte demande l'intégration, ou ne trouve aucun massif
 
-- Vérifiez que l'intégration est installée en version **3.3.2 ou plus récente**,
-  configurée, et qu'au moins un massif est ajouté.
+- Vérifiez que l'intégration est installée dans sa **dernière version** (4.0.1
+  à la sortie de la carte 0.2.0), configurée, et qu'au moins un massif est
+  ajouté.
 - « Choisissez le capteur de risque d'avalanche… » : la configuration désigne une
   autre entité. Choisissez le massif dans l'éditeur.
 - « Entité introuvable » : le capteur de risque a été renommé, désactivé ou
@@ -475,8 +466,7 @@ qu'avec `official_images`.
   [la carte](https://github.com/Pulpyyyy/meteo-france-montagne-card/issues).
 
 Pour trancher, comparez avec les attributs de l'entité dans **Outils de
-développement → États** (avant la 3.4.0, la neige fraîche fait exception, voir
-[plus haut](#limites-connues)). N'envoyez jamais votre clé d'API.
+développement → États**. N'envoyez jamais votre clé d'API.
 
 ---
 
