@@ -8,7 +8,7 @@ d'estimation du risque d'avalanche (BERA) de Météo-France, massif par massif
 situations avalancheuses typiques, tendance, enneigement, neige fraîche, météo
 de montagne et vent.
 
-Version **0.1.1** · [journal des changements](CHANGELOG.md)
+Version **0.2.0** · [journal des changements](CHANGELOG.md)
 
 > ⚠️ **Cette carte ne remplace pas la lecture du bulletin officiel.** Avant une
 > sortie, lisez-le sur
@@ -221,7 +221,8 @@ Météo-France.</sub>
 La section « Neige » disparaît quand `show_snow_cover` et `show_fresh_snow`
 valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
 Dans une vue « sections », la carte prend toute la largeur de sa section par
-défaut, demande au moins neuf colonnes, et sa hauteur suit son contenu.
+défaut, demande au moins neuf colonnes de la grille de Home Assistant (une
+section en compte douze), et sa hauteur suit son contenu.
 
 ### Carte large : les blocs en colonnes
 
@@ -233,13 +234,18 @@ colonne**, de haut en bas, dans l'ordre habituel ou celui de `sections_order` ;
 les blocs sont répartis pour égaliser les hauteurs. L'en-tête, les bandeaux et le résumé restent en haut sur
 toute la largeur, la date d'émission et la source en bas.
 
+<img src="images/card-wide.png" alt="Une carte large de plusieurs massifs, en trois colonnes sous les onglets et l'en-tête" width="780">
+
+<sub>Capture prise dans Home Assistant 2026.12 (version bêta). Source des
+bulletins : Météo-France.</sub>
+
 **Vue « sections ».** Une carte ne dépasse pas sa section : c'est la **section**
 qu'il faut élargir.
 
-1. Modifiez le tableau de bord, puis la section qui contient la carte (son
-   crayon).
-2. Réglez **Largeur** sur deux sections ou plus, puis enregistrez. La vue doit
-   permettre au moins autant de sections côte à côte (réglage de la vue
+1. Modifiez le tableau de bord, puis la section qui contient la carte : menu
+   **⋮** de la section → **Modifier**.
+2. Réglez **Largeur** sur deux sections ou plus (dans la 2026.12 bêta :
+   **Double** ou **Full width**), puis enregistrez. La vue doit permettre au moins autant de sections côte à côte (réglage de la vue
    **Nombre maximal de sections côte à côte**).
 3. La carte occupe alors toute la section. Si vous aviez réglé sa taille à la
    main (onglet **Mise en page** de la carte), activez-y **Pleine largeur**.
@@ -442,7 +448,7 @@ qu'avec `official_images`.
 - Rechargez la page sans le cache (**Ctrl+F5**, ou **Cmd+Maj+R** sur Mac). Dans
   l'application mobile, fermez-la et rouvrez-la ; au besoin, videz son cache.
 - Dans la console du navigateur (F12), le bandeau
-  `MÉTÉO-FRANCE-MONTAGNE-CARD`, suivi du numéro de version (`0.1.1`), confirme
+  `MÉTÉO-FRANCE-MONTAGNE-CARD`, suivi du numéro de version (`0.2.0`), confirme
   que le fichier est chargé et indique la langue retenue.
 
 ---

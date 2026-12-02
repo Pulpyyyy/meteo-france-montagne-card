@@ -1,6 +1,6 @@
 # Changelog
 
-## À venir
+## 0.2.0 — DATE-DE-PUBLICATION
 
 ### Ajouté
 
@@ -26,12 +26,13 @@
 ### Modifié
 
 - **Largeur dans une section élargie** : la carte demande désormais la pleine
-  largeur de sa section (`columns: "full"` au lieu de 12). Sur une section d'une
-  seule largeur, rien ne change. Dans une section déjà élargie, où elle
-  n'occupait que la largeur d'une section, elle prend désormais toute la place.
-  Une taille réglée à la main dans l'onglet « Mise en page » de la carte est
-  conservée. Avec `multi_columns: false`, la carte demande 12 colonnes comme
-  avant.
+  largeur de sa section (`columns: "full"` au lieu de 12). Il s'agit ici des
+  colonnes de la grille de Home Assistant, pas de celles de la carte. Sur une
+  section d'une seule largeur, rien ne change. Dans une section déjà élargie, où
+  elle n'occupait que la largeur d'une section, elle prend désormais toute la
+  place. Une taille réglée à la main dans l'onglet « Mise en page » de la carte
+  est conservée. Avec `multi_columns: false`, la carte demande, comme avant, la
+  largeur d'une section (12 colonnes de la grille).
 - **Graphique de neige fraîche moins haut** quand il tombe peu ou pas de neige
   (moins de 10 cm chaque jour) : l'espace vide au-dessus des barres disparaît. La
   taille des barres ne change pas.

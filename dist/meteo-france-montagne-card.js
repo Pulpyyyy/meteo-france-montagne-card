@@ -25,7 +25,7 @@
  */
 
 // The tag of the release this file comes from, told in the console.
-const CARD_VERSION = "0.1.1";
+const CARD_VERSION = "0.2.0";
 
 const CARD_NAME = "meteo-france-montagne-card";
 const EDITOR_NAME = "meteo-france-montagne-card-editor";
