@@ -52,8 +52,9 @@ def test_what_is_above_and_below_the_blocks_stays_out_of_the_columns() -> None:
         "risk-4", [{}], language="en", now="2026-12-03T09:00:00+01:00"
     )
     start = COLUMNS.search(html).start()
+    assert 'class="warning"' not in html
     for mark in (
-        'class="head"', 'class="warning"', 'class="expired-banner"',
+        'class="head"', 'class="expired-banner"',
         'class="headline', 'class="french-note"',
     ):
         assert -1 < html.find(mark) < start, mark

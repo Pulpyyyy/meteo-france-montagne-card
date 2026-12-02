@@ -208,7 +208,7 @@ Météo-France.</sub>
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
 | `multi_columns` | `true` | Blocs en colonnes quand la carte est large (voir ci-dessous). `false` : toujours une seule colonne |
 | `sections` | tous les blocs | Les blocs affichés, dans l'ordre voulu : ce qui n'est pas listé est masqué (voir ci-dessous) |
-| `show_warning` | `true` | Avis de fort risque, dans l'en-tête |
+| `show_warning` | `true` | Avis de fort risque, dans l'en-tête (jamais sur un bulletin périmé) |
 | `show_snow_cover` | `true` | Enneigement, dans le bloc « Neige » |
 | `show_fresh_snow` | `true` | Neige fraîche, dans le bloc « Neige » |
 | `show_footer` | `true` | Date d'émission et source |
@@ -294,7 +294,8 @@ sections: [snow, weather, risk]
 
 **Le niveau et les alertes ne se déplacent pas** et la liste ne les masque pas.
 L'en-tête (massif, jour, mention « Hors des pistes balisées et ouvertes »,
-niveau, « max. », pastille « Rectifié », avis de fort risque), le bandeau
+niveau, « max. », pastille « Rectifié », avis de fort risque d'un bulletin
+valable), le bandeau
 « Bulletin périmé » et la ligne « Certaines données manquent » restent en haut,
 suivis du résumé du bulletin ; la date d'émission et la source, en bas.
 
@@ -329,12 +330,13 @@ dans la liste, Entrée choisit et Échap referme.
 
 - **En-tête** : le massif, le jour pour lequel vaut le risque, la mention « Hors
   des pistes balisées et ouvertes », la pastille « Rectifié » si le bulletin a
-  été modifié, l'avis de fort risque et le niveau. La mention « max. » signale
+  été modifié, l'avis de fort risque (tant que le bulletin est valable) et le niveau. La mention « max. » signale
   qu'une partie du massif, ou de la journée, n'est pas au niveau affiché. Un clic
   sur l'en-tête ouvre la fiche du capteur.
 - **Bulletin périmé** : dès la fin de sa validité, ou quand l'intégration le
   signale (`bulletin_expire`, 4.0.1), un bandeau le dit, le niveau et les
-  pictogrammes passent en gris et la tendance est masquée.
+  pictogrammes passent en gris, et la tendance comme l'avis de fort risque sont
+  masqués.
 - **Résumé du bulletin**, sous l'en-tête.
 - **Répartition du risque** : par altitude, ou ouest/est et nord/sud, avec son
   évolution en cours de journée, et la rose des pentes les plus exposées.

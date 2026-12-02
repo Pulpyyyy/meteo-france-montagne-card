@@ -2798,7 +2798,8 @@ class MeteoFranceMontagneCard extends HTMLElement {
         maximumOnly: isMaximumOnly(attrs.risk.bands, current),
         validUntil: attrs.valid_until,
         amended: Boolean(attrs.amended),
-        warning: show("warning") ? attrs.warning : null,
+        // A warning of a past bulletin is no warning of today: it goes.
+        warning: !expired && show("warning") ? attrs.warning : null,
       }, t),
     ];
     if (expired) blocks.push(this._expiredBanner(attrs, t));
@@ -3794,7 +3795,6 @@ class MeteoFranceMontagneCard extends HTMLElement {
       .expired .level, .expired .mini-level {
         background: var(--mfm-rose-off); color: var(--mfm-text);
       }
-      .expired .warning { color: var(--mfm-text); }
       .expired .level-5 { padding-bottom: 6px; }
       .expired .level-5::after { display: none; }
       .expired .figures > * { filter: grayscale(1); }

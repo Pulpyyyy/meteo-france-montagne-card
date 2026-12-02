@@ -48,6 +48,12 @@
   (moins de 10 cm chaque jour) : l'espace vide au-dessus des barres disparaît. La
   taille des barres ne change pas.
 
+- **Bulletin périmé sans avis de fort risque** : dès que le bulletin est périmé
+  (validité dépassée, ou `bulletin_expire`), la carte n'affiche plus l'avis de
+  fort risque, qui restait jusque-là sous le bandeau. Le bandeau « Bulletin
+  périmé » et le niveau grisé ne changent pas, et sur un bulletin valable l'avis
+  reste en tête (`show_warning`).
+
 ### Intégration
 
 - Carte essayée avec les versions 3.3.2, 3.4.0 et 4.0.1 de

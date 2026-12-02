@@ -249,11 +249,11 @@ def test_the_size_counts_what_is_shown(options: dict, size: int) -> None:
     ) == size
 
 
-def test_expired_banner_and_warning_stay_on_top() -> None:
+def test_expired_banner_stays_on_top_without_the_warning() -> None:
     [html] = draw(
         "risk-4", [{"sections": BLOCKS[::-1]}], now="2026-12-03T09:00:00+01:00"
     )
-    assert found(html, TOP) == ["head", "warning", "expired", "headline"]
+    assert found(html, TOP) == ["head", "expired", "headline"]
     first = min(html.index(MARKS[block]) for block in found(html))
     assert all(html.index(TOP[name]) < first for name in found(html, TOP))
     # An expired bulletin has no outlook, wherever the problems are.

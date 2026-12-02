@@ -79,7 +79,7 @@ drop-down list beyond six massifs or on a narrow card.
 |---|---|---|
 | `multi_columns` | `true` | Blocks in columns when the card is wide (see below). `false`: always one column |
 | `sections` | every block | The blocks shown, in the order wanted; a block not listed is hidden: `risk`, `problems` (and outlook), `activity`, `snow` (depth and fresh snow, kept together), `weather`, `stability` (and the summary of the bulletin), `quality` |
-| `show_warning` | `true` | High danger warning, in the header |
+| `show_warning` | `true` | High danger warning, in the header (never on an outdated bulletin) |
 | `show_snow_cover` | `true` | Snow depth, in the snow block |
 | `show_fresh_snow` | `true` | Fresh snow, in the snow block |
 | `show_footer` | `true` | Issue time and source |
@@ -99,6 +99,10 @@ repeated keys are ignored, as is a value which is not a list (every block is
 then shown). The header (with the danger level and the high danger warning), the
 "outdated bulletin" banner and the missing data line never move nor go with the
 list; the issue time and source stay at the bottom.
+
+Once a bulletin is outdated (past its validity, or flagged `bulletin_expire` by
+the integration), a banner says so, the level turns grey, and neither the outlook
+nor the high danger warning is shown.
 
 In the visual editor, the "Blocks shown" field is filled in beforehand: drag to
 order, **×** to hide, **Add** to bring back.
