@@ -190,7 +190,7 @@ def test_warning_of_a_current_bulletin() -> None:
     html = draw(hass)
     assert 'class="warning"' in html and SHOWN_WARNING in html
     assert 'class="expired-banner"' not in html
-    assert 'class="warning"' not in draw(hass, show_warning=False)
+    assert 'class="warning"' not in draw(hass, sections=["risk", "footer"])
 
 
 @pytest.mark.parametrize(
@@ -203,7 +203,7 @@ def test_no_warning_on_an_expired_bulletin(flagged: bool, now: str) -> None:
     if flagged:
         # The warning left on the sensor, so that only the card can drop it.
         hass = expired(hass, "mont_blanc")
-    for options in ({}, {"show_warning": True}):
+    for options in ({}, {"sections": ["warning", "risk"]}):
         html = draw(hass, now=now, **options)
         assert 'class="expired-banner"' in html
         assert re.search(r'class="level-number">2<', html)

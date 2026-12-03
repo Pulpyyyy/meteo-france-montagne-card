@@ -250,7 +250,7 @@ def test_unavailable_sensor_is_missing_data() -> None:
     ("config", "told"),
     [
         # The only section the missing sensor feeds, then another one.
-        ({"sections": ["risk", "problems", "snow"]}, False),
+        ({"sections": ["risk", "problems", "snow_cover", "fresh_snow"]}, False),
         ({"sections": ["risk", "weather"]}, True),
     ],
 )
@@ -322,7 +322,7 @@ def test_off_season_without_a_message(text: str | None) -> None:
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_danger_is_said_to_apply_off_the_pistes(language: str) -> None:
-    html = render(captured_hass(language), config={"show_footer": False})
+    html = render(captured_hass(language), config={"sections": ["risk"]})
     head = html.split('<div class="level')[0]
     assert f'<div class="scope">{shown(words(language)["scope"])}</div>' in head
     assert html.count('class="scope"') == 1

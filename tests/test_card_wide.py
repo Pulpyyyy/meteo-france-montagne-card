@@ -16,7 +16,7 @@ import pytest
 
 from .card_js import run_card
 from .test_card_demo import CASES, GROUPS, LANGUAGES
-from .test_card_sections import BLOCKS, MARKS, balanced, draw, found
+from .test_card_sections import ALL, BLOCKS, FIXED, MARKS, balanced, draw, found
 
 COLUMNS = re.compile(r'<div class="columns groups-(\d) first-(\d)">')
 
@@ -41,7 +41,8 @@ def test_blocks_are_shared_in_reading_order() -> None:
     [html] = draw("mont-blanc", [{}])
     assert COLUMNS.search(html).groups() == ("3", "2")
     assert groups(html) == [
-        ["risk", "problems", "activity"], ["snow"], ["weather", "stability", "quality"],
+        ["risk", "problems", "activity"], ["snow_cover", "fresh_snow"],
+        ["weather", "stability", "quality"],
     ]
     assert found(html) == BLOCKS
     assert balanced(html)
@@ -69,7 +70,7 @@ def test_missing_data_line_stays_above_the_columns() -> None:
 
 def test_every_order_reads_group_after_group() -> None:
     orders = [BLOCKS[i:] + BLOCKS[:i] for i in range(len(BLOCKS))] + [BLOCKS[::-1]]
-    drawn = draw("risk-4", [{"sections": order} for order in orders])
+    drawn = draw("risk-4", [{"sections": order + FIXED} for order in orders])
     for order, html in zip(orders, drawn):
         assert [block for group in groups(html) for block in group] == order
         assert all(groups(html)), order
@@ -91,8 +92,7 @@ def test_hidden_blocks_never_leave_an_empty_column() -> None:
     drawn = draw(
         "risk-4",
         [
-            {"sections": [block for block in BLOCKS if block not in names]}
-            | {f"show_{name}": False for name in names if name not in BLOCKS}
+            {"sections": [block for block in ALL if block not in names]}
             for names in hidden
         ],
     )
@@ -139,7 +139,7 @@ def test_an_unfolded_text_moves_no_block() -> None:
 def test_texts_unfolded_by_the_configuration_weigh_their_length() -> None:
     folded, unfolded = draw(
         "risk-4",
-        [{"sections": ["stability", "quality"] + BLOCKS[:5]} | extra
+        [{"sections": ["stability", "quality"] + BLOCKS[:6]} | extra
          for extra in ({}, {"expand_texts": True})],
     )
     assert len(groups(unfolded)[0]) < len(groups(folded)[0])
@@ -241,9 +241,9 @@ def columns_at(html: str, css: str, width: int) -> int:
     "options",
     [
         {},
-        {"sections": BLOCKS[::-1]},
-        {"sections": ["risk", "problems", "snow", "stability", "quality"]},
-        {"sections": ["weather", "snow", "activity"], "show_fresh_snow": False},
+        {"sections": ALL[::-1]},
+        {"sections": ["risk", "problems", "snow_cover", "fresh_snow", "stability", "quality"]},
+        {"sections": ["weather", "snow_cover", "activity", "footer"]},
     ],
 )
 @pytest.mark.parametrize(

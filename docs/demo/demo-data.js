@@ -4349,10 +4349,13 @@ window.DEMO_CASES = [
   "config": {
    "entity": "sensor.mont_blanc_avalanche_risk",
    "sections": [
-    "snow",
+    "warning",
+    "snow_cover",
+    "fresh_snow",
     "weather",
     "risk",
-    "problems"
+    "problems",
+    "footer"
    ]
   },
   "hass": {

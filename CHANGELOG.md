@@ -4,13 +4,13 @@
 
 ### Changement incompatible
 
-- **Les options `show_risk`, `show_problems`, `show_activity`, `show_weather`,
-  `show_stability` et `show_quality` sont supprimées.** La nouvelle liste
-  `sections` les remplace. Elles ne sont plus lues : **un bloc que vous masquiez
-  avec `show_…: false` depuis la 0.1.x réapparaît.** Retirez-le dans l'éditeur
-  (« Blocs affichés », bouton **×**) ou listez en YAML les blocs à garder.
-  `show_warning`, `show_snow_cover`, `show_fresh_snow` et `show_footer` ne
-  changent pas.
+- **Toutes les options `show_…` sont supprimées** (`show_warning`, `show_risk`,
+  `show_problems`, `show_activity`, `show_snow_cover`, `show_fresh_snow`,
+  `show_weather`, `show_stability`, `show_quality`, `show_footer`). La nouvelle
+  liste `sections` les remplace. Elles ne sont plus lues : **ce que vous
+  masquiez avec `show_…: false` depuis la 0.1.x réapparaît.** Retirez-le dans
+  l'éditeur (« Blocs affichés », bouton **×**) ou listez en YAML ce qu'il faut
+  garder.
 
 ### Ajouté
 
@@ -24,15 +24,21 @@
   aussi. La nouvelle option `multi_columns` (`true` par défaut, interrupteur dans
   l'éditeur) permet de garder une seule colonne avec `false`.
 - **Blocs affichés et leur ordre** : la nouvelle option `sections` est une liste
-  ordonnée ; ce qui y figure s'affiche dans cet ordre, le reste est masqué. Par
-  exemple `sections: [snow, weather, risk]`. Clés : `risk`, `problems`,
-  `activity`, `snow`, `weather`, `stability`, `quality`. Sans l'option, tous les
-  blocs sont affichés dans l'ordre habituel. Retirer `stability` masque aussi le
-  résumé du bulletin. L'en-tête (niveau et avis de fort risque), le bandeau
-  « Bulletin périmé » et la ligne des données manquantes restent toujours en
-  haut ; la date d'émission et la source, en bas. Dans l'éditeur graphique, un
-  seul champ « Blocs affichés », rempli d'avance : glisser pour ranger, × pour
-  masquer, « Ajouter » pour remettre.
+  ordonnée de tout ce que la carte montre ; ce qui y figure s'affiche dans cet
+  ordre, le reste est masqué. Par exemple
+  `sections: [warning, snow_cover, fresh_snow, weather, risk, footer]`. Clés :
+  `warning`, `risk`, `problems`, `activity`, `snow_cover`, `fresh_snow`,
+  `weather`, `stability`, `quality`, `footer`. Sans l'option, tout est affiché
+  dans l'ordre habituel. Retirer `stability` masque aussi le résumé du bulletin.
+  `warning` (l'avis de fort risque, dans l'en-tête) et `footer` (la date
+  d'émission et la source, en bas) gardent leur place où qu'ils soient écrits :
+  la liste dit seulement s'ils sont affichés. **Une liste qui ne nomme pas
+  `warning` masque l'avis de fort risque.** L'enneigement et la neige fraîche
+  partagent le titre « Neige » quand ils se suivent. L'en-tête avec le niveau,
+  le bandeau « Bulletin périmé » et la ligne des données manquantes restent
+  toujours en haut. Dans l'éditeur graphique, un seul champ « Blocs affichés »,
+  rempli d'avance : glisser pour ranger, × pour masquer, « Ajouter » pour
+  remettre.
 
 ### Modifié
 
@@ -52,7 +58,7 @@
   (validité dépassée, ou `bulletin_expire`), la carte n'affiche plus l'avis de
   fort risque, qui restait jusque-là sous le bandeau. Le bandeau « Bulletin
   périmé » et le niveau grisé ne changent pas, et sur un bulletin valable l'avis
-  reste en tête (`show_warning`).
+  reste en tête (`warning` dans `sections`).
 
 ### Intégration
 

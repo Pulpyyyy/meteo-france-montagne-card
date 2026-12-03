@@ -180,7 +180,7 @@ entities:
   - sensor.mont_blanc_risque_avalanche
   - sensor.chartreuse_risque_avalanche
   - sensor.haute_tarentaise_risque_avalanche
-sections: [risk, problems, activity, snow, weather]
+sections: [warning, risk, problems, activity, snow_cover, fresh_snow, weather, footer]
 expand_texts: true
 ```
 
@@ -207,14 +207,9 @@ Météo-France.</sub>
 | `official_images` | `false` | Remplace les dessins par les images du bulletin que fournit l'intégration (risque, pentes, enneigement, neige fraîche, météo). Un dessin reste là où une image manque. Elles n'existent qu'en version claire |
 | `expand_texts` | `false` | Déplie la stabilité et la qualité de la neige |
 | `multi_columns` | `true` | Blocs en colonnes quand la carte est large (voir ci-dessous). `false` : toujours une seule colonne |
-| `sections` | tous les blocs | Les blocs affichés, dans l'ordre voulu : ce qui n'est pas listé est masqué (voir ci-dessous) |
-| `show_warning` | `true` | Avis de fort risque, dans l'en-tête (jamais sur un bulletin périmé) |
-| `show_snow_cover` | `true` | Enneigement, dans le bloc « Neige » |
-| `show_fresh_snow` | `true` | Neige fraîche, dans le bloc « Neige » |
-| `show_footer` | `true` | Date d'émission et source |
+| `sections` | tout | Ce que la carte affiche, dans l'ordre voulu : ce qui n'est pas listé est masqué (voir ci-dessous) |
 
-Le bloc « Neige » disparaît aussi quand `show_snow_cover` et `show_fresh_snow`
-valent tous deux `false`. Les options d'affichage valent pour tous les massifs.
+Les options d'affichage valent pour tous les massifs.
 Dans une vue « sections », la carte prend toute la largeur de sa section par
 défaut, demande au moins neuf colonnes de la grille de Home Assistant (une
 section en compte douze), et sa hauteur suit son contenu.
@@ -265,53 +260,61 @@ multi_columns: false
 
 ### Blocs affichés et leur ordre
 
-Une seule liste, `sections`, dit quels blocs montrer et dans quel ordre. Pour ne
-voir que la neige, la météo et le risque, dans cet ordre :
+Une seule liste, `sections`, dit tout ce que la carte montre et dans quel ordre.
+Pour ne voir que l'avis de fort risque, la neige, la météo et le risque, dans
+cet ordre, avec la date d'émission et la source :
 
 ```yaml
 type: custom:meteo-france-montagne-card
 entity: sensor.mont_blanc_risque_avalanche
-sections: [snow, weather, risk]
+sections: [warning, snow_cover, fresh_snow, weather, risk, footer]
 ```
 
-| Clé | Bloc |
-|---|---|
-| `risk` | Pictogramme du risque, son évolution et les pentes |
-| `problems` | Situations avalancheuses typiques et tendance |
-| `activity` | Activité avalancheuse |
-| `snow` | Neige : enneigement et neige fraîche, qui restent ensemble |
-| `weather` | Météo |
-| `stability` | Stabilité du manteau neigeux (le texte replié) **et résumé du bulletin** sous l'en-tête |
-| `quality` | Qualité de la neige |
+| Clé | Ce qu'elle affiche | Se déplace |
+|---|---|---|
+| `warning` | Avis de fort risque, dans l'en-tête (jamais sur un bulletin périmé) | non |
+| `risk` | Pictogramme du risque, son évolution et les pentes | oui |
+| `problems` | Situations avalancheuses typiques et tendance | oui |
+| `activity` | Activité avalancheuse | oui |
+| `snow_cover` | Enneigement | oui |
+| `fresh_snow` | Neige fraîche | oui |
+| `weather` | Météo | oui |
+| `stability` | Stabilité du manteau neigeux (le texte replié) **et résumé du bulletin** sous l'en-tête | oui |
+| `quality` | Qualité de la neige | oui |
+| `footer` | Date d'émission et source, en bas | non |
 
-- **Sans l'option**, tous les blocs sont affichés, dans l'ordre du tableau.
-- **Avec elle**, un bloc non listé est masqué. Retirer `stability` masque aussi
-  le résumé du bulletin.
-- Une liste vide (`sections: []`) ne montre aucun bloc : il reste l'en-tête, les
-  bandeaux et le pied.
+- **Sans l'option**, tout est affiché, dans l'ordre du tableau.
+- **Avec elle**, ce qui n'est pas listé est masqué. Retirer `stability` masque
+  aussi le résumé du bulletin.
+- **Pensez à garder `warning`** : une liste qui ne le nomme pas masque l'avis de
+  fort risque.
+- `snow_cover` et `fresh_snow` partagent le titre « Neige » quand ils se suivent
+  dans la liste ; séparés, chacun a le sien.
+- `warning` et `footer` gardent leur place où qu'ils soient écrits dans la
+  liste : elle dit seulement s'ils sont affichés.
+- Une liste vide (`sections: []`) ne laisse que l'en-tête et les bandeaux.
 - Une clé inconnue ou répétée est ignorée ; une valeur qui n'est pas une liste
-  l'est aussi, et tous les blocs sont alors affichés.
+  l'est aussi, et tout est alors affiché.
 
-**Le niveau et les alertes ne se déplacent pas** et la liste ne les masque pas.
-L'en-tête (massif, jour, mention « Hors des pistes balisées et ouvertes »,
-niveau, « max. », pastille « Rectifié », avis de fort risque d'un bulletin
-valable), le bandeau
-« Bulletin périmé » et la ligne « Certaines données manquent » restent en haut,
-suivis du résumé du bulletin ; la date d'émission et la source, en bas.
+**Le niveau ne se déplace pas** et la liste ne le masque pas. L'en-tête (massif,
+jour, mention « Hors des pistes balisées et ouvertes », niveau, « max. »,
+pastille « Rectifié »), le bandeau « Bulletin périmé » et la ligne « Certaines
+données manquent » restent en haut, suivis du résumé du bulletin.
 
 Dans l'éditeur graphique, le champ « Blocs affichés » est rempli d'avance :
 faites glisser un bloc pour le ranger, retirez-le avec **×** pour le masquer,
 remettez-le avec **Ajouter**. Tant que la liste contient tous les blocs dans
 l'ordre habituel, l'éditeur n'écrit rien dans le YAML.
 
-> **Depuis la 0.1.x** : `show_risk`, `show_problems`, `show_activity`,
-> `show_weather`, `show_stability` et `show_quality` n'existent plus et ne sont
-> plus lues. Un bloc que vous masquiez ainsi **réapparaît** : retirez-le de la
-> liste des blocs affichés.
+> **Depuis la 0.1.x** : toutes les options `show_…` (`show_warning`,
+> `show_risk`, `show_problems`, `show_activity`, `show_snow_cover`,
+> `show_fresh_snow`, `show_weather`, `show_stability`, `show_quality`,
+> `show_footer`) n'existent plus et ne sont plus lues. Ce que vous masquiez
+> ainsi **réapparaît** : retirez-le de la liste des blocs affichés.
 
 > Si vous republiez les données, la Licence Ouverte demande d'en indiquer la
 > source **et** la date de dernière mise à jour. Le pied de carte porte les
-> deux : gardez-le (`show_footer`) sur un affichage partagé.
+> deux : gardez-le (`footer` dans `sections`) sur un affichage partagé.
 
 ### Plusieurs massifs
 

@@ -442,7 +442,7 @@ def snow_first() -> dict[str, Any]:
         massif,
         config={
             "entity": massif.entity_id(RISK),
-            "sections": ["snow", "weather", "risk", "problems"],
+            "sections": ["warning", "snow_cover", "fresh_snow", "weather", "risk", "problems", "footer"],
         },
     )
 

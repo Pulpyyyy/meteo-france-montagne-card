@@ -49,17 +49,18 @@ const LONG_COMMENT = 140;
 // The longest delay `setTimeout` takes.
 const MAX_DELAY = 2 ** 31 - 1;
 
-// The blocks `sections` lists to show and order them, in the default order. The
-// header, the alerts and the summary of the bulletin always stay above them, the
-// footer below: the detail of the danger may go down, never its level nor a
-// warning.
-const BLOCKS = ["risk", "problems", "activity", "snow", "weather", "stability", "quality"];
+// All `sections` lists to show and order, in the default order: what is not in
+// the list is hidden. The level and the summary of the bulletin always stay on
+// top: the detail of the danger may go down, never its level.
+const BLOCKS = [
+  "warning", "risk", "problems", "activity", "snow_cover", "fresh_snow", "weather",
+  "stability", "quality", "footer",
+];
+// Listed to be shown, never moved: the warning stays in the header, the footer
+// at the bottom, wherever the list names them.
+const FIXED = ["warning", "footer"];
 // Blocks which share one frame when they follow each other.
 const FRAMES = { risk: "where", problems: "where", stability: "texts", quality: "texts" };
-
-// What is shown or hidden in place, each by its `show_…` option: parts of the
-// card which never move.
-const PARTS = ["warning", "snow_cover", "fresh_snow", "footer"];
 
 /**
  * The blocks to show, in order: those a `sections` list names, unknown keys and
@@ -70,18 +71,10 @@ const shownBlocks = (value) =>
     ? [...new Set(value.filter((key) => BLOCKS.includes(key)))]
     : [...BLOCKS];
 
-/**
- * Whether a configuration asks for a block or a part. Both parts of the snow
- * also need their block.
- */
+/** Whether a configuration asks for a block. */
 const shows = (config) => {
   const blocks = shownBlocks(config.sections);
-  return (key) => {
-    if (BLOCKS.includes(key)) return blocks.includes(key);
-    const ofSnow = key === "snow_cover" || key === "fresh_snow";
-    if (ofSnow && !blocks.includes("snow")) return false;
-    return config[`show_${key}`] !== false;
-  };
+  return (key) => blocks.includes(key);
 };
 
 // A wide card sets its blocks in columns. Their usual heights, in pixels, only
@@ -128,7 +121,6 @@ const DEFAULTS = {
   official_images: false,
   // Stability and quality are long texts: folded unless asked otherwise.
   expand_texts: false,
-  ...Object.fromEntries(PARTS.map((part) => [`show_${part}`, true])),
 };
 
 /* Colours of the European avalanche danger scale (EAWS,
@@ -359,7 +351,6 @@ const WORDS = {
     blocksHelper:
       "Glisser pour ranger, × pour masquer, « Ajouter » pour remettre. "
       + "L'en-tête et les alertes restent en haut, l'émission et la source en bas.",
-    partsLegend: "Autres éléments",
     sectionNames: {
       warning: "Avis de fort risque",
       risk: "Pictogramme et pentes",
@@ -534,7 +525,6 @@ const WORDS = {
     blocksHelper:
       "Drag to order, × to hide, “Add” to bring back. "
       + "The header and the alerts stay at the top, the issue time and source at the bottom.",
-    partsLegend: "Other elements",
     sectionNames: {
       warning: "Danger warning",
       risk: "Pictogram and slopes",
@@ -718,7 +708,6 @@ const WORDS = {
     blocksHelper:
       "Trascinare per ordinare, × per nascondere, «Aggiungi» per ripristinare. "
       + "L'intestazione e gli avvisi restano in alto, l'emissione e la fonte in basso.",
-    partsLegend: "Altri elementi",
     sectionNames: {
       warning: "Avviso di pericolo",
       risk: "Pittogramma e pendii",
@@ -903,7 +892,6 @@ const WORDS = {
     blocksHelper:
       "Zum Ordnen ziehen, mit × ausblenden, mit „Hinzufügen“ zurückholen. "
       + "Kopfzeile und Warnungen bleiben oben, Ausgabezeit und Quelle unten.",
-    partsLegend: "Weitere Elemente",
     sectionNames: {
       warning: "Gefahrenwarnung",
       risk: "Piktogramm und Hänge",
@@ -1089,7 +1077,6 @@ const WORDS = {
     blocksHelper:
       "Arrastrar para ordenar, × para ocultar, «Añadir» para recuperar. "
       + "La cabecera y los avisos quedan arriba; la emisión y la fuente, abajo.",
-    partsLegend: "Otros elementos",
     sectionNames: {
       warning: "Aviso de peligro",
       risk: "Pictograma y laderas",
@@ -1274,7 +1261,6 @@ const WORDS = {
     blocksHelper:
       "Arrossegueu per ordenar, × per amagar, «Afegeix» per recuperar. "
       + "La capçalera i els avisos queden a dalt; l'emissió i la font, a baix.",
-    partsLegend: "Altres elements",
     sectionNames: {
       warning: "Avís de perill",
       risk: "Pictograma i vessants",
@@ -1458,7 +1444,6 @@ const WORDS = {
     blocksHelper:
       "Arrastar para ordenar, × para ocultar, «Adicionar» para repor. "
       + "O cabeçalho e os avisos ficam em cima; a emissão e a fonte, em baixo.",
-    partsLegend: "Outros elementos",
     sectionNames: {
       warning: "Aviso de perigo",
       risk: "Pictograma e vertentes",
@@ -2831,19 +2816,30 @@ class MeteoFranceMontagneCard extends HTMLElement {
       risk: () => this._figures(attrs, t),
       problems: () => this._problems(attrs, t) + this._outlook(attrs, expired, t),
       activity: () => this._activity(attrs.activity, t),
-      snow: () => this._snow(
-        show("snow_cover") ? this._snowCover(attrs.snow_cover, t) : "",
-        show("fresh_snow") ? this._freshSnow(attrs.fresh_snow, t) : "",
-        t,
-      ),
       weather: () => this._weather(attrs.weather, t),
       stability: () => this._stability(attrs.stability, t),
       quality: () => this._fold(
         "quality", t.quality, attrs.quality ? french("p", lines(attrs.quality)) : ""),
     };
+    // The two parts of the snow share one block, under one title, when they
+    // follow each other; apart, each is a block of its own.
+    const snow = {
+      snow_cover: () => this._snowCover(attrs.snow_cover, t),
+      fresh_snow: () => this._freshSnow(attrs.fresh_snow, t),
+    };
+    const keys = shownBlocks(this._config.sections).filter((key) => !FIXED.includes(key));
     const drawn = [];
-    for (const key of shownBlocks(this._config.sections)) {
-      const html = draw[key]();
+    for (let at = 0; at < keys.length; at += 1) {
+      let key = keys[at];
+      let html;
+      if (snow[key]) {
+        const next = snow[keys[at + 1]] ? keys[at + 1] : null;
+        html = this._snow(snow[key](), next ? snow[next]() : "", t);
+        if (next) at += 1;
+        key = "snow";
+      } else {
+        html = draw[key]();
+      }
       if (!html) continue;
       const frame = FRAMES[key];
       const height = this._blockHeight(key, html);
@@ -4104,27 +4100,9 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
           select: {
             multiple: true,
             reorder: true,
-            options: BLOCKS.map((value) => ({
-              value,
-              label: value === "snow" ? t.snow : t.sectionNames[value],
-            })),
+            options: BLOCKS.map((value) => ({ value, label: t.sectionNames[value] })),
           },
         },
-      },
-      {
-        type: "expandable",
-        name: "",
-        title: t.partsLegend,
-        flatten: true,
-        schema: [
-          {
-            type: "grid",
-            schema: PARTS.map((part) => ({
-              name: `show_${part}`,
-              selector: { boolean: {} },
-            })),
-          },
-        ],
       },
     ];
   }
@@ -4170,9 +4148,6 @@ class MeteoFranceMontagneCardEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     this._form.computeLabel = (schema) => {
-      if (schema.name?.startsWith("show_")) {
-        return t.sectionNames[schema.name.slice(5)] || schema.name;
-      }
       return (
         {
           entities: t.entities,

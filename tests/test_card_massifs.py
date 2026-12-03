@@ -617,7 +617,7 @@ def test_display_options_apply_to_every_massif() -> None:
         """const first = html();
           dom.click(dom.tab(1));
           return [first, dom.elements[".panel"].innerHTML];""",
-        config={"entities": IDS, "title": "Ski", "show_footer": False},
+        config={"entities": IDS, "title": "Ski", "sections": ["risk", "weather"]},
     )
     for part in result:
         assert '<div class="name">Ski</div>' in part
@@ -706,7 +706,8 @@ def test_editor_picks_several_massifs() -> None:
         "multi_columns": True,
         # So is the list of blocks, filled with those shown.
         "sections": [
-            "risk", "problems", "activity", "snow", "weather", "stability", "quality",
+            "warning", "risk", "problems", "activity", "snow_cover", "fresh_snow",
+            "weather", "stability", "quality", "footer",
         ],
     }
     # A massif removed does not come back through `entity`.
