@@ -150,7 +150,7 @@ def test_only_the_listed_blocks_in_their_order() -> None:
     assert 'class="level' in html and "<footer>" not in html
 
 
-@pytest.mark.parametrize("sections", [[], ["nope"], ["head", "snow", 4]])
+@pytest.mark.parametrize("sections", [[], ["nope"], ["head", "snows", 4]])
 def test_a_list_naming_no_block_shows_none(sections: list) -> None:
     [html] = draw("risk-4", [{"sections": sections}])
     assert found(html) == []
@@ -166,7 +166,7 @@ def test_unknown_and_repeated_keys_are_ignored() -> None:
         [
             {"sections": ["weather", "risk"]},
             {"sections": [
-                "weather", "nope", "weather", 7, None, ["risk"], "snow", "risk",
+                "weather", "nope", "weather", 7, None, ["risk"], "snows", "risk",
                 "weather",
             ]},
         ],
@@ -233,6 +233,21 @@ def test_only_neighbours_share_a_frame(order: list, where: int, texts: int) -> N
     assert html.count('<div class="where">') == where
     assert html.count('<div class="texts">') == texts
     assert balanced(html)
+
+
+def test_snow_names_both_parts_of_the_snow() -> None:
+    short, spelled, twice = draw(
+        "risk-4",
+        [
+            {"sections": ["snow", "weather", "risk"]},
+            {"sections": ["snow_cover", "fresh_snow", "weather", "risk"]},
+            {"sections": ["fresh_snow", "snow", "weather", "risk"]},
+        ],
+    )
+    assert short == spelled
+    assert found(short) == ["snow_cover", "fresh_snow", "weather", "risk"]
+    # A part already named keeps its place.
+    assert found(twice) == ["fresh_snow", "snow_cover", "weather", "risk"]
 
 
 def test_the_two_parts_of_the_snow_share_a_block_when_they_follow_each_other() -> None:

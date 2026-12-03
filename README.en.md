@@ -94,7 +94,8 @@ what is not listed is hidden, and **leaving `stability` out also hides the
 summary of the bulletin**. **Keep `warning` in your list**: a list which does
 not name it hides the high danger warning. `warning` and `footer` keep their
 place (the header, the bottom) wherever the list names them. `snow_cover` and
-`fresh_snow` share the "Snow" title when they follow each other. An empty list
+`fresh_snow` share the "Snow" title when they follow each other, and `snow`
+names both at once (`sections: [snow, weather, risk]`). An empty list
 only leaves the header and the banners. Unknown or repeated keys are ignored,
 as is a value which is not a list (everything is then shown). The header (with
 the danger level), the "outdated bulletin" banner and the missing data line

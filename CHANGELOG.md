@@ -34,7 +34,8 @@
   d'émission et la source, en bas) gardent leur place où qu'ils soient écrits :
   la liste dit seulement s'ils sont affichés. **Une liste qui ne nomme pas
   `warning` masque l'avis de fort risque.** L'enneigement et la neige fraîche
-  partagent le titre « Neige » quand ils se suivent. L'en-tête avec le niveau,
+  partagent le titre « Neige » quand ils se suivent, et `snow` les nomme tous
+  les deux d'un coup. L'en-tête avec le niveau,
   le bandeau « Bulletin périmé » et la ligne des données manquantes restent
   toujours en haut. Dans l'éditeur graphique, un seul champ « Blocs affichés »,
   rempli d'avance : glisser pour ranger, × pour masquer, « Ajouter » pour

@@ -289,7 +289,8 @@ sections: [warning, snow_cover, fresh_snow, weather, risk, footer]
 - **Pensez à garder `warning`** : une liste qui ne le nomme pas masque l'avis de
   fort risque.
 - `snow_cover` et `fresh_snow` partagent le titre « Neige » quand ils se suivent
-  dans la liste ; séparés, chacun a le sien.
+  dans la liste ; séparés, chacun a le sien. `snow` les nomme tous les deux d'un
+  coup (`sections: [snow, weather, risk]`).
 - `warning` et `footer` gardent leur place où qu'ils soient écrits dans la
   liste : elle dit seulement s'ils sont affichés.
 - Une liste vide (`sections: []`) ne laisse que l'en-tête et les bandeaux.

@@ -68,7 +68,10 @@ const FRAMES = { risk: "where", problems: "where", stability: "texts", quality: 
  */
 const shownBlocks = (value) =>
   Array.isArray(value)
-    ? [...new Set(value.filter((key) => BLOCKS.includes(key)))]
+    ? [...new Set(value
+      // `snow` names both parts of the snow at once.
+      .flatMap((key) => (key === "snow" ? ["snow_cover", "fresh_snow"] : [key]))
+      .filter((key) => BLOCKS.includes(key)))]
     : [...BLOCKS];
 
 /** Whether a configuration asks for a block. */
